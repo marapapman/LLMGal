@@ -1,0 +1,840 @@
+{
+  "projectId": "spec-mqmddvs2",
+  "createdAt": 1781960689442,
+  "updatedAt": 1781971513589,
+  "intent": "将 RMXP-Hero（文曲星英雄坛说的 RPG Maker XP 复刻版）完整复刻为网页版。使用 Phaser.js 作为游戏引擎，TypeScript 开发，数据通过 marshal 库直接解析 .rxdata，联网对战改为本地 AI 对战。目标产出：在浏览器中可玩的完整英雄坛说网页游戏。",
+  "phase": "brainstorming",
+  "nextClarificationSeq": 6,
+  "nextModuleSeq": 30,
+  "nextGoldenTestSeq": 6,
+  "clarifications": [
+    {
+      "id": "clarify-1",
+      "question": "你希望的网页版范围是什么？109个Ruby脚本、大量地图和战斗系统，全部复刻工作量巨大。",
+      "answer": "完整复刻 - 所有玩法、地图、战斗、NPC、联网功能都搬到网页版",
+      "createdAt": 1781960694316,
+      "confirmed": true
+    },
+    {
+      "id": "clarify-2",
+      "question": "网页版你想用什么技术栈？",
+      "answer": "Phaser.js - HTML5游戏框架，最成熟的2D RPG方案",
+      "createdAt": 1781960694317,
+      "confirmed": true
+    },
+    {
+      "id": "clarify-3",
+      "question": "游戏数据（.rxdata Ruby Marshal格式 + .dat自定义二进制）怎么处理？",
+      "answer": "先写Ruby数据导出工具，把.rxdata和.dat转成JSON",
+      "createdAt": 1781960694318,
+      "confirmed": true
+    },
+    {
+      "id": "clarify-4",
+      "question": "原作有网络对战功能，网页版怎么处理？",
+      "answer": "联网变成本地AI对战 - 保留对战玩法但用AI代替真人",
+      "createdAt": 1781960694318,
+      "confirmed": true
+    },
+    {
+      "id": "clarify-5",
+      "question": "战斗系统拆分粒度：拆成7个模块（流程/伤害/状态/行动/结算/UI/AI）可以吗？",
+      "answer": "战斗系统要拆得更细，拆成7个独立模块：battle-flow（回合流程编排）、battle-damage（伤害公式纯函数）、battle-states（状态附加/解除/持续/效果系统）、battle-actions（攻击/防御/逃跑/技能/物品行动执行）、battle-result（经验金钱物品结算+升级 Scene_BattleResult）、battle-ui（界面渲染）、battle-ai（AI对手）。伤害公式和状态系统作为独立纯逻辑模块，便于单独TDD。",
+      "createdAt": 1781971041970,
+      "confirmed": true
+    }
+  ],
+  "modules": [
+    {
+      "id": "root",
+      "name": "Root",
+      "description": "将 RMXP-Hero（文曲星英雄坛说的 RPG Maker XP 复刻版）完整复刻为网页版。使用 Phaser.js 作为游戏引擎，TypeScript 开发，数据通过 marshal 库直接解析 .rxdata，联网对战改为本地 AI 对战。目标产出：在浏览器中可玩的完整英雄坛说网页游戏。",
+      "parentId": null,
+      "status": "draft",
+      "inputs": [],
+      "outputs": [],
+      "dependencies": [],
+      "goldenTests": [],
+      "ioConfirmed": false
+    },
+    {
+      "id": "mod-project-scaffold-1",
+      "name": "project-scaffold",
+      "description": "项目脚手架与构建环境。初始化 Vite 5 + Phaser 3.80 + TypeScript 5.x 项目，配置目录结构（src/ 分层、public/data、public/assets）、tsconfig、ESLint、构建脚本（dev/build/preview）。确立代码分层规范（rgss/data/systems/scenes/shell）、命名约定、路径别名。这是所有模块的代码载体，最先落地。",
+      "parentId": "root",
+      "status": "golden-ready",
+      "inputs": [
+        {
+          "name": "phaser_version",
+          "type": "string",
+          "description": "Phaser 3 版本号，默认 3.80",
+          "example": "3.80.0"
+        },
+        {
+          "name": "ts_strict",
+          "type": "boolean",
+          "description": "是否启用 TypeScript strict 模式",
+          "example": "true"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "package_json",
+          "type": "file",
+          "description": "package.json，含 phaser/typescript/vite/@savannstm/marshal 依赖与 dev/build/preview 脚本"
+        },
+        {
+          "name": "vite_config",
+          "type": "file",
+          "description": "vite.config.ts，配置 base 路径、构建输出、开发服务器"
+        },
+        {
+          "name": "tsconfig",
+          "type": "file",
+          "description": "tsconfig.json，含 strict、路径别名（@rgss/@data/@systems/@scenes/@shell）"
+        },
+        {
+          "name": "dir_structure",
+          "type": "directory",
+          "description": "src 下分层目录：src/rgss、src/data、src/systems、src/scenes、src/shell，及 public/data、public/assets"
+        },
+        {
+          "name": "index_html",
+          "type": "file",
+          "description": "index.html，挂载 Phaser canvas 的根容器"
+        }
+      ],
+      "dependencies": [],
+      "goldenTests": [
+        {
+          "id": "gt-mod-project-scaffold-1-1",
+          "userDescription": "验证项目脚手架可正常构建：运行 npm install 成功，npm run build 产出 dist/ 目录，npm run dev 能启动开发服务器且 Phaser 实例被创建。用户确认输入值 Phaser 3.80.0 + TS strict。",
+          "input": {
+            "phaser_version": "3.80.0",
+            "ts_strict": true
+          },
+          "expectedOutput": {
+            "build_succeeds": true,
+            "dist_exists": true,
+            "dev_server_starts": true,
+            "tsconfig_strict": true,
+            "path_aliases": [
+              "@rgss",
+              "@data",
+              "@systems",
+              "@scenes",
+              "@shell"
+            ],
+            "phaser_game_created": true
+          },
+          "edgeCases": [
+            "Node 版本不满足时给出明确提示",
+            "路径别名未配置导致模块解析失败",
+            "strict 模式下原有宽松代码报错"
+          ],
+          "refinementIteration": 2,
+          "provenance": {
+            "input": "user",
+            "expectedOutput": "model",
+            "edgeCases": "model"
+          }
+        }
+      ],
+      "ioConfirmed": false
+    },
+    {
+      "id": "mod-asset-pipeline-2",
+      "name": "asset-pipeline",
+      "description": "资源与数据导出管线（构建期工具）。写 Node 脚本，用 @savannstm/marshal 解析 RMXP-Hero/Data/*.rxdata（Actors/Animations/Armors/Classes/CommonEvents/Enemies/Items/Skills/States/System/Tilesets/Troops/Weapons/MapInfos/Map001-069）和 Data/Gmud*.dat（自定义类 Marshal，结构参考 004-010 脚本），输出为 public/data/*.json；同时处理 Graphics/ 下的 PNG（图块按 RMXP 32px 规则、角色图 4方向×4帧、战斗图、标题图、窗口皮肤）转为 Phaser 可用 Tileset/Atlas，以及 Audio/ 下 ME/SE。产出可被 game-shell 预加载的全部静态资源。",
+      "parentId": "root",
+      "status": "golden-ready",
+      "inputs": [
+        {
+          "name": "rxdata_files",
+          "type": "binary[]",
+          "description": "RMXP-Hero/Data/*.rxdata（Marshal 格式）：Actors/Items/Skills/Weapons/Armors/Enemies/Troops/States/Tilesets/System/Animations/MapInfos/Map001-069",
+          "example": "Data/Map001.rxdata"
+        },
+        {
+          "name": "gmud_dat_files",
+          "type": "binary[]",
+          "description": "RMXP-Hero/Data/Gmud*.dat（自定义类 Marshal）：GmudItem/Weapon/Armor/Enemy/EnemyPlus/Kungfu/Skill/Task/Core/Config",
+          "example": "Data/GmudKungfu.dat"
+        },
+        {
+          "name": "graphics_dir",
+          "type": "directory",
+          "description": "RMXP-Hero/Graphics/ 下全部 PNG：Tilesets/Characters/Battlers/Titles/Pictures/Icons/Windowskins/Animations/Battlebacks"
+        },
+        {
+          "name": "audio_dir",
+          "type": "directory",
+          "description": "RMXP-Hero/Audio/ 下 BGM/ME/SE 音频文件"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "data_json",
+          "type": "json[]",
+          "description": "public/data/*.json：每个 .rxdata/.dat 导出为一个 JSON，字段对应 RPG::* 类（Maps/MapInfos/Tilesets/System/Items/Weapons/Armors/Skills/Enemies/Troops/States/Actors/Animations + Gmud*）"
+        },
+        {
+          "name": "map_json",
+          "type": "json[]",
+          "description": "public/data/maps/MapNNN.json：69 张地图，含宽高、图块ID二维数组（多图层）、事件列表、通行度"
+        },
+        {
+          "name": "graphics_processed",
+          "type": "image[]",
+          "description": "public/assets/：按用途处理的 PNG（图块保留原样供 Tilemap 切割；角色/战斗图记录帧布局元数据 json）"
+        },
+        {
+          "name": "audio_processed",
+          "type": "audio[]",
+          "description": "public/assets/audio/：可被 Phaser 直接加载的音频文件（ogg/mp3），原 BGM 缺失则生成占位"
+        },
+        {
+          "name": "manifest",
+          "type": "json",
+          "description": "public/data/manifest.json：全部资源清单（路径+类型+尺寸），供 game-shell 预加载遍历"
+        }
+      ],
+      "dependencies": [
+        "mod-project-scaffold-1"
+      ],
+      "goldenTests": [
+        {
+          "id": "gt-mod-asset-pipeline-2-2",
+          "userDescription": "用仓库里真实的 Map001.rxdata 作为输入，验证导出脚本能正确解析 Ruby Marshal 并输出符合预期的 JSON：地图有 width/height、data 是多图层图块ID二维数组、events 列表结构正确。同时验证一个 Gmud*.dat 自定义类（如 GmudKungfu.dat）能被解析（字段对齐 008 脚本定义）。这是数据层保真的核心验证。",
+          "input": {
+            "map_file": "RMXP-Hero/Data/Map001.rxdata",
+            "kungfu_file": "RMXP-Hero/Data/GmudKungfu.dat"
+          },
+          "expectedOutput": {
+            "map_json": {
+              "width_gt_zero": true,
+              "height_gt_zero": true,
+              "data_is_array_of_layers": true,
+              "events_array_exists": true,
+              "tileset_name_present": true
+            },
+            "kungfu_json_parseable": true,
+            "kungfu_has_expected_fields": [
+              "name",
+              "type",
+              "related_skills"
+            ],
+            "manifest_entries_match_file_count": true
+          },
+          "edgeCases": [
+            "Marshal 中含 Ruby 符号(Symbol)的编码处理",
+            "UTF-8/ASCII 字符串实例变量(:E/:encoding)差异",
+            ".dat 自定义类结构未对齐导致字段缺失",
+            "图块自动图块(autotile)ID 范围(2048-5887)特殊处理",
+            "地图事件含脚本调用(script)命令需保留原文"
+          ],
+          "refinementIteration": 1,
+          "provenance": {
+            "input": "user",
+            "expectedOutput": "model",
+            "edgeCases": "model"
+          }
+        }
+      ],
+      "ioConfirmed": false
+    },
+    {
+      "id": "mod-rgss-core-3",
+      "name": "rgss-core",
+      "description": "RGSS 兼容垫片——输入输出核心。用 TS 实现 RMXP 的 Input 模块（按键轮询，A/B/C/X/Y/Z/L/R/上下左右/Shift/Ctrl/Alt 固定映射，trigger?/press?/repeat?）、Audio 模块（bgm_play/stop/fade、bgs、me_play、se_play，音量/音调控制，包裹 Phaser Sound）、Graphics 模块（帧率、update、freeze、transition 过渡效果、frame_count）。这些是所有上层逻辑与玩家交互的基石。",
+      "parentId": "root",
+      "status": "golden-ready",
+      "inputs": [
+        {
+          "name": "keyboard_events",
+          "type": "event",
+          "description": "浏览器 KeyboardEvent，由 Phaser input.keyboard 捕获"
+        },
+        {
+          "name": "audio_buffers",
+          "type": "AudioBuffer[]",
+          "description": "已加载的音频资源（由 asset-pipeline 产出，经 Phaser cache 引用）"
+        },
+        {
+          "name": "frame_delta",
+          "type": "number",
+          "description": "Phaser 主循环每帧时间增量（ms），驱动 Graphics.update"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "Input",
+          "type": "module",
+          "description": "输入查询 API：Input.trigger?(key)/press?(key)/repeat?(key)/dir4/dir8，key 为 RMXP 固定映射（:A/:B/:C/:X/:Y/:Z/:L/:R/:UP/:DOWN/:LEFT/:RIGHT/:SHIFT/:CTRL/:ALT）"
+        },
+        {
+          "name": "Audio",
+          "type": "module",
+          "description": "音频控制 API：bgm_play(name,volume,pitch)/bgm_stop/bgm_fade(time)、bgs_*、me_play/me_stop、se_play(name,vol,pitch)/se_stop，内部委托 Phaser Sound"
+        },
+        {
+          "name": "Graphics",
+          "type": "module",
+          "description": "画面控制 API：update/freeze/transition(duration,filename,vague)/frame_count/frame_reset/wait(duration)/fadein/fadeout，管理冻结画面与过渡动画"
+        }
+      ],
+      "dependencies": [
+        "mod-project-scaffold-1"
+      ],
+      "goldenTests": [
+        {
+          "id": "gt-mod-rgss-core-3-3",
+          "userDescription": "验证 RGSS 核心 API 行为：Input 按键映射（确认键映射到 :C），trigger?/press?/dir4，Graphics.freeze/transition。用户确认按键序列 ArrowDown/Enter 等代表性输入。",
+          "input": {
+            "keydown_sequence": [
+              "ArrowDown",
+              "ArrowDown",
+              "Enter",
+              "Enter",
+              "ArrowDown"
+            ],
+            "confirm_key_maps_to": "C"
+          },
+          "expectedOutput": {
+            "input_trigger_C_first_frame": true,
+            "input_trigger_C_second_frame": false,
+            "input_press_C_held": true,
+            "input_dir4_down": 2,
+            "graphics_freeze_then_transition_completes": true,
+            "frame_count_increments": true
+          },
+          "edgeCases": [
+            "多键同时按下时 dir4/dir8 的优先级",
+            "trigger? 在场景切换帧的边界行为",
+            "Audio bgm_fade 期间再次 bgm_play 的中断",
+            "repeat? 的初始延迟与重复间隔",
+            "键盘焦点丢失(失焦)时按键状态重置"
+          ],
+          "refinementIteration": 2,
+          "provenance": {
+            "input": "user",
+            "expectedOutput": "model",
+            "edgeCases": "model"
+          }
+        }
+      ],
+      "ioConfirmed": false
+    },
+    {
+      "id": "mod-rgss-render-4",
+      "name": "rgss-render",
+      "description": "RGSS 兼容垫片——渲染原语。用 Phaser 实现 Bitmap 类（dispose、fill_rect、gradient_fill_rect、clear、blt/stretch_blt、draw_text、get_pixel、hue_change）和 Sprite/Viewport/Font 类（Sprite 带 x/y/z/ox/oy/zoom_x/zoom_y/angle/mirror/opacity/bush_depth/color/tone/flash，Viewport 裁剪矩形与 z 序，Font 字体名/大小/粗斜体）。包裹 Phaser GameObjects.Image/Graphics/Text 与 DisplayList。是所有精灵和窗口的渲染底座。",
+      "parentId": "root",
+      "status": "golden-ready",
+      "inputs": [
+        {
+          "name": "bitmap_ops",
+          "type": "DrawOp[]",
+          "description": "绘图指令：fill_rect/gradient_fill_rect/clear/blt/stretch_blt/draw_text/get_pixel/hue_change/dispose"
+        },
+        {
+          "name": "sprite_props",
+          "type": "object",
+          "description": "Sprite 属性集：bitmap/x/y/z/ox/oy/zoom_x/zoom_y/angle/mirror/opacity/bush_depth/color/tone/visible/flash/viewport"
+        },
+        {
+          "name": "viewport_rect",
+          "type": "Rect",
+          "description": "Viewport 裁剪矩形（x,y,width,height）与 z 序"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "Bitmap",
+          "type": "class",
+          "description": "位图类：构造(width,height)或从图片加载；提供 fill_rect/gradient_fill_rect/clear/blt/stretch_blt/draw_text/get_pixel/set_pixel/hue_change/dispose/disposed?；包裹 Phaser CanvasTexture + Graphics"
+        },
+        {
+          "name": "Sprite",
+          "type": "class",
+          "description": "精灵类：绑定 Bitmap，支持全部变换属性（缩放/旋转/透明/闪烁/tone/color/bush/镜像），自动加入 DisplayList 按 z 排序"
+        },
+        {
+          "name": "Viewport",
+          "type": "class",
+          "description": "视口类：裁剪矩形 + z 序 + 关联色调/闪烁动画；Sprite 可挂载到 Viewport"
+        },
+        {
+          "name": "Font",
+          "type": "class",
+          "description": "字体类：name/size/bold/italic/color/shadow；供 Bitmap.draw_text 使用"
+        }
+      ],
+      "dependencies": [
+        "mod-project-scaffold-1"
+      ],
+      "goldenTests": [
+        {
+          "id": "gt-mod-rgss-render-4-4",
+          "userDescription": "验证渲染原语：32x32 位图红色填充、draw_text、blt，双精灵 z=100/50 排序，opacity=0 不可见，zoom=2 放大。用户确认这些代表性数值。",
+          "input": {
+            "bitmap_width": 32,
+            "bitmap_height": 32,
+            "fill_rect": {
+              "x": 0,
+              "y": 0,
+              "width": 32,
+              "height": 32,
+              "color": "#FF0000"
+            },
+            "sprite_a_z": 100,
+            "sprite_b_z": 50
+          },
+          "expectedOutput": {
+            "fill_rect_pixels_red": true,
+            "draw_text_renders_glyphs": true,
+            "blt_copies_region": true,
+            "sprite_higher_z_renders_on_top": true,
+            "opacity_zero_invisible": true,
+            "zoom_doubles_size": true
+          },
+          "edgeCases": [
+            "Bitmap 在 dispose 后再调用方法应抛错或 no-op",
+            "hue_change 对含透明通道图片的处理",
+            "Sprite.opacity 与 Bitmap 自身 alpha 的叠加",
+            "Viewport 裁剪超出矩形的内容",
+            "tone(色调)负值/正值对 RGB 的偏移方向"
+          ],
+          "refinementIteration": 2,
+          "provenance": {
+            "input": "user",
+            "expectedOutput": "model",
+            "edgeCases": "model"
+          }
+        }
+      ],
+      "ioConfirmed": false
+    },
+    {
+      "id": "mod-rgss-window-5",
+      "name": "rgss-window",
+      "description": "RGSS 兼容垫片——窗口系统。实现 RMXP 的 Window 系列基类：Window_Base（窗口皮肤绘制、边框、背景、内容刷新）、Window_Selectable（光标移动、项数、顶/底箭头、鼠标支持）、Window_Command（命令列表）、Window_Help（两行帮助文本）。加载并解析 Windowskins/ 下的窗口皮肤 PNG（背景/边框/光标/暂停标志的 9宫格切片）。这是所有菜单和战斗 UI 的基础组件。",
+      "parentId": "root",
+      "status": "golden-ready",
+      "inputs": [
+        {
+          "name": "windowskin_png",
+          "type": "image",
+          "description": "RMXP 窗口皮肤 PNG（Graphics/Windowskins/），含背景/边框/光标/暂停标志/箭头等区域"
+        },
+        {
+          "name": "window_geometry",
+          "type": "object",
+          "description": "窗口位置尺寸 x/y/width/height + 可见项数 + 项间距 + padding"
+        },
+        {
+          "name": "content_data",
+          "type": "object[]",
+          "description": "窗口内容：命令列表（Command）、可选项列表（Selectable）、帮助文本（Help）"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "Window_Base",
+          "type": "class",
+          "description": "窗口基类：从 windowskin 绘制背景（9宫格拉伸）、边框、光标；update/dispose/contents 刷新；提供 draw_text/draw_icon/draw_actor_* 辅助方法"
+        },
+        {
+          "name": "Window_Selectable",
+          "type": "class(Window_Base)",
+          "description": "可选窗口：index 光标移动、item_max/item_height/顶底箭头、鼠标/键盘翻页、update_cursor_rect；供菜单/物品/技能列表继承"
+        },
+        {
+          "name": "Window_Command",
+          "type": "class(Window_Selectable)",
+          "description": "命令窗口：从命令名数组生成列表、enable?/disabled 项、光标移动回调"
+        },
+        {
+          "name": "Window_Help",
+          "type": "class(Window_Base)",
+          "description": "帮助窗口：两行文本，set_text(text)/clear，常作命令窗口的说明栏"
+        }
+      ],
+      "dependencies": [
+        "mod-project-scaffold-1",
+        "mod-rgss-render-4"
+      ],
+      "goldenTests": [
+        {
+          "id": "gt-mod-rgss-window-5-5",
+          "userDescription": "验证窗口系统：命令数组 ['新游戏','继续','退出'] 构造 Window_Command，3项、光标 index0、DOWN 后移到1并循环回绕、Help 显示文本、9宫格皮肤绘制。用户确认命令词与操作。",
+          "input": {
+            "commands": [
+              "新游戏",
+              "继续",
+              "退出"
+            ],
+            "initial_index": 0,
+            "key_press": "DOWN"
+          },
+          "expectedOutput": {
+            "item_count": 3,
+            "cursor_index_after_down": 1,
+            "cursor_wraps_from_last_to_first": true,
+            "help_text_displayed": true,
+            "window_skin_background_drawn": true,
+            "window_border_drawn": true
+          },
+          "edgeCases": [
+            "空命令列表时 item_max=0 不报错",
+            "项数超出可见区域时出现上下箭头翻页",
+            "禁用项(disabled)光标跳过且灰显",
+            "鼠标点击直接定位到点击项",
+            "窗口尺寸小于最小值时的裁剪"
+          ],
+          "refinementIteration": 2,
+          "provenance": {
+            "input": "user",
+            "expectedOutput": "model",
+            "edgeCases": "model"
+          }
+        }
+      ],
+      "ioConfirmed": false
+    },
+    {
+      "id": "mod-data-rpg-6",
+      "name": "data-rpg",
+      "description": "数据模型——静态游戏数据类（对应 003-011 脚本）。定义 RPG::* 的 TS 类：RPGSystem（系统）、RPGItem/RPGWeapon/RPGArmor（物品装备）、RPGEnemy（敌人）、RPGKungfu（武功/门派武学，英雄坛说特色）、RPGSkill（技能）、RPGTask（任务）、RPGText（剧情文本）。与 asset-pipeline 导出的 JSON 一一对应，提供 fromJSON 加载。只描述静态数据，不含运行逻辑。",
+      "parentId": "root",
+      "status": "draft",
+      "inputs": [],
+      "outputs": [],
+      "dependencies": [],
+      "goldenTests": [],
+      "ioConfirmed": false
+    },
+    {
+      "id": "mod-data-game-state-7",
+      "name": "data-game-state",
+      "description": "数据模型——全局游戏状态（对应 013-019 脚本）。实现 Game_System（系统设置、计时器、BGM记忆）、Game_Switches/Game_Variables（全局开关/变量数组）、Game_SelfSwitches（地图事件独立开关，键为 mapId+eventId+key）、Game_Temp（场景间临时数据、战斗参数、消息数据）、Game_Screen/Game_Picture（画面色调/震动/天气/图片精灵）。这些是贯穿全局的状态容器。",
+      "parentId": "root",
+      "status": "draft",
+      "inputs": [],
+      "outputs": [],
+      "dependencies": [],
+      "goldenTests": [],
+      "ioConfirmed": false
+    },
+    {
+      "id": "mod-data-actors-party-8",
+      "name": "data-actors-party",
+      "description": "数据模型——角色与队伍（对应 024/025/027/029 脚本）。实现 Game_Actor（属性计算：HP/SP/攻击/防御/精神/敏捷/最大HP/SP，等级/经验/升级、装备槽、已学技能与功夫、状态抵抗）、Game_Actors（角色集合）、Game_Party（队伍成员、金钱、物品/武器/防具库存数量、步数、计时器、存档次数）。提供装备/卸装、增减物品/金钱/经验的接口。",
+      "parentId": "root",
+      "status": "draft",
+      "inputs": [],
+      "outputs": [],
+      "dependencies": [],
+      "goldenTests": [],
+      "ioConfirmed": false
+    },
+    {
+      "id": "mod-data-battler-enemy-9",
+      "name": "data-battler-enemy",
+      "description": "数据模型——战斗者（对应 020-023/026/030 脚本）。实现 Game_Battler 基类（HP/SP/状态、伤害吸收、行动速度排序、暴击/命中/闪避基础值、元素与状态有效度）、Game_Enemy（从 RPGEnemy 生成、掉落物、行动模式）、Game_Troop（敌群、敌人名单、金币/经验总计、战斗事件触发条件判定）。为战斗系统提供纯逻辑对象。",
+      "parentId": "root",
+      "status": "draft",
+      "inputs": [],
+      "outputs": [],
+      "dependencies": [],
+      "goldenTests": [],
+      "ioConfirmed": false
+    },
+    {
+      "id": "mod-data-map-character-10",
+      "name": "data-map-character",
+      "description": "数据模型——地图与角色对象（对应 031/033-037 脚本）。实现 Game_Map（地图数据、宽高、图块、通行度、地形标签、事件列表、滚动、刷新）、Game_Character 基类（坐标、朝向、移动模式、移动路线、动画帧、透明/闪烁）、Game_Player（玩家、跟随、遇敌、传送）、Game_Event（事件页判定、触发器）。不含渲染，由 map-rendering 负责绘制。",
+      "parentId": "root",
+      "status": "draft",
+      "inputs": [],
+      "outputs": [],
+      "dependencies": [],
+      "goldenTests": [],
+      "ioConfirmed": false
+    },
+    {
+      "id": "mod-event-interpreter-11",
+      "name": "event-interpreter",
+      "description": "事件解释器（对应 Interpreter 1-7 共7个脚本）。翻译 RMXP 事件命令引擎：消息显示/选项/输入数字、开关变量增减与赋值、独立开关、条件分支、循环、移动路线设定、角色移动/朝向/透明、传送(转移场所)、等待、播放 SE/BGM/ME、增减物品/金钱/经验/装备、增减 HP/SP/状态、全恢复、天气/画面色调/震动、商店/战斗/命名/菜单/存档调用、图片操作、计时器、脚本调用(script)等全部命令。执行地图事件和公共事件，是玩法枢纽。",
+      "parentId": "root",
+      "status": "draft",
+      "inputs": [],
+      "outputs": [],
+      "dependencies": [],
+      "goldenTests": [],
+      "ioConfirmed": false
+    },
+    {
+      "id": "mod-scene-framework-12",
+      "name": "scene-framework",
+      "description": "场景框架（对应 074/075/107 脚本）。基于 Phaser Scene 实现 RMXP 风格场景状态机：Scene 基类（main 循环、$scene 赋值切换、Graphics.freeze/transition 统一封装）、场景注册表、场景间数据传递（经 Game_Temp）；Scene_Title（标题画面、开始/继续/退出、标题图与BGM）；Scene_Begin（开场说明）。是所有具体场景的承载框架，与 rgss-core/render/window 合称 RMXP 运行时。",
+      "parentId": "root",
+      "status": "draft",
+      "inputs": [],
+      "outputs": [],
+      "dependencies": [],
+      "goldenTests": [],
+      "ioConfirmed": false
+    },
+    {
+      "id": "mod-map-rendering-13",
+      "name": "map-rendering",
+      "description": "地图渲染层（对应 043 脚本 Spriteset_Map 与 Scene_Map 的渲染部分）。加载 Map*.json 用 Phaser Tilemap 渲染：分图层（底层/地面/上层）、处理自动图块(autotile)拼接、图块通行度(passage)与优先级、地形标签、地图滚动跟随玩家、远景图、全景图。负责把 data-map-character 的状态画出来，不含交互逻辑。",
+      "parentId": "root",
+      "status": "draft",
+      "inputs": [],
+      "outputs": [],
+      "dependencies": [],
+      "goldenTests": [],
+      "ioConfirmed": false
+    },
+    {
+      "id": "mod-map-exploration-14",
+      "name": "map-exploration",
+      "description": "地图探索与交互（对应 078/079/037/081-086 脚本）。Scene_Map 的交互层：玩家网格/像素移动、移动路线执行、碰撞与通行度判定、事件触发（按确认键/接触/自动/并行）、事件页刷新；Scene_Scroll（卷轴滚动）、Scene_Fly（飞行大地图快速传送，对应英雄坛说的轻功/骑乘跨地图移动）；Scene_Event 1-6（剧情/特殊事件演出场景）。依赖 event-interpreter 执行事件。",
+      "parentId": "root",
+      "status": "draft",
+      "inputs": [],
+      "outputs": [],
+      "dependencies": [],
+      "goldenTests": [],
+      "ioConfirmed": false
+    },
+    {
+      "id": "mod-menu-system-15",
+      "name": "menu-system",
+      "description": "菜单与物品系统（对应 045-063/080/088-091/095 脚本）。Scene_Menu 主菜单（状态/物品/技能/装备/存档/退出）及子场景：Scene_Item（使用物品）、Scene_Skill（查看与使用技能/功夫）、Scene_Status（角色详细属性）、Scene_Function/Scene_End（功能与退出）；配套 Window 系列 UI（MenuCommand/Item/Skill/Status/Help/Selectable/Command/Equip/Number）。依赖 rgss-window 和 data-actors-party。",
+      "parentId": "root",
+      "status": "draft",
+      "inputs": [],
+      "outputs": [],
+      "dependencies": [],
+      "goldenTests": [],
+      "ioConfirmed": false
+    },
+    {
+      "id": "mod-battle-flow-16",
+      "name": "battle-flow",
+      "description": "战斗流程编排（对应 096 Scene_Battle 1）。回合制战斗主状态机：战斗开始初始化（生成敌群、设置背景）、回合循环调度（回合开始→输入指令阶段→执行行动阶段→回合结束）、先手排序、逃跑判定、胜负判定、调度 battle-actions/battle-ui/battle-ai/battle-result 各子模块。是战斗系统的协调中枢。",
+      "parentId": "root",
+      "status": "draft",
+      "inputs": [],
+      "outputs": [],
+      "dependencies": [],
+      "goldenTests": [],
+      "ioConfirmed": false
+    },
+    {
+      "id": "mod-battle-damage-17",
+      "name": "battle-damage",
+      "description": "战斗伤害公式（纯函数模块）。独立实现英雄坛说的伤害计算：物理伤害（攻击力/防御力/力量公式）、魔法/内功伤害（精神力）、伤害分散度、命中率计算、暴击率与暴击倍率、闪避与格挡、元素有效度修正、等级差修正。全部为纯函数，输入（攻击者/防御者/行动）输出（伤害值/命中/暴击标志），便于独立 TDD 和与原版数值对齐。",
+      "parentId": "root",
+      "status": "draft",
+      "inputs": [],
+      "outputs": [],
+      "dependencies": [],
+      "goldenTests": [],
+      "ioConfirmed": false
+    },
+    {
+      "id": "mod-battle-states-18",
+      "name": "battle-states",
+      "description": "战斗状态系统（纯逻辑模块）。实现状态附加/解除/持续：状态机（中毒/麻痹/混乱/沉默/防御/反击/再生等）、回合结束时状态持续时间递减与自动解除、状态对属性与行动的影响（如麻痹不能行动、混乱随机目标）、状态抵抗率与成功率、状态图标映射。纯逻辑，不含渲染，便于独立 TDD。",
+      "parentId": "root",
+      "status": "draft",
+      "inputs": [],
+      "outputs": [],
+      "dependencies": [],
+      "goldenTests": [],
+      "ioConfirmed": false
+    },
+    {
+      "id": "mod-battle-actions-19",
+      "name": "battle-actions",
+      "description": "战斗行动执行（对应 021-023 Game_Battler 与战斗行动）。行动执行层：普通攻击/防御/逃跑/使用技能/使用物品的完整执行流程、调用 battle-damage 计算伤害、调用 battle-states 处理状态、行动结果（伤害/治疗/状态变化）应用到 battler、反击与防御响应、行动动画触发。连接 data-battler-enemy 与 battle-damage/states。",
+      "parentId": "root",
+      "status": "draft",
+      "inputs": [],
+      "outputs": [],
+      "dependencies": [],
+      "goldenTests": [],
+      "ioConfirmed": false
+    },
+    {
+      "id": "mod-battle-result-20",
+      "name": "battle-result",
+      "description": "战斗结算（对应 063 Scene_BattleResult）。战斗胜利/失败后的结算：经验值分配与升级判定（调用 data-actors-party）、金钱获得、掉落物品分配、习得技能判定、战斗结果窗口展示（Scene_BattleResult）、战斗失败处理（Scene_Gameover 跳转或重试）。由 battle-flow 在胜负判定后调用。",
+      "parentId": "root",
+      "status": "draft",
+      "inputs": [],
+      "outputs": [],
+      "dependencies": [],
+      "goldenTests": [],
+      "ioConfirmed": false
+    },
+    {
+      "id": "mod-battle-ui-21",
+      "name": "battle-ui",
+      "description": "战斗界面（对应 039/044/062/064-066 脚本）。战斗渲染与 UI：战斗背景 Sprite、Sprite_Battler（战斗者精灵、行动动画、伤害闪烁、状态显示）、Window_BattleStatus（我方 HP/SP/状态）、命令窗口（攻击/技能/防御/物品）、Arrow_Base/Enemy/Actor 选择器、战斗动画播放（Animations）、伤害数字弹出。依赖 rgss-render/window。",
+      "parentId": "root",
+      "status": "draft",
+      "inputs": [],
+      "outputs": [],
+      "dependencies": [],
+      "goldenTests": [],
+      "ioConfirmed": false
+    },
+    {
+      "id": "mod-battle-ai-22",
+      "name": "battle-ai",
+      "description": "AI 对手（替代原 100/101 Scene_NetBattle 联网对战）。把原作的联网对战改为本地 AI：实现策略 AI 控制敌方角色（选择行动：根据 HP/状态/弱点选攻击/技能/防御/物品/逃跑，含难度分级）；切磋(Scene_Practice)对手 AI；可扩展为多人本地热座。包装成 battle-flow 可调用的行动决策器，不依赖网络。",
+      "parentId": "root",
+      "status": "draft",
+      "inputs": [],
+      "outputs": [],
+      "dependencies": [],
+      "goldenTests": [],
+      "ioConfirmed": false
+    },
+    {
+      "id": "mod-kungfu-study-23",
+      "name": "kungfu-study",
+      "description": "武功与学艺系统（英雄坛说核心特色，对应 008/009 RPGKungfu/Skill 与 087 Scene_Study）。武功/门派武学的学习与修炼：RPGKungfu 数据加载、门派拜师(Scene_Study 学艺，消耗金钱/时间/悟性学习武功)、武功等级与熟练度提升、武功与技能的关联、内功心法修炼。是角色成长的主要维度之一。",
+      "parentId": "root",
+      "status": "draft",
+      "inputs": [],
+      "outputs": [],
+      "dependencies": [],
+      "goldenTests": [],
+      "ioConfirmed": false
+    },
+    {
+      "id": "mod-practice-system-24",
+      "name": "practice-system",
+      "description": "切磋与体力系统（对应 093/094 Scene_FP/MP 与 Scene_Practice）。Scene_Practice 切磋（非致命的友好战斗，验证武功、提升熟练度，调用 battle 系统 + battle-ai 但不结算死亡）；Scene_FP（体力/Fatigue Point 管理，影响行动）；Scene_MP（内力/Mana Point 管理）。与 kungfu-study 和 battle 协同。",
+      "parentId": "root",
+      "status": "draft",
+      "inputs": [],
+      "outputs": [],
+      "dependencies": [],
+      "goldenTests": [],
+      "ioConfirmed": false
+    },
+    {
+      "id": "mod-shop-system-25",
+      "name": "shop-system",
+      "description": "商店系统（对应 104 Scene_Shop 与 056-059 Window_Shop*）。游戏内买卖：Scene_Shop（进店、选择买/卖/离开）、Window_ShopDialog（买卖选项）、Window_ShopBuy（商品列表与价格，过滤可买）、Window_ShopSell（背包列表）、Window_ShopNumber（数量选择、金额计算、确认）；物品/装备的买价/卖价、库存检查、金钱扣除。由 event-interpreter 的商店命令触发。",
+      "parentId": "root",
+      "status": "draft",
+      "inputs": [],
+      "outputs": [],
+      "dependencies": [],
+      "goldenTests": [],
+      "ioConfirmed": false
+    },
+    {
+      "id": "mod-task-system-26",
+      "name": "task-system",
+      "description": "任务系统（对应 010 RPGTask 与 028 Game_Task）。英雄坛说的任务/剧情追踪：RPGTask 数据加载（任务名/描述/目标/奖励/前置条件/完成条件）、Game_Task（任务状态机：未接/进行中/完成/失败、接取/进度更新/完成判定）、任务追踪与奖励发放、与 Switches/Variables 联动。由 event-interpreter 驱动任务事件。",
+      "parentId": "root",
+      "status": "draft",
+      "inputs": [],
+      "outputs": [],
+      "dependencies": [],
+      "goldenTests": [],
+      "ioConfirmed": false
+    },
+    {
+      "id": "mod-minigames-27",
+      "name": "minigames",
+      "description": "小游戏系统（对应 102/103 脚本）。原作独立小游戏：Scene_Dance（跳舞小游戏，节奏/按键判定）、Scene_ThrowBall（投球小游戏）。玩法自包含，主要复用 rgss-core 的输入与 rgss-render/window 的渲染。后期实现，不阻塞主线流程。",
+      "parentId": "root",
+      "status": "draft",
+      "inputs": [],
+      "outputs": [],
+      "dependencies": [],
+      "goldenTests": [],
+      "ioConfirmed": false
+    },
+    {
+      "id": "mod-save-system-28",
+      "name": "save-system",
+      "description": "存档系统（浏览器持久化）。序列化与反序列化全局游戏状态：Game_System/Switches/Variables/SelfSwitches/Party（金钱/物品/队伍）、Game_Actors（所有角色属性/装备/技能）、当前 Game_Map id/玩家位置/朝向、Game_Screen。存储后端 localStorage（多存档槽，3-4个）或 IndexedDB；读写接口（原作整合在 Scene_End/Function）；版本号与存档迁移；防止存档损坏的校验。",
+      "parentId": "root",
+      "status": "draft",
+      "inputs": [],
+      "outputs": [],
+      "dependencies": [],
+      "goldenTests": [],
+      "ioConfirmed": false
+    },
+    {
+      "id": "mod-game-shell-29",
+      "name": "game-shell",
+      "description": "游戏外壳与主入口。全局装配：index.html、Phaser.Game 配置（分辨率640×480或缩放适配、WebGL优先、Scale模式、输入绑定）、启动流程（预加载 asset-pipeline 产出的 JSON 数据和图形/音频→初始化全局单例 $game_system/$game_party/$game_temp/$game_map/$game_player→从 Scene_Title 启动）、场景注册（把所有 Scene_* 注册到 Phaser）、游戏主循环接线。是整个项目的组装层，确保所有模块接入主循环。",
+      "parentId": "root",
+      "status": "draft",
+      "inputs": [],
+      "outputs": [],
+      "dependencies": [],
+      "goldenTests": [],
+      "ioConfirmed": false
+    }
+  ],
+  "researchEvidence": [
+    {
+      "source": "web_search_exa",
+      "query": "RPG Maker XP game convert to web Phaser.js HTML5 port + RGSS Ruby marshal .rxdata conversion + Phaser.js tile RPG architecture",
+      "summary": "关键发现：(1) mkxp-web 是用 Emscripten/WASM 把 RGSS C++ 引擎搬到浏览器的方案，与用户选择的 Phaser.js 路线不同，但其证明 RMXP 完整可移植到浏览器。(2) 数据解析：@savannstm/marshal 和 @hyrious/marshal 是纯 TypeScript 的 Ruby Marshal 解析库，可直接在浏览器/Node 中加载 .rxdata，无需 Ruby 环境；rpgtool（Rust）也可批量转 JSON。(3) .dat 自定义二进制（GmudItem/Enemy/Kungfu/Skill 等）是作者自定义 RPG 类的 Marshal 序列化，同样可用 marshal 库解析，但需知道类结构（在 004-010 脚本中定义）。(4) Phaser 3 + TypeScript 是成熟 2D RPG 方案：参考 Quest RPG 教程（图块地图、网格移动、回合战斗、库存、任务系统）、phaser-rpg-template（Phaser 3.55 + TS 4.8 + Rollup + GridEngine）、danielart/phaser-rpg-template。(5) RGSS 运行时层：Sprite/Window/Viewport/Bitmap/Font/Input/Audio/Graphics 等 API 需要在 Phaser 上重建一层兼容层，因为原 109 个 Ruby 脚本大量依赖这些 API。(6) Reincarnate 文档确认 RMXP 完整移植策略是 Tier 2 全量重编译，难点是 Ruby 动态类型恢复和 RGSS API 边界。(7) 整体架构共识：Phaser 做渲染/输入/音频，自建 RPG 系统层（Actor/Enemy/Map/Event/Scene）+ RGSS 兼容垫片，数据用 marshal 库在线加载或预转换为 JSON。",
+      "timestamp": 1781960753759
+    },
+    {
+      "source": "experience_search",
+      "query": "Phaser.js TypeScript game engine architecture port RPG game + RGSS RPG Maker Ruby to JavaScript migration scene system",
+      "summary": "在经验库中检索了 Phaser/TypeScript 游戏引擎架构和 RGSS/RPG Maker Ruby 迁移相关经验。结果返回 10 条，但全部是 pi 工具自身的经验（spec-decomposer 测试、agent-fleet 模型路由、配置隔离、stale-agent 集成等），没有与\"游戏移植/Phaser/RGSS\"直接相关的条目。结论：这是一个全新的游戏移植项目，经验库中无直接可复用的过往经验，需从零构建。相关的间接经验教训：(1) 测试配置隔离（不要污染真实文件，游戏存档测试要隔离）；(2) 模块需完整接线到主循环（参考 StaleAgent 未接线的教训，避免建了模块不接入）；(3) 子代理选择要分清代码审查 vs 文档审查。这些将在实施时注意。",
+      "timestamp": 1781960991173
+    }
+  ],
+  "phaseCompletion": {
+    "brainstorming": {
+      "completed": false,
+      "warnings": [],
+      "qualityScore": 0
+    },
+    "decomposition": {
+      "completed": true,
+      "warnings": [],
+      "qualityScore": 40
+    },
+    "io_clarify": {
+      "completed": false,
+      "warnings": [],
+      "qualityScore": 0
+    },
+    "golden_test": {
+      "completed": false,
+      "warnings": [],
+      "qualityScore": 0
+    },
+    "planning": {
+      "completed": false,
+      "warnings": [],
+      "qualityScore": 0
+    },
+    "tdd": {
+      "completed": false,
+      "warnings": [],
+      "qualityScore": 0
+    }
+  }
+}

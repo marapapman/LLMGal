@@ -1,0 +1,18 @@
+[
+  null,
+  {
+    "__class": "RPG::CommonEvent",
+    "list": [
+      {
+        "__class": "RPG::EventCommand",
+        "parameters": [],
+        "indent": 0,
+        "code": 0
+      }
+    ],
+    "name": "",
+    "trigger": 0,
+    "switch_id": 1,
+    "id": 1
+  }
+]

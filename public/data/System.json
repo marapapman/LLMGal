@@ -1,0 +1,163 @@
+{
+  "__class": "RPG::System",
+  "cancel_se": {
+    "__class": "RPG::AudioFile",
+    "volume": 100,
+    "name": "Cancel",
+    "pitch": 100
+  },
+  "variables": [
+    null,
+    ""
+  ],
+  "battle_end_me": {
+    "__class": "RPG::AudioFile",
+    "volume": 100,
+    "name": "",
+    "pitch": 100
+  },
+  "escape_se": {
+    "__class": "RPG::AudioFile",
+    "volume": 100,
+    "name": "Run",
+    "pitch": 100
+  },
+  "magic_number": 59616334,
+  "gameover_name": "",
+  "shop_se": {
+    "__class": "RPG::AudioFile",
+    "volume": 100,
+    "name": "Shop",
+    "pitch": 100
+  },
+  "start_map_id": 4,
+  "decision_se": {
+    "__class": "RPG::AudioFile",
+    "volume": 100,
+    "name": "Decision",
+    "pitch": 100
+  },
+  "switches": [
+    null,
+    ""
+  ],
+  "words": {
+    "__class": "RPG::System::Words",
+    "armor3": "外衣",
+    "str": "力量",
+    "sp": "内力",
+    "gold": "文",
+    "mdef": "魔法防御",
+    "int": "魔力",
+    "skill": "绝招",
+    "armor2": "头饰",
+    "pdef": "物理防御",
+    "hp": "生命",
+    "equip": "装备",
+    "agi": "速度",
+    "attack": "攻击",
+    "armor1": "鞋子",
+    "item": "物品",
+    "atk": "攻击力",
+    "armor4": "盔甲",
+    "dex": "灵巧",
+    "weapon": "武器",
+    "guard": "防御"
+  },
+  "_": 7829367,
+  "battle_bgm": {
+    "__class": "RPG::AudioFile",
+    "volume": 100,
+    "name": "战斗1",
+    "pitch": 100
+  },
+  "battle_start_se": {
+    "__class": "RPG::AudioFile",
+    "volume": 100,
+    "name": "",
+    "pitch": 100
+  },
+  "edit_map_id": 65,
+  "title_name": "GmudTitle",
+  "equip_se": {
+    "__class": "RPG::AudioFile",
+    "volume": 100,
+    "name": "Equip",
+    "pitch": 100
+  },
+  "test_troop_id": 3,
+  "elements": [
+    "",
+    ""
+  ],
+  "cursor_se": {
+    "__class": "RPG::AudioFile",
+    "volume": 100,
+    "name": "Cursor",
+    "pitch": 100
+  },
+  "enemy_collapse_se": {
+    "__class": "RPG::AudioFile",
+    "volume": 80,
+    "name": "Miss",
+    "pitch": 100
+  },
+  "title_bgm": {
+    "__class": "RPG::AudioFile",
+    "volume": 100,
+    "name": "",
+    "pitch": 100
+  },
+  "load_se": {
+    "__class": "RPG::AudioFile",
+    "volume": 100,
+    "name": "Load",
+    "pitch": 100
+  },
+  "battler_hue": 0,
+  "start_y": 7,
+  "test_battlers": [
+    {
+      "__class": "RPG::System::TestBattler",
+      "actor_id": 1,
+      "armor4_id": 0,
+      "weapon_id": 0,
+      "level": 1,
+      "armor3_id": 0,
+      "armor2_id": 0,
+      "armor1_id": 0
+    }
+  ],
+  "windowskin_name": "Window",
+  "buzzer_se": {
+    "__class": "RPG::AudioFile",
+    "volume": 100,
+    "name": "Buzzer",
+    "pitch": 100
+  },
+  "gameover_me": {
+    "__class": "RPG::AudioFile",
+    "volume": 100,
+    "name": "死亡",
+    "pitch": 100
+  },
+  "actor_collapse_se": {
+    "__class": "RPG::AudioFile",
+    "volume": 100,
+    "name": "Item",
+    "pitch": 100
+  },
+  "party_members": [
+    1
+  ],
+  "battleback_name": "BG",
+  "start_x": 9,
+  "battle_transition": "",
+  "save_se": {
+    "__class": "RPG::AudioFile",
+    "volume": 100,
+    "name": "Save",
+    "pitch": 100
+  },
+  "battler_name": "NPC_Tile_02"
+}

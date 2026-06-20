@@ -1,0 +1,1859 @@
+{
+  "__class": "RPG::Map",
+  "bgm": {
+    "__class": "RPG::AudioFile",
+    "volume": 100,
+    "name": "失落的世界",
+    "pitch": 100
+  },
+  "events": {
+    "1": {
+      "__class": "RPG::Event",
+      "pages": [
+        {
+          "__class": "RPG::Event::Page",
+          "list": [
+            {
+              "__class": "RPG::EventCommand",
+              "parameters": [
+                {
+                  "__class": "RPG::AudioFile",
+                  "volume": 100,
+                  "name": "Move",
+                  "pitch": 100
+                }
+              ],
+              "indent": 0,
+              "code": 250
+            },
+            {
+              "__class": "RPG::EventCommand",
+              "parameters": [
+                0,
+                1,
+                33,
+                6,
+                0,
+                0
+              ],
+              "indent": 0,
+              "code": 201
+            },
+            {
+              "__class": "RPG::EventCommand",
+              "parameters": [],
+              "indent": 0,
+              "code": 0
+            }
+          ],
+          "move_type": 0,
+          "direction_fix": false,
+          "condition": {
+            "__class": "RPG::Event::Page::Condition",
+            "switch2_valid": false,
+            "self_switch_ch": "A",
+            "switch1_id": 1,
+            "switch1_valid": false,
+            "variable_value": 0,
+            "self_switch_valid": false,
+            "variable_id": 1,
+            "variable_valid": false,
+            "switch2_id": 1
+          },
+          "move_route": {
+            "__class": "RPG::MoveRoute",
+            "list": [
+              {
+                "__class": "RPG::MoveCommand",
+                "parameters": [],
+                "code": 0
+              }
+            ],
+            "skippable": false,
+            "repeat": true
+          },
+          "trigger": 1,
+          "step_anime": false,
+          "move_frequency": 3,
+          "always_on_top": false,
+          "graphic": {
+            "__class": "RPG::Event::Page::Graphic",
+            "opacity": 255,
+            "character_name": "",
+            "pattern": 0,
+            "tile_id": 0,
+            "direction": 2,
+            "blend_type": 0,
+            "character_hue": 0
+          },
+          "walk_anime": true,
+          "move_speed": 3,
+          "through": false
+        }
+      ],
+      "name": "失落的世界",
+      "y": 2,
+      "x": 0,
+      "id": 1
+    },
+    "2": {
+      "__class": "RPG::Event",
+      "pages": [
+        {
+          "__class": "RPG::Event::Page",
+          "move_type": 0,
+          "list": [
+            {
+              "__class": "RPG::EventCommand",
+              "parameters": [
+                {
+                  "__class": "RPG::AudioFile",
+                  "volume": 100,
+                  "name": "Move",
+                  "pitch": 100
+                }
+              ],
+              "indent": 0,
+              "code": 250
+            },
+            {
+              "__class": "RPG::EventCommand",
+              "parameters": [
+                0,
+                1,
+                33,
+                6,
+                0,
+                0
+              ],
+              "indent": 0,
+              "code": 201
+            },
+            {
+              "__class": "RPG::EventCommand",
+              "parameters": [],
+              "indent": 0,
+              "code": 0
+            }
+          ],
+          "condition": {
+            "__class": "RPG::Event::Page::Condition",
+            "switch2_valid": false,
+            "self_switch_ch": "A",
+            "switch1_id": 1,
+            "switch1_valid": false,
+            "variable_value": 0,
+            "self_switch_valid": false,
+            "variable_id": 1,
+            "variable_valid": false,
+            "switch2_id": 1
+          },
+          "direction_fix": false,
+          "move_route": {
+            "__class": "RPG::MoveRoute",
+            "list": [
+              {
+                "__class": "RPG::MoveCommand",
+                "parameters": [],
+                "code": 0
+              }
+            ],
+            "skippable": false,
+            "repeat": true
+          },
+          "trigger": 1,
+          "step_anime": false,
+          "move_frequency": 3,
+          "graphic": {
+            "__class": "RPG::Event::Page::Graphic",
+            "opacity": 255,
+            "character_name": "",
+            "pattern": 0,
+            "tile_id": 0,
+            "direction": 2,
+            "blend_type": 0,
+            "character_hue": 0
+          },
+          "always_on_top": false,
+          "walk_anime": true,
+          "move_speed": 3,
+          "through": false
+        }
+      ],
+      "name": "失落的世界",
+      "y": 10,
+      "x": 0,
+      "id": 2
+    },
+    "3": {
+      "__class": "RPG::Event",
+      "pages": [
+        {
+          "__class": "RPG::Event::Page",
+          "list": [
+            {
+              "__class": "RPG::EventCommand",
+              "parameters": [
+                {
+                  "__class": "RPG::AudioFile",
+                  "volume": 100,
+                  "name": "Move",
+                  "pitch": 100
+                }
+              ],
+              "indent": 0,
+              "code": 250
+            },
+            {
+              "__class": "RPG::EventCommand",
+              "parameters": [
+                0,
+                53,
+                12,
+                6,
+                0,
+                0
+              ],
+              "indent": 0,
+              "code": 201
+            },
+            {
+              "__class": "RPG::EventCommand",
+              "parameters": [],
+              "indent": 0,
+              "code": 0
+            }
+          ],
+          "move_type": 0,
+          "direction_fix": false,
+          "condition": {
+            "__class": "RPG::Event::Page::Condition",
+            "switch2_valid": false,
+            "self_switch_ch": "A",
+            "switch1_id": 1,
+            "switch1_valid": false,
+            "variable_value": 0,
+            "self_switch_valid": false,
+            "variable_id": 1,
+            "variable_valid": false,
+            "switch2_id": 1
+          },
+          "move_route": {
+            "__class": "RPG::MoveRoute",
+            "list": [
+              {
+                "__class": "RPG::MoveCommand",
+                "parameters": [],
+                "code": 0
+              }
+            ],
+            "skippable": false,
+            "repeat": true
+          },
+          "trigger": 1,
+          "step_anime": false,
+          "move_frequency": 3,
+          "always_on_top": false,
+          "graphic": {
+            "__class": "RPG::Event::Page::Graphic",
+            "opacity": 255,
+            "character_name": "",
+            "pattern": 0,
+            "tile_id": 0,
+            "direction": 2,
+            "blend_type": 0,
+            "character_hue": 0
+          },
+          "walk_anime": true,
+          "move_speed": 3,
+          "through": false
+        }
+      ],
+      "name": "长白山",
+      "y": 10,
+      "x": 7,
+      "id": 3
+    },
+    "4": {
+      "__class": "RPG::Event",
+      "pages": [
+        {
+          "__class": "RPG::Event::Page",
+          "move_type": 0,
+          "list": [
+            {
+              "__class": "RPG::EventCommand",
+              "parameters": [
+                "if $game_actor.item_number(1,24)>0 or "
+              ],
+              "indent": 0,
+              "code": 355
+            },
+            {
+              "__class": "RPG::EventCommand",
+              "parameters": [
+                "$game_actor.tan_id>4"
+              ],
+              "indent": 0,
+              "code": 655
+            },
+            {
+              "__class": "RPG::EventCommand",
+              "parameters": [
+                "  $scene=Scene_Event.new(13,62,0)"
+              ],
+              "indent": 0,
+              "code": 655
+            },
+            {
+              "__class": "RPG::EventCommand",
+              "parameters": [
+                "end"
+              ],
+              "indent": 0,
+              "code": 655
+            },
+            {
+              "__class": "RPG::EventCommand",
+              "parameters": [],
+              "indent": 0,
+              "code": 0
+            }
+          ],
+          "condition": {
+            "__class": "RPG::Event::Page::Condition",
+            "switch2_valid": false,
+            "self_switch_ch": "A",
+            "switch1_id": 1,
+            "switch1_valid": false,
+            "variable_value": 0,
+            "self_switch_valid": false,
+            "variable_id": 1,
+            "variable_valid": false,
+            "switch2_id": 1
+          },
+          "direction_fix": false,
+          "move_route": {
+            "__class": "RPG::MoveRoute",
+            "list": [
+              {
+                "__class": "RPG::MoveCommand",
+                "parameters": [],
+                "code": 0
+              }
+            ],
+            "skippable": false,
+            "repeat": true
+          },
+          "trigger": 1,
+          "step_anime": false,
+          "move_frequency": 3,
+          "graphic": {
+            "__class": "RPG::Event::Page::Graphic",
+            "opacity": 255,
+            "character_name": "",
+            "pattern": 0,
+            "tile_id": 0,
+            "direction": 2,
+            "blend_type": 0,
+            "character_hue": 0
+          },
+          "always_on_top": false,
+          "walk_anime": true,
+          "move_speed": 3,
+          "through": false
+        }
+      ],
+      "name": "山岚坛",
+      "y": 8,
+      "x": 10,
+      "id": 4
+    },
+    "5": {
+      "__class": "RPG::Event",
+      "pages": [
+        {
+          "__class": "RPG::Event::Page",
+          "move_type": 0,
+          "list": [
+            {
+              "__class": "RPG::EventCommand",
+              "parameters": [
+                "if $game_actor.item_number(1,25)>0 or "
+              ],
+              "indent": 0,
+              "code": 355
+            },
+            {
+              "__class": "RPG::EventCommand",
+              "parameters": [
+                "$game_actor.tan_id>5"
+              ],
+              "indent": 0,
+              "code": 655
+            },
+            {
+              "__class": "RPG::EventCommand",
+              "parameters": [
+                "  $scene=Scene_Event.new(13,63,0)"
+              ],
+              "indent": 0,
+              "code": 655
+            },
+            {
+              "__class": "RPG::EventCommand",
+              "parameters": [
+                "end"
+              ],
+              "indent": 0,
+              "code": 655
+            },
+            {
+              "__class": "RPG::EventCommand",
+              "parameters": [],
+              "indent": 0,
+              "code": 0
+            }
+          ],
+          "condition": {
+            "__class": "RPG::Event::Page::Condition",
+            "switch2_valid": false,
+            "self_switch_ch": "A",
+            "switch1_id": 1,
+            "switch1_valid": false,
+            "variable_value": 0,
+            "self_switch_valid": false,
+            "variable_id": 1,
+            "variable_valid": false,
+            "switch2_id": 1
+          },
+          "direction_fix": false,
+          "move_route": {
+            "__class": "RPG::MoveRoute",
+            "list": [
+              {
+                "__class": "RPG::MoveCommand",
+                "parameters": [],
+                "code": 0
+              }
+            ],
+            "skippable": false,
+            "repeat": true
+          },
+          "trigger": 1,
+          "step_anime": false,
+          "move_frequency": 3,
+          "graphic": {
+            "__class": "RPG::Event::Page::Graphic",
+            "opacity": 255,
+            "character_name": "",
+            "pattern": 0,
+            "tile_id": 0,
+            "direction": 2,
+            "blend_type": 0,
+            "character_hue": 0
+          },
+          "always_on_top": false,
+          "walk_anime": true,
+          "move_speed": 3,
+          "through": false
+        }
+      ],
+      "name": "玄武坛",
+      "y": 6,
+      "x": 3,
+      "id": 5
+    },
+    "6": {
+      "__class": "RPG::Event",
+      "pages": [
+        {
+          "__class": "RPG::Event::Page",
+          "move_type": 0,
+          "list": [
+            {
+              "__class": "RPG::EventCommand",
+              "parameters": [
+                "if $game_actor.item_number(1,28)>0 or "
+              ],
+              "indent": 0,
+              "code": 355
+            },
+            {
+              "__class": "RPG::EventCommand",
+              "parameters": [
+                "$game_actor.tan_id>8"
+              ],
+              "indent": 0,
+              "code": 655
+            },
+            {
+              "__class": "RPG::EventCommand",
+              "parameters": [
+                "  $scene=Scene_Event.new(13,66,0)"
+              ],
+              "indent": 0,
+              "code": 655
+            },
+            {
+              "__class": "RPG::EventCommand",
+              "parameters": [
+                "end"
+              ],
+              "indent": 0,
+              "code": 655
+            },
+            {
+              "__class": "RPG::EventCommand",
+              "parameters": [],
+              "indent": 0,
+              "code": 0
+            }
+          ],
+          "condition": {
+            "__class": "RPG::Event::Page::Condition",
+            "switch2_valid": false,
+            "self_switch_ch": "A",
+            "switch1_id": 1,
+            "switch1_valid": false,
+            "variable_value": 0,
+            "self_switch_valid": false,
+            "variable_id": 1,
+            "variable_valid": false,
+            "switch2_id": 1
+          },
+          "direction_fix": false,
+          "move_route": {
+            "__class": "RPG::MoveRoute",
+            "list": [
+              {
+                "__class": "RPG::MoveCommand",
+                "parameters": [],
+                "code": 0
+              }
+            ],
+            "skippable": false,
+            "repeat": true
+          },
+          "trigger": 1,
+          "step_anime": false,
+          "move_frequency": 3,
+          "graphic": {
+            "__class": "RPG::Event::Page::Graphic",
+            "opacity": 255,
+            "character_name": "",
+            "pattern": 0,
+            "tile_id": 0,
+            "direction": 2,
+            "blend_type": 0,
+            "character_hue": 0
+          },
+          "always_on_top": false,
+          "walk_anime": true,
+          "move_speed": 3,
+          "through": false
+        }
+      ],
+      "name": "白虎坛",
+      "y": 2,
+      "x": 7,
+      "id": 6
+    },
+    "7": {
+      "__class": "RPG::Event",
+      "pages": [
+        {
+          "__class": "RPG::Event::Page",
+          "move_type": 0,
+          "list": [
+            {
+              "__class": "RPG::EventCommand",
+              "parameters": [
+                "if $game_actor.item_number(1,25)>0 or "
+              ],
+              "indent": 0,
+              "code": 355
+            },
+            {
+              "__class": "RPG::EventCommand",
+              "parameters": [
+                "$game_actor.tan_id>5"
+              ],
+              "indent": 0,
+              "code": 655
+            },
+            {
+              "__class": "RPG::EventCommand",
+              "parameters": [
+                "  $scene=Scene_Event.new(13,63,1)"
+              ],
+              "indent": 0,
+              "code": 655
+            },
+            {
+              "__class": "RPG::EventCommand",
+              "parameters": [
+                "end"
+              ],
+              "indent": 0,
+              "code": 655
+            },
+            {
+              "__class": "RPG::EventCommand",
+              "parameters": [],
+              "indent": 0,
+              "code": 0
+            }
+          ],
+          "condition": {
+            "__class": "RPG::Event::Page::Condition",
+            "switch2_valid": false,
+            "self_switch_ch": "A",
+            "switch1_id": 1,
+            "switch1_valid": false,
+            "variable_value": 0,
+            "self_switch_valid": false,
+            "variable_id": 1,
+            "variable_valid": false,
+            "switch2_id": 1
+          },
+          "direction_fix": false,
+          "move_route": {
+            "__class": "RPG::MoveRoute",
+            "list": [
+              {
+                "__class": "RPG::MoveCommand",
+                "parameters": [],
+                "code": 0
+              }
+            ],
+            "skippable": false,
+            "repeat": true
+          },
+          "trigger": 1,
+          "step_anime": false,
+          "move_frequency": 3,
+          "graphic": {
+            "__class": "RPG::Event::Page::Graphic",
+            "opacity": 255,
+            "character_name": "",
+            "pattern": 0,
+            "tile_id": 0,
+            "direction": 2,
+            "blend_type": 0,
+            "character_hue": 0
+          },
+          "always_on_top": false,
+          "walk_anime": true,
+          "move_speed": 3,
+          "through": false
+        }
+      ],
+      "name": "玄武坛",
+      "y": 7,
+      "x": 2,
+      "id": 7
+    },
+    "8": {
+      "__class": "RPG::Event",
+      "pages": [
+        {
+          "__class": "RPG::Event::Page",
+          "move_type": 0,
+          "list": [
+            {
+              "__class": "RPG::EventCommand",
+              "parameters": [
+                "if $game_actor.item_number(1,24)>0 or "
+              ],
+              "indent": 0,
+              "code": 355
+            },
+            {
+              "__class": "RPG::EventCommand",
+              "parameters": [
+                "$game_actor.tan_id>4"
+              ],
+              "indent": 0,
+              "code": 655
+            },
+            {
+              "__class": "RPG::EventCommand",
+              "parameters": [
+                "  $scene=Scene_Event.new(13,62,1)"
+              ],
+              "indent": 0,
+              "code": 655
+            },
+            {
+              "__class": "RPG::EventCommand",
+              "parameters": [
+                "end"
+              ],
+              "indent": 0,
+              "code": 655
+            },
+            {
+              "__class": "RPG::EventCommand",
+              "parameters": [],
+              "indent": 0,
+              "code": 0
+            }
+          ],
+          "condition": {
+            "__class": "RPG::Event::Page::Condition",
+            "switch2_valid": false,
+            "self_switch_ch": "A",
+            "switch1_id": 1,
+            "switch1_valid": false,
+            "variable_value": 0,
+            "self_switch_valid": false,
+            "variable_id": 1,
+            "variable_valid": false,
+            "switch2_id": 1
+          },
+          "direction_fix": false,
+          "move_route": {
+            "__class": "RPG::MoveRoute",
+            "list": [
+              {
+                "__class": "RPG::MoveCommand",
+                "parameters": [],
+                "code": 0
+              }
+            ],
+            "skippable": false,
+            "repeat": true
+          },
+          "trigger": 1,
+          "step_anime": false,
+          "move_frequency": 3,
+          "graphic": {
+            "__class": "RPG::Event::Page::Graphic",
+            "opacity": 255,
+            "character_name": "",
+            "pattern": 0,
+            "tile_id": 0,
+            "direction": 2,
+            "blend_type": 0,
+            "character_hue": 0
+          },
+          "always_on_top": false,
+          "walk_anime": true,
+          "move_speed": 3,
+          "through": false
+        }
+      ],
+      "name": "山岚坛",
+      "y": 10,
+      "x": 10,
+      "id": 8
+    },
+    "9": {
+      "__class": "RPG::Event",
+      "pages": [
+        {
+          "__class": "RPG::Event::Page",
+          "move_type": 0,
+          "list": [
+            {
+              "__class": "RPG::EventCommand",
+              "parameters": [
+                "if $game_actor.item_number(1,24)>0 or "
+              ],
+              "indent": 0,
+              "code": 355
+            },
+            {
+              "__class": "RPG::EventCommand",
+              "parameters": [
+                "$game_actor.tan_id>4"
+              ],
+              "indent": 0,
+              "code": 655
+            },
+            {
+              "__class": "RPG::EventCommand",
+              "parameters": [
+                "  $scene=Scene_Event.new(13,62,2)"
+              ],
+              "indent": 0,
+              "code": 655
+            },
+            {
+              "__class": "RPG::EventCommand",
+              "parameters": [
+                "end"
+              ],
+              "indent": 0,
+              "code": 655
+            },
+            {
+              "__class": "RPG::EventCommand",
+              "parameters": [],
+              "indent": 0,
+              "code": 0
+            }
+          ],
+          "condition": {
+            "__class": "RPG::Event::Page::Condition",
+            "switch2_valid": false,
+            "self_switch_ch": "A",
+            "switch1_id": 1,
+            "switch1_valid": false,
+            "variable_value": 0,
+            "self_switch_valid": false,
+            "variable_id": 1,
+            "variable_valid": false,
+            "switch2_id": 1
+          },
+          "direction_fix": false,
+          "move_route": {
+            "__class": "RPG::MoveRoute",
+            "list": [
+              {
+                "__class": "RPG::MoveCommand",
+                "parameters": [],
+                "code": 0
+              }
+            ],
+            "skippable": false,
+            "repeat": true
+          },
+          "trigger": 1,
+          "step_anime": false,
+          "move_frequency": 3,
+          "graphic": {
+            "__class": "RPG::Event::Page::Graphic",
+            "opacity": 255,
+            "character_name": "",
+            "pattern": 0,
+            "tile_id": 0,
+            "direction": 2,
+            "blend_type": 0,
+            "character_hue": 0
+          },
+          "always_on_top": false,
+          "walk_anime": true,
+          "move_speed": 3,
+          "through": false
+        }
+      ],
+      "name": "山岚坛",
+      "y": 10,
+      "x": 11,
+      "id": 9
+    }
+  },
+  "tileset_id": 1,
+  "bgs": {
+    "__class": "RPG::AudioFile",
+    "volume": 80,
+    "name": "",
+    "pitch": 100
+  },
+  "autoplay_bgm": true,
+  "data": [
+    [
+      [
+        697,
+        697,
+        697,
+        697,
+        697,
+        697,
+        697,
+        697,
+        697,
+        697,
+        697,
+        697,
+        697,
+        697,
+        697,
+        697,
+        697,
+        697,
+        697,
+        697
+      ],
+      [
+        697,
+        697,
+        697,
+        697,
+        697,
+        697,
+        697,
+        697,
+        697,
+        697,
+        697,
+        697,
+        697,
+        697,
+        697,
+        697,
+        697,
+        697,
+        697,
+        697
+      ],
+      [
+        697,
+        697,
+        697,
+        697,
+        697,
+        697,
+        697,
+        392,
+        392,
+        697,
+        697,
+        697,
+        697,
+        697,
+        697,
+        697,
+        697,
+        697,
+        697,
+        697
+      ],
+      [
+        697,
+        697,
+        697,
+        697,
+        697,
+        697,
+        697,
+        392,
+        392,
+        697,
+        697,
+        697,
+        697,
+        697,
+        697,
+        697,
+        697,
+        697,
+        697,
+        697
+      ],
+      [
+        697,
+        697,
+        697,
+        697,
+        697,
+        697,
+        697,
+        697,
+        697,
+        697,
+        697,
+        697,
+        697,
+        697,
+        697,
+        697,
+        697,
+        697,
+        697,
+        697
+      ],
+      [
+        697,
+        697,
+        697,
+        697,
+        697,
+        697,
+        697,
+        697,
+        697,
+        697,
+        697,
+        697,
+        697,
+        697,
+        697,
+        697,
+        697,
+        697,
+        697,
+        697
+      ],
+      [
+        697,
+        697,
+        392,
+        392,
+        392,
+        697,
+        697,
+        697,
+        697,
+        697,
+        697,
+        697,
+        697,
+        697,
+        697,
+        697,
+        697,
+        697,
+        697,
+        697
+      ],
+      [
+        697,
+        697,
+        392,
+        392,
+        392,
+        697,
+        697,
+        697,
+        697,
+        697,
+        697,
+        697,
+        697,
+        697,
+        697,
+        697,
+        697,
+        697,
+        697,
+        697
+      ],
+      [
+        697,
+        697,
+        697,
+        697,
+        697,
+        697,
+        697,
+        697,
+        697,
+        697,
+        392,
+        392,
+        697,
+        697,
+        697,
+        697,
+        697,
+        697,
+        697,
+        697
+      ],
+      [
+        697,
+        697,
+        697,
+        697,
+        697,
+        697,
+        697,
+        697,
+        697,
+        697,
+        392,
+        392,
+        697,
+        697,
+        697,
+        697,
+        697,
+        697,
+        697,
+        697
+      ],
+      [
+        697,
+        697,
+        697,
+        697,
+        697,
+        697,
+        392,
+        392,
+        392,
+        697,
+        392,
+        392,
+        697,
+        697,
+        697,
+        697,
+        697,
+        697,
+        697,
+        697
+      ],
+      [
+        697,
+        697,
+        697,
+        697,
+        697,
+        697,
+        697,
+        697,
+        697,
+        697,
+        697,
+        697,
+        697,
+        697,
+        697,
+        697,
+        697,
+        697,
+        697,
+        697
+      ],
+      [
+        697,
+        697,
+        697,
+        697,
+        697,
+        697,
+        697,
+        697,
+        697,
+        697,
+        697,
+        697,
+        697,
+        697,
+        697,
+        697,
+        697,
+        697,
+        697,
+        697
+      ],
+      [
+        697,
+        697,
+        697,
+        697,
+        697,
+        697,
+        697,
+        697,
+        697,
+        697,
+        697,
+        697,
+        697,
+        697,
+        697,
+        697,
+        697,
+        697,
+        697,
+        697
+      ],
+      [
+        697,
+        697,
+        697,
+        697,
+        697,
+        697,
+        697,
+        697,
+        697,
+        697,
+        697,
+        697,
+        697,
+        697,
+        697,
+        697,
+        697,
+        697,
+        697,
+        697
+      ]
+    ],
+    [
+      [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        447,
+        568,
+        451,
+        569,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        451,
+        451,
+        451,
+        569,
+        0,
+        0,
+        570,
+        444,
+        0,
+        570,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        443,
+        451,
+        451,
+        573,
+        506,
+        507,
+        570,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        570,
+        0,
+        0,
+        570,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        447,
+        451,
+        568,
+        451,
+        451,
+        572,
+        451,
+        451,
+        572,
+        451,
+        451,
+        568,
+        451,
+        569,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        570,
+        0,
+        444,
+        727,
+        0,
+        570,
+        0,
+        0,
+        570,
+        0,
+        0,
+        570,
+        0,
+        570,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        571,
+        449,
+        708,
+        599,
+        0,
+        443,
+        451,
+        451,
+        572,
+        569,
+        0,
+        570,
+        0,
+        570,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        570,
+        0,
+        447,
+        451,
+        569,
+        0,
+        892,
+        893,
+        570,
+        444,
+        0,
+        570,
+        0,
+        570,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        570,
+        0,
+        570,
+        0,
+        570,
+        632,
+        633,
+        634,
+        570,
+        727,
+        719,
+        570,
+        0,
+        570,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        451,
+        442,
+        451,
+        573,
+        0,
+        570,
+        797,
+        798,
+        799,
+        443,
+        452,
+        450,
+        441,
+        0,
+        570,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        570,
+        0,
+        443,
+        451,
+        441,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        570,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        443,
+        451,
+        451,
+        451,
+        451,
+        451,
+        451,
+        451,
+        451,
+        451,
+        451,
+        441,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    ],
+    [
+      [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        446,
+        0,
+        0,
+        599,
+        712,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    ]
+  ],
+  "autoplay_bgs": false,
+  "height": 15,
+  "encounter_step": 30,
+  "width": 20,
+  "encounter_list": []
+}

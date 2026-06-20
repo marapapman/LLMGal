@@ -1,0 +1,606 @@
+[
+  null,
+  {
+    "__class": "RPG::Animation",
+    "name": "击中",
+    "animation_name": "Hit",
+    "frames": [
+      {
+        "__class": "RPG::Animation::Frame",
+        "cell_max": 1,
+        "cell_data": [
+          [
+            0
+          ],
+          [
+            0
+          ],
+          [
+            0
+          ],
+          [
+            100
+          ],
+          [
+            0
+          ],
+          [
+            0
+          ],
+          [
+            255
+          ],
+          [
+            0
+          ]
+        ]
+      },
+      {
+        "__class": "RPG::Animation::Frame",
+        "cell_max": 1,
+        "cell_data": [
+          [
+            1
+          ],
+          [
+            0
+          ],
+          [
+            0
+          ],
+          [
+            100
+          ],
+          [
+            0
+          ],
+          [
+            0
+          ],
+          [
+            255
+          ],
+          [
+            0
+          ]
+        ]
+      },
+      {
+        "__class": "RPG::Animation::Frame",
+        "cell_max": 1,
+        "cell_data": [
+          [
+            1
+          ],
+          [
+            0
+          ],
+          [
+            0
+          ],
+          [
+            100
+          ],
+          [
+            0
+          ],
+          [
+            0
+          ],
+          [
+            255
+          ],
+          [
+            0
+          ]
+        ]
+      },
+      {
+        "__class": "RPG::Animation::Frame",
+        "cell_max": 1,
+        "cell_data": [
+          [
+            1
+          ],
+          [
+            0
+          ],
+          [
+            0
+          ],
+          [
+            100
+          ],
+          [
+            0
+          ],
+          [
+            0
+          ],
+          [
+            255
+          ],
+          [
+            0
+          ]
+        ]
+      },
+      {
+        "__class": "RPG::Animation::Frame",
+        "cell_max": 1,
+        "cell_data": [
+          [
+            1
+          ],
+          [
+            0
+          ],
+          [
+            0
+          ],
+          [
+            100
+          ],
+          [
+            0
+          ],
+          [
+            0
+          ],
+          [
+            255
+          ],
+          [
+            0
+          ]
+        ]
+      },
+      {
+        "__class": "RPG::Animation::Frame",
+        "cell_max": 1,
+        "cell_data": [
+          [
+            1
+          ],
+          [
+            0
+          ],
+          [
+            0
+          ],
+          [
+            100
+          ],
+          [
+            0
+          ],
+          [
+            0
+          ],
+          [
+            255
+          ],
+          [
+            0
+          ]
+        ]
+      },
+      {
+        "__class": "RPG::Animation::Frame",
+        "cell_max": 1,
+        "cell_data": [
+          [
+            1
+          ],
+          [
+            0
+          ],
+          [
+            0
+          ],
+          [
+            100
+          ],
+          [
+            0
+          ],
+          [
+            0
+          ],
+          [
+            255
+          ],
+          [
+            0
+          ]
+        ]
+      },
+      {
+        "__class": "RPG::Animation::Frame",
+        "cell_max": 1,
+        "cell_data": [
+          [
+            1
+          ],
+          [
+            0
+          ],
+          [
+            0
+          ],
+          [
+            100
+          ],
+          [
+            0
+          ],
+          [
+            0
+          ],
+          [
+            255
+          ],
+          [
+            0
+          ]
+        ]
+      },
+      {
+        "__class": "RPG::Animation::Frame",
+        "cell_max": 1,
+        "cell_data": [
+          [
+            1
+          ],
+          [
+            0
+          ],
+          [
+            0
+          ],
+          [
+            100
+          ],
+          [
+            0
+          ],
+          [
+            0
+          ],
+          [
+            255
+          ],
+          [
+            0
+          ]
+        ]
+      },
+      {
+        "__class": "RPG::Animation::Frame",
+        "cell_max": 1,
+        "cell_data": [
+          [
+            1
+          ],
+          [
+            0
+          ],
+          [
+            0
+          ],
+          [
+            100
+          ],
+          [
+            0
+          ],
+          [
+            0
+          ],
+          [
+            255
+          ],
+          [
+            0
+          ]
+        ]
+      },
+      {
+        "__class": "RPG::Animation::Frame",
+        "cell_max": 1,
+        "cell_data": [
+          [
+            1
+          ],
+          [
+            0
+          ],
+          [
+            0
+          ],
+          [
+            100
+          ],
+          [
+            0
+          ],
+          [
+            0
+          ],
+          [
+            255
+          ],
+          [
+            0
+          ]
+        ]
+      },
+      {
+        "__class": "RPG::Animation::Frame",
+        "cell_max": 1,
+        "cell_data": [
+          [
+            1
+          ],
+          [
+            0
+          ],
+          [
+            0
+          ],
+          [
+            100
+          ],
+          [
+            0
+          ],
+          [
+            0
+          ],
+          [
+            255
+          ],
+          [
+            0
+          ]
+        ]
+      },
+      {
+        "__class": "RPG::Animation::Frame",
+        "cell_max": 1,
+        "cell_data": [
+          [
+            1
+          ],
+          [
+            0
+          ],
+          [
+            0
+          ],
+          [
+            100
+          ],
+          [
+            0
+          ],
+          [
+            0
+          ],
+          [
+            255
+          ],
+          [
+            0
+          ]
+        ]
+      },
+      {
+        "__class": "RPG::Animation::Frame",
+        "cell_max": 1,
+        "cell_data": [
+          [
+            1
+          ],
+          [
+            0
+          ],
+          [
+            0
+          ],
+          [
+            100
+          ],
+          [
+            0
+          ],
+          [
+            0
+          ],
+          [
+            255
+          ],
+          [
+            0
+          ]
+        ]
+      },
+      {
+        "__class": "RPG::Animation::Frame",
+        "cell_max": 1,
+        "cell_data": [
+          [
+            1
+          ],
+          [
+            0
+          ],
+          [
+            0
+          ],
+          [
+            100
+          ],
+          [
+            0
+          ],
+          [
+            0
+          ],
+          [
+            255
+          ],
+          [
+            0
+          ]
+        ]
+      },
+      {
+        "__class": "RPG::Animation::Frame",
+        "cell_max": 1,
+        "cell_data": [
+          [
+            1
+          ],
+          [
+            0
+          ],
+          [
+            0
+          ],
+          [
+            100
+          ],
+          [
+            0
+          ],
+          [
+            0
+          ],
+          [
+            255
+          ],
+          [
+            0
+          ]
+        ]
+      },
+      {
+        "__class": "RPG::Animation::Frame",
+        "cell_max": 1,
+        "cell_data": [
+          [
+            1
+          ],
+          [
+            0
+          ],
+          [
+            0
+          ],
+          [
+            100
+          ],
+          [
+            0
+          ],
+          [
+            0
+          ],
+          [
+            255
+          ],
+          [
+            0
+          ]
+        ]
+      },
+      {
+        "__class": "RPG::Animation::Frame",
+        "cell_max": 1,
+        "cell_data": [
+          [
+            1
+          ],
+          [
+            0
+          ],
+          [
+            0
+          ],
+          [
+            100
+          ],
+          [
+            0
+          ],
+          [
+            0
+          ],
+          [
+            255
+          ],
+          [
+            0
+          ]
+        ]
+      }
+    ],
+    "frame_max": 18,
+    "position": 1,
+    "id": 1,
+    "timings": [
+      {
+        "__class": "RPG::Animation::Timing",
+        "flash_color": {
+          "__class": "Color",
+          "__userDefined": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            224,
+            111,
+            64,
+            0,
+            0,
+            0,
+            0,
+            0,
+            224,
+            111,
+            64,
+            0,
+            0,
+            0,
+            0,
+            0,
+            224,
+            111,
+            64,
+            0,
+            0,
+            0,
+            0,
+            0,
+            224,
+            111,
+            64
+          ]
+        },
+        "condition": 0,
+        "flash_scope": 0,
+        "se": {
+          "__class": "RPG::AudioFile",
+          "volume": 100,
+          "name": "Blow",
+          "pitch": 100
+        },
+        "flash_duration": 5,
+        "frame": 0
+      }
+    ],
+    "animation_hue": 0
+  }
+]

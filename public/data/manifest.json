@@ -1,0 +1,1598 @@
+{
+  "data": [
+    {
+      "path": "public/data/Actors.json",
+      "type": "json"
+    },
+    {
+      "path": "public/data/Animations.json",
+      "type": "json"
+    },
+    {
+      "path": "public/data/Armors.json",
+      "type": "json"
+    },
+    {
+      "path": "public/data/Classes.json",
+      "type": "json"
+    },
+    {
+      "path": "public/data/CommonEvents.json",
+      "type": "json"
+    },
+    {
+      "path": "public/data/Enemies.json",
+      "type": "json"
+    },
+    {
+      "path": "public/data/GmudArmor.json",
+      "type": "json"
+    },
+    {
+      "path": "public/data/GmudConfig.json",
+      "type": "json"
+    },
+    {
+      "path": "public/data/GmudCore.json",
+      "type": "json"
+    },
+    {
+      "path": "public/data/GmudEnemy.json",
+      "type": "json"
+    },
+    {
+      "path": "public/data/GmudEnemyPlus.json",
+      "type": "json"
+    },
+    {
+      "path": "public/data/GmudItem.json",
+      "type": "json"
+    },
+    {
+      "path": "public/data/GmudKungfu.json",
+      "type": "json"
+    },
+    {
+      "path": "public/data/GmudSkill.json",
+      "type": "json"
+    },
+    {
+      "path": "public/data/GmudTask.json",
+      "type": "json"
+    },
+    {
+      "path": "public/data/GmudWeapon.json",
+      "type": "json"
+    },
+    {
+      "path": "public/data/Items.json",
+      "type": "json"
+    },
+    {
+      "path": "public/data/Map001.json",
+      "type": "json"
+    },
+    {
+      "path": "public/data/Map002.json",
+      "type": "json"
+    },
+    {
+      "path": "public/data/Map003.json",
+      "type": "json"
+    },
+    {
+      "path": "public/data/Map004.json",
+      "type": "json"
+    },
+    {
+      "path": "public/data/Map005.json",
+      "type": "json"
+    },
+    {
+      "path": "public/data/Map006.json",
+      "type": "json"
+    },
+    {
+      "path": "public/data/Map007.json",
+      "type": "json"
+    },
+    {
+      "path": "public/data/Map008.json",
+      "type": "json"
+    },
+    {
+      "path": "public/data/Map009.json",
+      "type": "json"
+    },
+    {
+      "path": "public/data/Map010.json",
+      "type": "json"
+    },
+    {
+      "path": "public/data/Map011.json",
+      "type": "json"
+    },
+    {
+      "path": "public/data/Map012.json",
+      "type": "json"
+    },
+    {
+      "path": "public/data/Map013.json",
+      "type": "json"
+    },
+    {
+      "path": "public/data/Map014.json",
+      "type": "json"
+    },
+    {
+      "path": "public/data/Map015.json",
+      "type": "json"
+    },
+    {
+      "path": "public/data/Map016.json",
+      "type": "json"
+    },
+    {
+      "path": "public/data/Map017.json",
+      "type": "json"
+    },
+    {
+      "path": "public/data/Map018.json",
+      "type": "json"
+    },
+    {
+      "path": "public/data/Map019.json",
+      "type": "json"
+    },
+    {
+      "path": "public/data/Map020.json",
+      "type": "json"
+    },
+    {
+      "path": "public/data/Map021.json",
+      "type": "json"
+    },
+    {
+      "path": "public/data/Map022.json",
+      "type": "json"
+    },
+    {
+      "path": "public/data/Map023.json",
+      "type": "json"
+    },
+    {
+      "path": "public/data/Map024.json",
+      "type": "json"
+    },
+    {
+      "path": "public/data/Map025.json",
+      "type": "json"
+    },
+    {
+      "path": "public/data/Map026.json",
+      "type": "json"
+    },
+    {
+      "path": "public/data/Map027.json",
+      "type": "json"
+    },
+    {
+      "path": "public/data/Map028.json",
+      "type": "json"
+    },
+    {
+      "path": "public/data/Map029.json",
+      "type": "json"
+    },
+    {
+      "path": "public/data/Map030.json",
+      "type": "json"
+    },
+    {
+      "path": "public/data/Map031.json",
+      "type": "json"
+    },
+    {
+      "path": "public/data/Map032.json",
+      "type": "json"
+    },
+    {
+      "path": "public/data/Map033.json",
+      "type": "json"
+    },
+    {
+      "path": "public/data/Map034.json",
+      "type": "json"
+    },
+    {
+      "path": "public/data/Map035.json",
+      "type": "json"
+    },
+    {
+      "path": "public/data/Map036.json",
+      "type": "json"
+    },
+    {
+      "path": "public/data/Map037.json",
+      "type": "json"
+    },
+    {
+      "path": "public/data/Map038.json",
+      "type": "json"
+    },
+    {
+      "path": "public/data/Map039.json",
+      "type": "json"
+    },
+    {
+      "path": "public/data/Map040.json",
+      "type": "json"
+    },
+    {
+      "path": "public/data/Map041.json",
+      "type": "json"
+    },
+    {
+      "path": "public/data/Map042.json",
+      "type": "json"
+    },
+    {
+      "path": "public/data/Map043.json",
+      "type": "json"
+    },
+    {
+      "path": "public/data/Map044.json",
+      "type": "json"
+    },
+    {
+      "path": "public/data/Map045.json",
+      "type": "json"
+    },
+    {
+      "path": "public/data/Map046.json",
+      "type": "json"
+    },
+    {
+      "path": "public/data/Map047.json",
+      "type": "json"
+    },
+    {
+      "path": "public/data/Map048.json",
+      "type": "json"
+    },
+    {
+      "path": "public/data/Map049.json",
+      "type": "json"
+    },
+    {
+      "path": "public/data/Map050.json",
+      "type": "json"
+    },
+    {
+      "path": "public/data/Map051.json",
+      "type": "json"
+    },
+    {
+      "path": "public/data/Map052.json",
+      "type": "json"
+    },
+    {
+      "path": "public/data/Map053.json",
+      "type": "json"
+    },
+    {
+      "path": "public/data/Map054.json",
+      "type": "json"
+    },
+    {
+      "path": "public/data/Map055.json",
+      "type": "json"
+    },
+    {
+      "path": "public/data/Map056.json",
+      "type": "json"
+    },
+    {
+      "path": "public/data/Map057.json",
+      "type": "json"
+    },
+    {
+      "path": "public/data/Map058.json",
+      "type": "json"
+    },
+    {
+      "path": "public/data/Map059.json",
+      "type": "json"
+    },
+    {
+      "path": "public/data/Map060.json",
+      "type": "json"
+    },
+    {
+      "path": "public/data/Map061.json",
+      "type": "json"
+    },
+    {
+      "path": "public/data/Map062.json",
+      "type": "json"
+    },
+    {
+      "path": "public/data/Map063.json",
+      "type": "json"
+    },
+    {
+      "path": "public/data/Map064.json",
+      "type": "json"
+    },
+    {
+      "path": "public/data/Map065.json",
+      "type": "json"
+    },
+    {
+      "path": "public/data/Map066.json",
+      "type": "json"
+    },
+    {
+      "path": "public/data/Map067.json",
+      "type": "json"
+    },
+    {
+      "path": "public/data/Map068.json",
+      "type": "json"
+    },
+    {
+      "path": "public/data/Map069.json",
+      "type": "json"
+    },
+    {
+      "path": "public/data/MapInfos.json",
+      "type": "json"
+    },
+    {
+      "path": "public/data/Scripts.json",
+      "type": "json"
+    },
+    {
+      "path": "public/data/Skills.json",
+      "type": "json"
+    },
+    {
+      "path": "public/data/States.json",
+      "type": "json"
+    },
+    {
+      "path": "public/data/System.json",
+      "type": "json"
+    },
+    {
+      "path": "public/data/Tilesets.json",
+      "type": "json"
+    },
+    {
+      "path": "public/data/Troops.json",
+      "type": "json"
+    },
+    {
+      "path": "public/data/Weapons.json",
+      "type": "json"
+    }
+  ],
+  "maps": [
+    {
+      "path": "public/data/maps/Map001.json",
+      "type": "json"
+    },
+    {
+      "path": "public/data/maps/Map002.json",
+      "type": "json"
+    },
+    {
+      "path": "public/data/maps/Map003.json",
+      "type": "json"
+    },
+    {
+      "path": "public/data/maps/Map004.json",
+      "type": "json"
+    },
+    {
+      "path": "public/data/maps/Map005.json",
+      "type": "json"
+    },
+    {
+      "path": "public/data/maps/Map006.json",
+      "type": "json"
+    },
+    {
+      "path": "public/data/maps/Map007.json",
+      "type": "json"
+    },
+    {
+      "path": "public/data/maps/Map008.json",
+      "type": "json"
+    },
+    {
+      "path": "public/data/maps/Map009.json",
+      "type": "json"
+    },
+    {
+      "path": "public/data/maps/Map010.json",
+      "type": "json"
+    },
+    {
+      "path": "public/data/maps/Map011.json",
+      "type": "json"
+    },
+    {
+      "path": "public/data/maps/Map012.json",
+      "type": "json"
+    },
+    {
+      "path": "public/data/maps/Map013.json",
+      "type": "json"
+    },
+    {
+      "path": "public/data/maps/Map014.json",
+      "type": "json"
+    },
+    {
+      "path": "public/data/maps/Map015.json",
+      "type": "json"
+    },
+    {
+      "path": "public/data/maps/Map016.json",
+      "type": "json"
+    },
+    {
+      "path": "public/data/maps/Map017.json",
+      "type": "json"
+    },
+    {
+      "path": "public/data/maps/Map018.json",
+      "type": "json"
+    },
+    {
+      "path": "public/data/maps/Map019.json",
+      "type": "json"
+    },
+    {
+      "path": "public/data/maps/Map020.json",
+      "type": "json"
+    },
+    {
+      "path": "public/data/maps/Map021.json",
+      "type": "json"
+    },
+    {
+      "path": "public/data/maps/Map022.json",
+      "type": "json"
+    },
+    {
+      "path": "public/data/maps/Map023.json",
+      "type": "json"
+    },
+    {
+      "path": "public/data/maps/Map024.json",
+      "type": "json"
+    },
+    {
+      "path": "public/data/maps/Map025.json",
+      "type": "json"
+    },
+    {
+      "path": "public/data/maps/Map026.json",
+      "type": "json"
+    },
+    {
+      "path": "public/data/maps/Map027.json",
+      "type": "json"
+    },
+    {
+      "path": "public/data/maps/Map028.json",
+      "type": "json"
+    },
+    {
+      "path": "public/data/maps/Map029.json",
+      "type": "json"
+    },
+    {
+      "path": "public/data/maps/Map030.json",
+      "type": "json"
+    },
+    {
+      "path": "public/data/maps/Map031.json",
+      "type": "json"
+    },
+    {
+      "path": "public/data/maps/Map032.json",
+      "type": "json"
+    },
+    {
+      "path": "public/data/maps/Map033.json",
+      "type": "json"
+    },
+    {
+      "path": "public/data/maps/Map034.json",
+      "type": "json"
+    },
+    {
+      "path": "public/data/maps/Map035.json",
+      "type": "json"
+    },
+    {
+      "path": "public/data/maps/Map036.json",
+      "type": "json"
+    },
+    {
+      "path": "public/data/maps/Map037.json",
+      "type": "json"
+    },
+    {
+      "path": "public/data/maps/Map038.json",
+      "type": "json"
+    },
+    {
+      "path": "public/data/maps/Map039.json",
+      "type": "json"
+    },
+    {
+      "path": "public/data/maps/Map040.json",
+      "type": "json"
+    },
+    {
+      "path": "public/data/maps/Map041.json",
+      "type": "json"
+    },
+    {
+      "path": "public/data/maps/Map042.json",
+      "type": "json"
+    },
+    {
+      "path": "public/data/maps/Map043.json",
+      "type": "json"
+    },
+    {
+      "path": "public/data/maps/Map044.json",
+      "type": "json"
+    },
+    {
+      "path": "public/data/maps/Map045.json",
+      "type": "json"
+    },
+    {
+      "path": "public/data/maps/Map046.json",
+      "type": "json"
+    },
+    {
+      "path": "public/data/maps/Map047.json",
+      "type": "json"
+    },
+    {
+      "path": "public/data/maps/Map048.json",
+      "type": "json"
+    },
+    {
+      "path": "public/data/maps/Map049.json",
+      "type": "json"
+    },
+    {
+      "path": "public/data/maps/Map050.json",
+      "type": "json"
+    },
+    {
+      "path": "public/data/maps/Map051.json",
+      "type": "json"
+    },
+    {
+      "path": "public/data/maps/Map052.json",
+      "type": "json"
+    },
+    {
+      "path": "public/data/maps/Map053.json",
+      "type": "json"
+    },
+    {
+      "path": "public/data/maps/Map054.json",
+      "type": "json"
+    },
+    {
+      "path": "public/data/maps/Map055.json",
+      "type": "json"
+    },
+    {
+      "path": "public/data/maps/Map056.json",
+      "type": "json"
+    },
+    {
+      "path": "public/data/maps/Map057.json",
+      "type": "json"
+    },
+    {
+      "path": "public/data/maps/Map058.json",
+      "type": "json"
+    },
+    {
+      "path": "public/data/maps/Map059.json",
+      "type": "json"
+    },
+    {
+      "path": "public/data/maps/Map060.json",
+      "type": "json"
+    },
+    {
+      "path": "public/data/maps/Map061.json",
+      "type": "json"
+    },
+    {
+      "path": "public/data/maps/Map062.json",
+      "type": "json"
+    },
+    {
+      "path": "public/data/maps/Map063.json",
+      "type": "json"
+    },
+    {
+      "path": "public/data/maps/Map064.json",
+      "type": "json"
+    },
+    {
+      "path": "public/data/maps/Map065.json",
+      "type": "json"
+    },
+    {
+      "path": "public/data/maps/Map066.json",
+      "type": "json"
+    },
+    {
+      "path": "public/data/maps/Map067.json",
+      "type": "json"
+    },
+    {
+      "path": "public/data/maps/Map068.json",
+      "type": "json"
+    },
+    {
+      "path": "public/data/maps/Map069.json",
+      "type": "json"
+    }
+  ],
+  "graphics": [
+    {
+      "path": "public/assets/.gitkeep",
+      "type": "binary"
+    },
+    {
+      "path": "public/assets/Animations/Gray/Hit.png",
+      "type": "image"
+    },
+    {
+      "path": "public/assets/Animations/Hit.png",
+      "type": "image"
+    },
+    {
+      "path": "public/assets/Battlebacks/BG.png",
+      "type": "image"
+    },
+    {
+      "path": "public/assets/Battlebacks/Gray/BG.png",
+      "type": "image"
+    },
+    {
+      "path": "public/assets/Battlers/Gray/NPC_Tile_01.png",
+      "type": "image"
+    },
+    {
+      "path": "public/assets/Battlers/Gray/NPC_Tile_02.png",
+      "type": "image"
+    },
+    {
+      "path": "public/assets/Battlers/Gray/NPC_Tile_03.png",
+      "type": "image"
+    },
+    {
+      "path": "public/assets/Battlers/Gray/NPC_Tile_04.png",
+      "type": "image"
+    },
+    {
+      "path": "public/assets/Battlers/Gray/NPC_Tile_05.png",
+      "type": "image"
+    },
+    {
+      "path": "public/assets/Battlers/Gray/NPC_Tile_06.png",
+      "type": "image"
+    },
+    {
+      "path": "public/assets/Battlers/Gray/NPC_Tile_07.png",
+      "type": "image"
+    },
+    {
+      "path": "public/assets/Battlers/Gray/NPC_Tile_08.png",
+      "type": "image"
+    },
+    {
+      "path": "public/assets/Battlers/Gray/NPC_Tile_09.png",
+      "type": "image"
+    },
+    {
+      "path": "public/assets/Battlers/Gray/NPC_Tile_10.png",
+      "type": "image"
+    },
+    {
+      "path": "public/assets/Battlers/Gray/NPC_Tile_11.png",
+      "type": "image"
+    },
+    {
+      "path": "public/assets/Battlers/Gray/NPC_Tile_12.png",
+      "type": "image"
+    },
+    {
+      "path": "public/assets/Battlers/Gray/NPC_Tile_13.png",
+      "type": "image"
+    },
+    {
+      "path": "public/assets/Battlers/Gray/NPC_Tile_14.png",
+      "type": "image"
+    },
+    {
+      "path": "public/assets/Battlers/Gray/NPC_Tile_15.png",
+      "type": "image"
+    },
+    {
+      "path": "public/assets/Battlers/Gray/NPC_Tile_16.png",
+      "type": "image"
+    },
+    {
+      "path": "public/assets/Battlers/Gray/NPC_Tile_17.png",
+      "type": "image"
+    },
+    {
+      "path": "public/assets/Battlers/Gray/NPC_Tile_18.png",
+      "type": "image"
+    },
+    {
+      "path": "public/assets/Battlers/Gray/NPC_Tile_19.png",
+      "type": "image"
+    },
+    {
+      "path": "public/assets/Battlers/Gray/NPC_Tile_20.png",
+      "type": "image"
+    },
+    {
+      "path": "public/assets/Battlers/Gray/NPC_Tile_21.png",
+      "type": "image"
+    },
+    {
+      "path": "public/assets/Battlers/Gray/NPC_Tile_22.png",
+      "type": "image"
+    },
+    {
+      "path": "public/assets/Battlers/Gray/NPC_Tile_23.png",
+      "type": "image"
+    },
+    {
+      "path": "public/assets/Battlers/Gray/NPC_Tile_24.png",
+      "type": "image"
+    },
+    {
+      "path": "public/assets/Battlers/Gray/NPC_Tile_25.png",
+      "type": "image"
+    },
+    {
+      "path": "public/assets/Battlers/Gray/NPC_Tile_26.png",
+      "type": "image"
+    },
+    {
+      "path": "public/assets/Battlers/Gray/NPC_Tile_27.png",
+      "type": "image"
+    },
+    {
+      "path": "public/assets/Battlers/Gray/NPC_Tile_28.png",
+      "type": "image"
+    },
+    {
+      "path": "public/assets/Battlers/Gray/NPC_Tile_29.png",
+      "type": "image"
+    },
+    {
+      "path": "public/assets/Battlers/Gray/NPC_Tile_30.png",
+      "type": "image"
+    },
+    {
+      "path": "public/assets/Battlers/Gray/NPC_Tile_31.png",
+      "type": "image"
+    },
+    {
+      "path": "public/assets/Battlers/Gray/NPC_Tile_32.png",
+      "type": "image"
+    },
+    {
+      "path": "public/assets/Battlers/Gray/NPC_Tile_33.png",
+      "type": "image"
+    },
+    {
+      "path": "public/assets/Battlers/Gray/NPC_Tile_34.png",
+      "type": "image"
+    },
+    {
+      "path": "public/assets/Battlers/Gray/NPC_Tile_35.png",
+      "type": "image"
+    },
+    {
+      "path": "public/assets/Battlers/Gray/NPC_Tile_36.png",
+      "type": "image"
+    },
+    {
+      "path": "public/assets/Battlers/Gray/NPC_Tile_37.png",
+      "type": "image"
+    },
+    {
+      "path": "public/assets/Battlers/Gray/NPC_Tile_38.png",
+      "type": "image"
+    },
+    {
+      "path": "public/assets/Battlers/Gray/NPC_Tile_39.png",
+      "type": "image"
+    },
+    {
+      "path": "public/assets/Battlers/Gray/NPC_Tile_40.png",
+      "type": "image"
+    },
+    {
+      "path": "public/assets/Battlers/Gray/NPC_Tile_41.png",
+      "type": "image"
+    },
+    {
+      "path": "public/assets/Battlers/Gray/NPC_Tile_42.png",
+      "type": "image"
+    },
+    {
+      "path": "public/assets/Battlers/Gray/NPC_Tile_43.png",
+      "type": "image"
+    },
+    {
+      "path": "public/assets/Battlers/Gray/NPC_Tile_44.png",
+      "type": "image"
+    },
+    {
+      "path": "public/assets/Battlers/Gray/NPC_Tile_45.png",
+      "type": "image"
+    },
+    {
+      "path": "public/assets/Battlers/Gray/NPC_Tile_46.png",
+      "type": "image"
+    },
+    {
+      "path": "public/assets/Battlers/Gray/NPC_Tile_47.png",
+      "type": "image"
+    },
+    {
+      "path": "public/assets/Battlers/Gray/NPC_Tile_48.png",
+      "type": "image"
+    },
+    {
+      "path": "public/assets/Battlers/Gray/NPC_Tile_49.png",
+      "type": "image"
+    },
+    {
+      "path": "public/assets/Battlers/Gray/NPC_Tile_50.png",
+      "type": "image"
+    },
+    {
+      "path": "public/assets/Battlers/Gray/NPC_Tile_51.png",
+      "type": "image"
+    },
+    {
+      "path": "public/assets/Battlers/Gray/NPC_Tile_52.png",
+      "type": "image"
+    },
+    {
+      "path": "public/assets/Battlers/Gray/NPC_Tile_53.png",
+      "type": "image"
+    },
+    {
+      "path": "public/assets/Battlers/Gray/NPC_Tile_54.png",
+      "type": "image"
+    },
+    {
+      "path": "public/assets/Battlers/Gray/NPC_Tile_55.png",
+      "type": "image"
+    },
+    {
+      "path": "public/assets/Battlers/Gray/NPC_Tile_56.png",
+      "type": "image"
+    },
+    {
+      "path": "public/assets/Battlers/Gray/NPC_Tile_57.png",
+      "type": "image"
+    },
+    {
+      "path": "public/assets/Battlers/Gray/NPC_Tile_58.png",
+      "type": "image"
+    },
+    {
+      "path": "public/assets/Battlers/Gray/NPC_Tile_59.png",
+      "type": "image"
+    },
+    {
+      "path": "public/assets/Battlers/Gray/NPC_Tile_60.png",
+      "type": "image"
+    },
+    {
+      "path": "public/assets/Battlers/Gray/NPC_Tile_61.png",
+      "type": "image"
+    },
+    {
+      "path": "public/assets/Battlers/Gray/NPC_Tile_62.png",
+      "type": "image"
+    },
+    {
+      "path": "public/assets/Battlers/Gray/NPC_Tile_63.png",
+      "type": "image"
+    },
+    {
+      "path": "public/assets/Battlers/Gray/NPC_Tile_64.png",
+      "type": "image"
+    },
+    {
+      "path": "public/assets/Battlers/Gray/NPC_Tile_65.png",
+      "type": "image"
+    },
+    {
+      "path": "public/assets/Battlers/Gray/Player_Boy.png",
+      "type": "image"
+    },
+    {
+      "path": "public/assets/Battlers/Gray/Player_Girl.png",
+      "type": "image"
+    },
+    {
+      "path": "public/assets/Battlers/Gray/Player_Tile.png",
+      "type": "image"
+    },
+    {
+      "path": "public/assets/Battlers/NPC_Tile_01.png",
+      "type": "image"
+    },
+    {
+      "path": "public/assets/Battlers/NPC_Tile_02.png",
+      "type": "image"
+    },
+    {
+      "path": "public/assets/Battlers/NPC_Tile_03.png",
+      "type": "image"
+    },
+    {
+      "path": "public/assets/Battlers/NPC_Tile_04.png",
+      "type": "image"
+    },
+    {
+      "path": "public/assets/Battlers/NPC_Tile_05.png",
+      "type": "image"
+    },
+    {
+      "path": "public/assets/Battlers/NPC_Tile_06.png",
+      "type": "image"
+    },
+    {
+      "path": "public/assets/Battlers/NPC_Tile_07.png",
+      "type": "image"
+    },
+    {
+      "path": "public/assets/Battlers/NPC_Tile_08.png",
+      "type": "image"
+    },
+    {
+      "path": "public/assets/Battlers/NPC_Tile_09.png",
+      "type": "image"
+    },
+    {
+      "path": "public/assets/Battlers/NPC_Tile_10.png",
+      "type": "image"
+    },
+    {
+      "path": "public/assets/Battlers/NPC_Tile_11.png",
+      "type": "image"
+    },
+    {
+      "path": "public/assets/Battlers/NPC_Tile_12.png",
+      "type": "image"
+    },
+    {
+      "path": "public/assets/Battlers/NPC_Tile_13.png",
+      "type": "image"
+    },
+    {
+      "path": "public/assets/Battlers/NPC_Tile_14.png",
+      "type": "image"
+    },
+    {
+      "path": "public/assets/Battlers/NPC_Tile_15.png",
+      "type": "image"
+    },
+    {
+      "path": "public/assets/Battlers/NPC_Tile_16.png",
+      "type": "image"
+    },
+    {
+      "path": "public/assets/Battlers/NPC_Tile_17.png",
+      "type": "image"
+    },
+    {
+      "path": "public/assets/Battlers/NPC_Tile_18.png",
+      "type": "image"
+    },
+    {
+      "path": "public/assets/Battlers/NPC_Tile_19.png",
+      "type": "image"
+    },
+    {
+      "path": "public/assets/Battlers/NPC_Tile_20.png",
+      "type": "image"
+    },
+    {
+      "path": "public/assets/Battlers/NPC_Tile_21.png",
+      "type": "image"
+    },
+    {
+      "path": "public/assets/Battlers/NPC_Tile_22.png",
+      "type": "image"
+    },
+    {
+      "path": "public/assets/Battlers/NPC_Tile_23.png",
+      "type": "image"
+    },
+    {
+      "path": "public/assets/Battlers/NPC_Tile_24.png",
+      "type": "image"
+    },
+    {
+      "path": "public/assets/Battlers/NPC_Tile_25.png",
+      "type": "image"
+    },
+    {
+      "path": "public/assets/Battlers/NPC_Tile_26.png",
+      "type": "image"
+    },
+    {
+      "path": "public/assets/Battlers/NPC_Tile_27.png",
+      "type": "image"
+    },
+    {
+      "path": "public/assets/Battlers/NPC_Tile_28.png",
+      "type": "image"
+    },
+    {
+      "path": "public/assets/Battlers/NPC_Tile_29.png",
+      "type": "image"
+    },
+    {
+      "path": "public/assets/Battlers/NPC_Tile_30.png",
+      "type": "image"
+    },
+    {
+      "path": "public/assets/Battlers/NPC_Tile_31.png",
+      "type": "image"
+    },
+    {
+      "path": "public/assets/Battlers/NPC_Tile_32.png",
+      "type": "image"
+    },
+    {
+      "path": "public/assets/Battlers/NPC_Tile_33.png",
+      "type": "image"
+    },
+    {
+      "path": "public/assets/Battlers/NPC_Tile_34.png",
+      "type": "image"
+    },
+    {
+      "path": "public/assets/Battlers/NPC_Tile_35.png",
+      "type": "image"
+    },
+    {
+      "path": "public/assets/Battlers/NPC_Tile_36.png",
+      "type": "image"
+    },
+    {
+      "path": "public/assets/Battlers/NPC_Tile_37.png",
+      "type": "image"
+    },
+    {
+      "path": "public/assets/Battlers/NPC_Tile_38.png",
+      "type": "image"
+    },
+    {
+      "path": "public/assets/Battlers/NPC_Tile_39.png",
+      "type": "image"
+    },
+    {
+      "path": "public/assets/Battlers/NPC_Tile_40.png",
+      "type": "image"
+    },
+    {
+      "path": "public/assets/Battlers/NPC_Tile_41.png",
+      "type": "image"
+    },
+    {
+      "path": "public/assets/Battlers/NPC_Tile_42.png",
+      "type": "image"
+    },
+    {
+      "path": "public/assets/Battlers/NPC_Tile_43.png",
+      "type": "image"
+    },
+    {
+      "path": "public/assets/Battlers/NPC_Tile_44.png",
+      "type": "image"
+    },
+    {
+      "path": "public/assets/Battlers/NPC_Tile_45.png",
+      "type": "image"
+    },
+    {
+      "path": "public/assets/Battlers/NPC_Tile_46.png",
+      "type": "image"
+    },
+    {
+      "path": "public/assets/Battlers/NPC_Tile_47.png",
+      "type": "image"
+    },
+    {
+      "path": "public/assets/Battlers/NPC_Tile_48.png",
+      "type": "image"
+    },
+    {
+      "path": "public/assets/Battlers/NPC_Tile_49.png",
+      "type": "image"
+    },
+    {
+      "path": "public/assets/Battlers/NPC_Tile_50.png",
+      "type": "image"
+    },
+    {
+      "path": "public/assets/Battlers/NPC_Tile_51.png",
+      "type": "image"
+    },
+    {
+      "path": "public/assets/Battlers/NPC_Tile_52.png",
+      "type": "image"
+    },
+    {
+      "path": "public/assets/Battlers/NPC_Tile_53.png",
+      "type": "image"
+    },
+    {
+      "path": "public/assets/Battlers/NPC_Tile_54.png",
+      "type": "image"
+    },
+    {
+      "path": "public/assets/Battlers/NPC_Tile_55.png",
+      "type": "image"
+    },
+    {
+      "path": "public/assets/Battlers/NPC_Tile_56.png",
+      "type": "image"
+    },
+    {
+      "path": "public/assets/Battlers/NPC_Tile_57.png",
+      "type": "image"
+    },
+    {
+      "path": "public/assets/Battlers/NPC_Tile_58.png",
+      "type": "image"
+    },
+    {
+      "path": "public/assets/Battlers/NPC_Tile_59.png",
+      "type": "image"
+    },
+    {
+      "path": "public/assets/Battlers/NPC_Tile_60.png",
+      "type": "image"
+    },
+    {
+      "path": "public/assets/Battlers/NPC_Tile_61.png",
+      "type": "image"
+    },
+    {
+      "path": "public/assets/Battlers/NPC_Tile_62.png",
+      "type": "image"
+    },
+    {
+      "path": "public/assets/Battlers/NPC_Tile_63.png",
+      "type": "image"
+    },
+    {
+      "path": "public/assets/Battlers/NPC_Tile_64.png",
+      "type": "image"
+    },
+    {
+      "path": "public/assets/Battlers/NPC_Tile_65.png",
+      "type": "image"
+    },
+    {
+      "path": "public/assets/Battlers/Player_Boy.png",
+      "type": "image"
+    },
+    {
+      "path": "public/assets/Battlers/Player_Girl.png",
+      "type": "image"
+    },
+    {
+      "path": "public/assets/Battlers/Player_Tile.png",
+      "type": "image"
+    },
+    {
+      "path": "public/assets/Characters/Bad_Man.png",
+      "type": "image"
+    },
+    {
+      "path": "public/assets/Characters/Bad_Woman.png",
+      "type": "image"
+    },
+    {
+      "path": "public/assets/Characters/Gray/Bad_Man.png",
+      "type": "image"
+    },
+    {
+      "path": "public/assets/Characters/Gray/Bad_Woman.png",
+      "type": "image"
+    },
+    {
+      "path": "public/assets/Characters/Gray/MainChar_Boy.png",
+      "type": "image"
+    },
+    {
+      "path": "public/assets/Characters/Gray/MainChar_Girl.png",
+      "type": "image"
+    },
+    {
+      "path": "public/assets/Characters/MainChar_Boy.png",
+      "type": "image"
+    },
+    {
+      "path": "public/assets/Characters/MainChar_Girl.png",
+      "type": "image"
+    },
+    {
+      "path": "public/assets/Icons/Item_equip.png",
+      "type": "image"
+    },
+    {
+      "path": "public/assets/Icons/Item_unequip.png",
+      "type": "image"
+    },
+    {
+      "path": "public/assets/Pictures/$Player.png",
+      "type": "image"
+    },
+    {
+      "path": "public/assets/Pictures/BG.png",
+      "type": "image"
+    },
+    {
+      "path": "public/assets/Pictures/Ball_Selected.png",
+      "type": "image"
+    },
+    {
+      "path": "public/assets/Pictures/Ball_Unselected.png",
+      "type": "image"
+    },
+    {
+      "path": "public/assets/Pictures/Basketball.png",
+      "type": "image"
+    },
+    {
+      "path": "public/assets/Pictures/Black_BG.png",
+      "type": "image"
+    },
+    {
+      "path": "public/assets/Pictures/Config.png",
+      "type": "image"
+    },
+    {
+      "path": "public/assets/Pictures/Cursor.png",
+      "type": "image"
+    },
+    {
+      "path": "public/assets/Pictures/Dir.png",
+      "type": "image"
+    },
+    {
+      "path": "public/assets/Pictures/Down.png",
+      "type": "image"
+    },
+    {
+      "path": "public/assets/Pictures/FP.png",
+      "type": "image"
+    },
+    {
+      "path": "public/assets/Pictures/GBall_Selected.png",
+      "type": "image"
+    },
+    {
+      "path": "public/assets/Pictures/GBall_Unselected.png",
+      "type": "image"
+    },
+    {
+      "path": "public/assets/Pictures/Gray/BG.png",
+      "type": "image"
+    },
+    {
+      "path": "public/assets/Pictures/Gray/Ball_Selected.png",
+      "type": "image"
+    },
+    {
+      "path": "public/assets/Pictures/Gray/Ball_Unselected.png",
+      "type": "image"
+    },
+    {
+      "path": "public/assets/Pictures/Gray/Basketball.png",
+      "type": "image"
+    },
+    {
+      "path": "public/assets/Pictures/Gray/Black_BG.png",
+      "type": "image"
+    },
+    {
+      "path": "public/assets/Pictures/Gray/Config.png",
+      "type": "image"
+    },
+    {
+      "path": "public/assets/Pictures/Gray/Cursor.png",
+      "type": "image"
+    },
+    {
+      "path": "public/assets/Pictures/Gray/Dir.png",
+      "type": "image"
+    },
+    {
+      "path": "public/assets/Pictures/Gray/Down.png",
+      "type": "image"
+    },
+    {
+      "path": "public/assets/Pictures/Gray/FP.png",
+      "type": "image"
+    },
+    {
+      "path": "public/assets/Pictures/Gray/GBall_Selected.png",
+      "type": "image"
+    },
+    {
+      "path": "public/assets/Pictures/Gray/GBall_Unselected.png",
+      "type": "image"
+    },
+    {
+      "path": "public/assets/Pictures/Gray/HP.png",
+      "type": "image"
+    },
+    {
+      "path": "public/assets/Pictures/Gray/Hand.png",
+      "type": "image"
+    },
+    {
+      "path": "public/assets/Pictures/Gray/Hit.png",
+      "type": "image"
+    },
+    {
+      "path": "public/assets/Pictures/Gray/Left.png",
+      "type": "image"
+    },
+    {
+      "path": "public/assets/Pictures/Gray/MP.png",
+      "type": "image"
+    },
+    {
+      "path": "public/assets/Pictures/Gray/PAD.png",
+      "type": "image"
+    },
+    {
+      "path": "public/assets/Pictures/Gray/Rect_Selected.png",
+      "type": "image"
+    },
+    {
+      "path": "public/assets/Pictures/Gray/Rect_Selected_Equiped.png",
+      "type": "image"
+    },
+    {
+      "path": "public/assets/Pictures/Gray/Rect_Unselected.png",
+      "type": "image"
+    },
+    {
+      "path": "public/assets/Pictures/Gray/Rect_Unselected_Equiped.png",
+      "type": "image"
+    },
+    {
+      "path": "public/assets/Pictures/Gray/Right.png",
+      "type": "image"
+    },
+    {
+      "path": "public/assets/Pictures/Gray/Two_Arrows.png",
+      "type": "image"
+    },
+    {
+      "path": "public/assets/Pictures/Gray/Up.png",
+      "type": "image"
+    },
+    {
+      "path": "public/assets/Pictures/Gray/VS.png",
+      "type": "image"
+    },
+    {
+      "path": "public/assets/Pictures/HP.png",
+      "type": "image"
+    },
+    {
+      "path": "public/assets/Pictures/Hand.png",
+      "type": "image"
+    },
+    {
+      "path": "public/assets/Pictures/Hit.png",
+      "type": "image"
+    },
+    {
+      "path": "public/assets/Pictures/Left.png",
+      "type": "image"
+    },
+    {
+      "path": "public/assets/Pictures/MP.png",
+      "type": "image"
+    },
+    {
+      "path": "public/assets/Pictures/PAD.png",
+      "type": "image"
+    },
+    {
+      "path": "public/assets/Pictures/Rect_Selected.png",
+      "type": "image"
+    },
+    {
+      "path": "public/assets/Pictures/Rect_Selected_Equiped.png",
+      "type": "image"
+    },
+    {
+      "path": "public/assets/Pictures/Rect_Unselected.png",
+      "type": "image"
+    },
+    {
+      "path": "public/assets/Pictures/Rect_Unselected_Equiped.png",
+      "type": "image"
+    },
+    {
+      "path": "public/assets/Pictures/Right.png",
+      "type": "image"
+    },
+    {
+      "path": "public/assets/Pictures/Two_Arrows.png",
+      "type": "image"
+    },
+    {
+      "path": "public/assets/Pictures/Up.png",
+      "type": "image"
+    },
+    {
+      "path": "public/assets/Pictures/VS.png",
+      "type": "image"
+    },
+    {
+      "path": "public/assets/Tilesets/Gmud_Tile.png",
+      "type": "image"
+    },
+    {
+      "path": "public/assets/Tilesets/Gray/Gmud_Tile.png",
+      "type": "image"
+    },
+    {
+      "path": "public/assets/Titles/GmudTitle.png",
+      "type": "image"
+    },
+    {
+      "path": "public/assets/Titles/Gray/GmudTitle.png",
+      "type": "image"
+    },
+    {
+      "path": "public/assets/Windowskins/001-Blue01.png",
+      "type": "image"
+    },
+    {
+      "path": "public/assets/Windowskins/Black.png",
+      "type": "image"
+    },
+    {
+      "path": "public/assets/Windowskins/Gray/Black.png",
+      "type": "image"
+    },
+    {
+      "path": "public/assets/Windowskins/Gray/Window.png",
+      "type": "image"
+    },
+    {
+      "path": "public/assets/Windowskins/Window.png",
+      "type": "image"
+    }
+  ],
+  "audio": [
+    {
+      "path": "public/assets/audio/BGM/AlbumArtSmall.jpg",
+      "type": "binary"
+    },
+    {
+      "path": "public/assets/audio/BGM/AlbumArt_{B5020207-474E-4720-88FB-6D0D133C5400}_Large.jpg",
+      "type": "binary"
+    },
+    {
+      "path": "public/assets/audio/BGM/AlbumArt_{B5020207-474E-4720-88FB-6D0D133C5400}_Small.jpg",
+      "type": "binary"
+    },
+    {
+      "path": "public/assets/audio/BGM/AlbumArt_{B5020207-474E-4720-C8E7-B02EDCB15E00}_Large.jpg",
+      "type": "binary"
+    },
+    {
+      "path": "public/assets/audio/BGM/AlbumArt_{B5020207-474E-4720-C8E7-B02EDCB15E00}_Small.jpg",
+      "type": "binary"
+    },
+    {
+      "path": "public/assets/audio/BGM/Folder.jpg",
+      "type": "binary"
+    },
+    {
+      "path": "public/assets/audio/ME/死亡.mp3",
+      "type": "audio"
+    },
+    {
+      "path": "public/assets/audio/SE/Battle.ogg",
+      "type": "audio"
+    },
+    {
+      "path": "public/assets/audio/SE/Blow.ogg",
+      "type": "audio"
+    },
+    {
+      "path": "public/assets/audio/SE/Buzzer.ogg",
+      "type": "audio"
+    },
+    {
+      "path": "public/assets/audio/SE/Cancel.ogg",
+      "type": "audio"
+    },
+    {
+      "path": "public/assets/audio/SE/Cursor.ogg",
+      "type": "audio"
+    },
+    {
+      "path": "public/assets/audio/SE/Decision.ogg",
+      "type": "audio"
+    },
+    {
+      "path": "public/assets/audio/SE/Equip.ogg",
+      "type": "audio"
+    },
+    {
+      "path": "public/assets/audio/SE/Item.ogg",
+      "type": "audio"
+    },
+    {
+      "path": "public/assets/audio/SE/Load.ogg",
+      "type": "audio"
+    },
+    {
+      "path": "public/assets/audio/SE/Miss.ogg",
+      "type": "audio"
+    },
+    {
+      "path": "public/assets/audio/SE/Move.ogg",
+      "type": "audio"
+    },
+    {
+      "path": "public/assets/audio/SE/Run.ogg",
+      "type": "audio"
+    },
+    {
+      "path": "public/assets/audio/SE/Save.ogg",
+      "type": "audio"
+    },
+    {
+      "path": "public/assets/audio/SE/Shop.ogg",
+      "type": "audio"
+    }
+  ]
+}

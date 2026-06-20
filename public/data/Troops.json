@@ -1,0 +1,6184 @@
+[
+  null,
+  {
+    "__class": "RPG::Troop",
+    "pages": [
+      {
+        "__class": "RPG::Troop::Page",
+        "list": [
+          {
+            "__class": "RPG::EventCommand",
+            "parameters": [],
+            "indent": 0,
+            "code": 0
+          }
+        ],
+        "condition": {
+          "__class": "RPG::Troop::Page::Condition",
+          "actor_id": 1,
+          "turn_a": 0,
+          "turn_valid": false,
+          "enemy_hp": 50,
+          "switch_valid": false,
+          "switch_id": 6,
+          "enemy_index": 0,
+          "actor_valid": false,
+          "actor_hp": 50,
+          "turn_b": 0,
+          "enemy_valid": false
+        },
+        "span": 0
+      }
+    ],
+    "name": "村长",
+    "id": 1,
+    "members": [
+      {
+        "__class": "RPG::Troop::Member",
+        "hidden": false,
+        "y": 104,
+        "enemy_id": 1,
+        "x": 488,
+        "immortal": false
+      }
+    ]
+  },
+  {
+    "__class": "RPG::Troop",
+    "pages": [
+      {
+        "__class": "RPG::Troop::Page",
+        "list": [
+          {
+            "__class": "RPG::EventCommand",
+            "parameters": [],
+            "indent": 0,
+            "code": 0
+          }
+        ],
+        "condition": {
+          "__class": "RPG::Troop::Page::Condition",
+          "actor_id": 1,
+          "turn_a": 0,
+          "turn_valid": false,
+          "enemy_hp": 50,
+          "switch_valid": false,
+          "switch_id": 1,
+          "enemy_index": 0,
+          "actor_valid": false,
+          "actor_hp": 50,
+          "turn_b": 0,
+          "enemy_valid": false
+        },
+        "span": 0
+      }
+    ],
+    "name": "顾炎武",
+    "id": 2,
+    "members": [
+      {
+        "__class": "RPG::Troop::Member",
+        "hidden": false,
+        "y": 96,
+        "enemy_id": 2,
+        "x": 488,
+        "immortal": false
+      }
+    ]
+  },
+  {
+    "__class": "RPG::Troop",
+    "pages": [
+      {
+        "__class": "RPG::Troop::Page",
+        "list": [
+          {
+            "__class": "RPG::EventCommand",
+            "parameters": [],
+            "indent": 0,
+            "code": 0
+          }
+        ],
+        "condition": {
+          "__class": "RPG::Troop::Page::Condition",
+          "actor_id": 1,
+          "turn_a": 0,
+          "turn_valid": false,
+          "enemy_hp": 50,
+          "switch_valid": false,
+          "switch_id": 1,
+          "enemy_index": 0,
+          "actor_valid": false,
+          "actor_hp": 50,
+          "turn_b": 0,
+          "enemy_valid": false
+        },
+        "span": 0
+      }
+    ],
+    "name": "中年妇人",
+    "id": 3,
+    "members": [
+      {
+        "__class": "RPG::Troop::Member",
+        "hidden": false,
+        "y": 304,
+        "enemy_id": 3,
+        "x": 320,
+        "immortal": false
+      }
+    ]
+  },
+  {
+    "__class": "RPG::Troop",
+    "pages": [
+      {
+        "__class": "RPG::Troop::Page",
+        "list": [
+          {
+            "__class": "RPG::EventCommand",
+            "parameters": [],
+            "indent": 0,
+            "code": 0
+          }
+        ],
+        "condition": {
+          "__class": "RPG::Troop::Page::Condition",
+          "actor_id": 1,
+          "turn_a": 0,
+          "turn_valid": false,
+          "enemy_hp": 50,
+          "switch_valid": false,
+          "switch_id": 1,
+          "enemy_index": 0,
+          "actor_valid": false,
+          "actor_hp": 50,
+          "turn_b": 0,
+          "enemy_valid": false
+        },
+        "span": 0
+      }
+    ],
+    "name": "平一指",
+    "id": 4,
+    "members": [
+      {
+        "__class": "RPG::Troop::Member",
+        "hidden": false,
+        "y": 304,
+        "enemy_id": 4,
+        "x": 320,
+        "immortal": false
+      }
+    ]
+  },
+  {
+    "__class": "RPG::Troop",
+    "pages": [
+      {
+        "__class": "RPG::Troop::Page",
+        "list": [
+          {
+            "__class": "RPG::EventCommand",
+            "parameters": [],
+            "indent": 0,
+            "code": 0
+          }
+        ],
+        "condition": {
+          "__class": "RPG::Troop::Page::Condition",
+          "actor_id": 1,
+          "turn_a": 0,
+          "turn_valid": false,
+          "enemy_hp": 50,
+          "switch_valid": false,
+          "switch_id": 1,
+          "enemy_index": 0,
+          "actor_valid": false,
+          "actor_hp": 50,
+          "turn_b": 0,
+          "enemy_valid": false
+        },
+        "span": 0
+      }
+    ],
+    "name": "捕快",
+    "id": 5,
+    "members": [
+      {
+        "__class": "RPG::Troop::Member",
+        "hidden": false,
+        "y": 304,
+        "enemy_id": 5,
+        "x": 320,
+        "immortal": false
+      }
+    ]
+  },
+  {
+    "__class": "RPG::Troop",
+    "pages": [
+      {
+        "__class": "RPG::Troop::Page",
+        "list": [
+          {
+            "__class": "RPG::EventCommand",
+            "parameters": [],
+            "indent": 0,
+            "code": 0
+          }
+        ],
+        "condition": {
+          "__class": "RPG::Troop::Page::Condition",
+          "actor_id": 1,
+          "turn_a": 0,
+          "turn_valid": false,
+          "enemy_hp": 50,
+          "switch_valid": false,
+          "switch_id": 1,
+          "enemy_index": 0,
+          "actor_valid": false,
+          "actor_hp": 50,
+          "turn_b": 0,
+          "enemy_valid": false
+        },
+        "span": 0
+      }
+    ],
+    "name": "小顽童",
+    "id": 6,
+    "members": [
+      {
+        "__class": "RPG::Troop::Member",
+        "hidden": false,
+        "y": 304,
+        "enemy_id": 6,
+        "x": 320,
+        "immortal": false
+      }
+    ]
+  },
+  {
+    "__class": "RPG::Troop",
+    "pages": [
+      {
+        "__class": "RPG::Troop::Page",
+        "list": [
+          {
+            "__class": "RPG::EventCommand",
+            "parameters": [],
+            "indent": 0,
+            "code": 0
+          }
+        ],
+        "condition": {
+          "__class": "RPG::Troop::Page::Condition",
+          "actor_id": 1,
+          "turn_a": 0,
+          "turn_valid": false,
+          "enemy_hp": 50,
+          "switch_valid": false,
+          "switch_id": 1,
+          "enemy_index": 0,
+          "actor_valid": false,
+          "actor_hp": 50,
+          "turn_b": 0,
+          "enemy_valid": false
+        },
+        "span": 0
+      }
+    ],
+    "name": "老婆婆",
+    "id": 7,
+    "members": [
+      {
+        "__class": "RPG::Troop::Member",
+        "hidden": false,
+        "y": 304,
+        "enemy_id": 7,
+        "x": 320,
+        "immortal": false
+      }
+    ]
+  },
+  {
+    "__class": "RPG::Troop",
+    "pages": [
+      {
+        "__class": "RPG::Troop::Page",
+        "list": [
+          {
+            "__class": "RPG::EventCommand",
+            "parameters": [],
+            "indent": 0,
+            "code": 0
+          }
+        ],
+        "condition": {
+          "__class": "RPG::Troop::Page::Condition",
+          "actor_id": 1,
+          "turn_a": 0,
+          "turn_valid": false,
+          "enemy_hp": 50,
+          "switch_valid": false,
+          "switch_id": 1,
+          "enemy_index": 0,
+          "actor_valid": false,
+          "actor_hp": 50,
+          "turn_b": 0,
+          "enemy_valid": false
+        },
+        "span": 0
+      }
+    ],
+    "name": "李也白",
+    "id": 8,
+    "members": [
+      {
+        "__class": "RPG::Troop::Member",
+        "hidden": false,
+        "y": 304,
+        "enemy_id": 8,
+        "x": 320,
+        "immortal": false
+      }
+    ]
+  },
+  {
+    "__class": "RPG::Troop",
+    "pages": [
+      {
+        "__class": "RPG::Troop::Page",
+        "list": [
+          {
+            "__class": "RPG::EventCommand",
+            "parameters": [],
+            "indent": 0,
+            "code": 0
+          }
+        ],
+        "condition": {
+          "__class": "RPG::Troop::Page::Condition",
+          "actor_id": 1,
+          "turn_a": 0,
+          "turn_valid": false,
+          "enemy_hp": 50,
+          "switch_valid": false,
+          "switch_id": 1,
+          "enemy_index": 0,
+          "actor_valid": false,
+          "actor_hp": 50,
+          "turn_b": 0,
+          "enemy_valid": false
+        },
+        "span": 0
+      }
+    ],
+    "name": "小书童",
+    "id": 9,
+    "members": [
+      {
+        "__class": "RPG::Troop::Member",
+        "hidden": false,
+        "y": 304,
+        "enemy_id": 9,
+        "x": 320,
+        "immortal": false
+      }
+    ]
+  },
+  {
+    "__class": "RPG::Troop",
+    "pages": [
+      {
+        "__class": "RPG::Troop::Page",
+        "list": [
+          {
+            "__class": "RPG::EventCommand",
+            "parameters": [],
+            "indent": 0,
+            "code": 0
+          }
+        ],
+        "condition": {
+          "__class": "RPG::Troop::Page::Condition",
+          "actor_id": 1,
+          "turn_a": 0,
+          "turn_valid": false,
+          "enemy_hp": 50,
+          "switch_valid": false,
+          "switch_id": 1,
+          "enemy_index": 0,
+          "actor_valid": false,
+          "actor_hp": 50,
+          "turn_b": 0,
+          "enemy_valid": false
+        },
+        "span": 0
+      }
+    ],
+    "name": "茅十七",
+    "id": 10,
+    "members": [
+      {
+        "__class": "RPG::Troop::Member",
+        "hidden": false,
+        "y": 304,
+        "enemy_id": 10,
+        "x": 320,
+        "immortal": false
+      }
+    ]
+  },
+  {
+    "__class": "RPG::Troop",
+    "pages": [
+      {
+        "__class": "RPG::Troop::Page",
+        "list": [
+          {
+            "__class": "RPG::EventCommand",
+            "parameters": [],
+            "indent": 0,
+            "code": 0
+          }
+        ],
+        "condition": {
+          "__class": "RPG::Troop::Page::Condition",
+          "actor_id": 1,
+          "turn_a": 0,
+          "turn_valid": false,
+          "enemy_hp": 50,
+          "switch_valid": false,
+          "switch_id": 1,
+          "enemy_index": 0,
+          "actor_valid": false,
+          "actor_hp": 50,
+          "turn_b": 0,
+          "enemy_valid": false
+        },
+        "span": 0
+      }
+    ],
+    "name": "民团团丁",
+    "id": 11,
+    "members": [
+      {
+        "__class": "RPG::Troop::Member",
+        "hidden": false,
+        "y": 304,
+        "enemy_id": 11,
+        "x": 320,
+        "immortal": false
+      }
+    ]
+  },
+  {
+    "__class": "RPG::Troop",
+    "pages": [
+      {
+        "__class": "RPG::Troop::Page",
+        "list": [
+          {
+            "__class": "RPG::EventCommand",
+            "parameters": [],
+            "indent": 0,
+            "code": 0
+          }
+        ],
+        "condition": {
+          "__class": "RPG::Troop::Page::Condition",
+          "actor_id": 1,
+          "turn_a": 0,
+          "turn_valid": false,
+          "enemy_hp": 50,
+          "switch_valid": false,
+          "switch_id": 1,
+          "enemy_index": 0,
+          "actor_valid": false,
+          "actor_hp": 50,
+          "turn_b": 0,
+          "enemy_valid": false
+        },
+        "span": 0
+      }
+    ],
+    "name": "潘小莲",
+    "id": 12,
+    "members": [
+      {
+        "__class": "RPG::Troop::Member",
+        "hidden": false,
+        "y": 304,
+        "enemy_id": 12,
+        "x": 320,
+        "immortal": false
+      }
+    ]
+  },
+  {
+    "__class": "RPG::Troop",
+    "pages": [
+      {
+        "__class": "RPG::Troop::Page",
+        "list": [
+          {
+            "__class": "RPG::EventCommand",
+            "parameters": [],
+            "indent": 0,
+            "code": 0
+          }
+        ],
+        "condition": {
+          "__class": "RPG::Troop::Page::Condition",
+          "actor_id": 1,
+          "turn_a": 0,
+          "turn_valid": false,
+          "enemy_hp": 50,
+          "switch_valid": false,
+          "switch_id": 1,
+          "enemy_index": 0,
+          "actor_valid": false,
+          "actor_hp": 50,
+          "turn_b": 0,
+          "enemy_valid": false
+        },
+        "span": 0
+      }
+    ],
+    "name": "小裁缝",
+    "id": 13,
+    "members": [
+      {
+        "__class": "RPG::Troop::Member",
+        "hidden": false,
+        "y": 304,
+        "enemy_id": 13,
+        "x": 320,
+        "immortal": false
+      }
+    ]
+  },
+  {
+    "__class": "RPG::Troop",
+    "pages": [
+      {
+        "__class": "RPG::Troop::Page",
+        "list": [
+          {
+            "__class": "RPG::EventCommand",
+            "parameters": [],
+            "indent": 0,
+            "code": 0
+          }
+        ],
+        "condition": {
+          "__class": "RPG::Troop::Page::Condition",
+          "actor_id": 1,
+          "turn_a": 0,
+          "turn_valid": false,
+          "enemy_hp": 50,
+          "switch_valid": false,
+          "switch_id": 1,
+          "enemy_index": 0,
+          "actor_valid": false,
+          "actor_hp": 50,
+          "turn_b": 0,
+          "enemy_valid": false
+        },
+        "span": 0
+      }
+    ],
+    "name": "卖花妞",
+    "id": 14,
+    "members": [
+      {
+        "__class": "RPG::Troop::Member",
+        "hidden": false,
+        "y": 304,
+        "enemy_id": 14,
+        "x": 320,
+        "immortal": false
+      }
+    ]
+  },
+  {
+    "__class": "RPG::Troop",
+    "pages": [
+      {
+        "__class": "RPG::Troop::Page",
+        "list": [
+          {
+            "__class": "RPG::EventCommand",
+            "parameters": [],
+            "indent": 0,
+            "code": 0
+          }
+        ],
+        "condition": {
+          "__class": "RPG::Troop::Page::Condition",
+          "actor_id": 1,
+          "turn_a": 0,
+          "turn_valid": false,
+          "enemy_hp": 50,
+          "switch_valid": false,
+          "switch_id": 1,
+          "enemy_index": 0,
+          "actor_valid": false,
+          "actor_hp": 50,
+          "turn_b": 0,
+          "enemy_valid": false
+        },
+        "span": 0
+      }
+    ],
+    "name": "小商贩",
+    "id": 15,
+    "members": [
+      {
+        "__class": "RPG::Troop::Member",
+        "hidden": false,
+        "y": 304,
+        "enemy_id": 15,
+        "x": 320,
+        "immortal": false
+      }
+    ]
+  },
+  {
+    "__class": "RPG::Troop",
+    "pages": [
+      {
+        "__class": "RPG::Troop::Page",
+        "list": [
+          {
+            "__class": "RPG::EventCommand",
+            "parameters": [],
+            "indent": 0,
+            "code": 0
+          }
+        ],
+        "condition": {
+          "__class": "RPG::Troop::Page::Condition",
+          "actor_id": 1,
+          "turn_a": 0,
+          "turn_valid": false,
+          "enemy_hp": 50,
+          "switch_valid": false,
+          "switch_id": 1,
+          "enemy_index": 0,
+          "actor_valid": false,
+          "actor_hp": 50,
+          "turn_b": 0,
+          "enemy_valid": false
+        },
+        "span": 0
+      }
+    ],
+    "name": "杂货贩",
+    "id": 16,
+    "members": [
+      {
+        "__class": "RPG::Troop::Member",
+        "hidden": false,
+        "y": 304,
+        "enemy_id": 16,
+        "x": 320,
+        "immortal": false
+      }
+    ]
+  },
+  {
+    "__class": "RPG::Troop",
+    "pages": [
+      {
+        "__class": "RPG::Troop::Page",
+        "list": [
+          {
+            "__class": "RPG::EventCommand",
+            "parameters": [],
+            "indent": 0,
+            "code": 0
+          }
+        ],
+        "condition": {
+          "__class": "RPG::Troop::Page::Condition",
+          "actor_id": 1,
+          "turn_a": 0,
+          "turn_valid": false,
+          "enemy_hp": 50,
+          "switch_valid": false,
+          "switch_id": 1,
+          "enemy_index": 0,
+          "actor_valid": false,
+          "actor_hp": 50,
+          "turn_b": 0,
+          "enemy_valid": false
+        },
+        "span": 0
+      }
+    ],
+    "name": "老裁缝",
+    "id": 17,
+    "members": [
+      {
+        "__class": "RPG::Troop::Member",
+        "hidden": false,
+        "y": 304,
+        "enemy_id": 17,
+        "x": 320,
+        "immortal": false
+      }
+    ]
+  },
+  {
+    "__class": "RPG::Troop",
+    "pages": [
+      {
+        "__class": "RPG::Troop::Page",
+        "list": [
+          {
+            "__class": "RPG::EventCommand",
+            "parameters": [],
+            "indent": 0,
+            "code": 0
+          }
+        ],
+        "condition": {
+          "__class": "RPG::Troop::Page::Condition",
+          "actor_id": 1,
+          "turn_a": 0,
+          "turn_valid": false,
+          "enemy_hp": 50,
+          "switch_valid": false,
+          "switch_id": 1,
+          "enemy_index": 0,
+          "actor_valid": false,
+          "actor_hp": 50,
+          "turn_b": 0,
+          "enemy_valid": false
+        },
+        "span": 0
+      }
+    ],
+    "name": "西门广",
+    "id": 18,
+    "members": [
+      {
+        "__class": "RPG::Troop::Member",
+        "hidden": false,
+        "y": 304,
+        "enemy_id": 18,
+        "x": 320,
+        "immortal": false
+      }
+    ]
+  },
+  {
+    "__class": "RPG::Troop",
+    "pages": [
+      {
+        "__class": "RPG::Troop::Page",
+        "list": [
+          {
+            "__class": "RPG::EventCommand",
+            "parameters": [],
+            "indent": 0,
+            "code": 0
+          }
+        ],
+        "condition": {
+          "__class": "RPG::Troop::Page::Condition",
+          "actor_id": 1,
+          "turn_a": 0,
+          "turn_valid": false,
+          "enemy_hp": 50,
+          "switch_valid": false,
+          "switch_id": 1,
+          "enemy_index": 0,
+          "actor_valid": false,
+          "actor_hp": 50,
+          "turn_b": 0,
+          "enemy_valid": false
+        },
+        "span": 0
+      }
+    ],
+    "name": "神秘人",
+    "id": 19,
+    "members": [
+      {
+        "__class": "RPG::Troop::Member",
+        "hidden": false,
+        "y": 304,
+        "enemy_id": 19,
+        "x": 320,
+        "immortal": false
+      }
+    ]
+  },
+  {
+    "__class": "RPG::Troop",
+    "pages": [
+      {
+        "__class": "RPG::Troop::Page",
+        "list": [
+          {
+            "__class": "RPG::EventCommand",
+            "parameters": [],
+            "indent": 0,
+            "code": 0
+          }
+        ],
+        "condition": {
+          "__class": "RPG::Troop::Page::Condition",
+          "actor_id": 1,
+          "turn_a": 0,
+          "turn_valid": false,
+          "enemy_hp": 50,
+          "switch_valid": false,
+          "switch_id": 1,
+          "enemy_index": 0,
+          "actor_valid": false,
+          "actor_hp": 50,
+          "turn_b": 0,
+          "enemy_valid": false
+        },
+        "span": 0
+      }
+    ],
+    "name": "何铁手",
+    "id": 20,
+    "members": [
+      {
+        "__class": "RPG::Troop::Member",
+        "hidden": false,
+        "y": 304,
+        "enemy_id": 20,
+        "x": 320,
+        "immortal": false
+      }
+    ]
+  },
+  {
+    "__class": "RPG::Troop",
+    "pages": [
+      {
+        "__class": "RPG::Troop::Page",
+        "list": [
+          {
+            "__class": "RPG::EventCommand",
+            "parameters": [],
+            "indent": 0,
+            "code": 0
+          }
+        ],
+        "condition": {
+          "__class": "RPG::Troop::Page::Condition",
+          "actor_id": 1,
+          "turn_a": 0,
+          "turn_valid": false,
+          "enemy_hp": 50,
+          "switch_valid": false,
+          "switch_id": 1,
+          "enemy_index": 0,
+          "actor_valid": false,
+          "actor_hp": 50,
+          "turn_b": 0,
+          "enemy_valid": false
+        },
+        "span": 0
+      }
+    ],
+    "name": "葛朗台",
+    "id": 21,
+    "members": [
+      {
+        "__class": "RPG::Troop::Member",
+        "hidden": false,
+        "y": 304,
+        "enemy_id": 21,
+        "x": 320,
+        "immortal": false
+      }
+    ]
+  },
+  {
+    "__class": "RPG::Troop",
+    "pages": [
+      {
+        "__class": "RPG::Troop::Page",
+        "list": [
+          {
+            "__class": "RPG::EventCommand",
+            "parameters": [],
+            "indent": 0,
+            "code": 0
+          }
+        ],
+        "condition": {
+          "__class": "RPG::Troop::Page::Condition",
+          "actor_id": 1,
+          "turn_a": 0,
+          "turn_valid": false,
+          "enemy_hp": 50,
+          "switch_valid": false,
+          "switch_id": 1,
+          "enemy_index": 0,
+          "actor_valid": false,
+          "actor_hp": 50,
+          "turn_b": 0,
+          "enemy_valid": false
+        },
+        "span": 0
+      }
+    ],
+    "name": "店小二",
+    "id": 22,
+    "members": [
+      {
+        "__class": "RPG::Troop::Member",
+        "hidden": false,
+        "y": 304,
+        "enemy_id": 22,
+        "x": 320,
+        "immortal": false
+      }
+    ]
+  },
+  {
+    "__class": "RPG::Troop",
+    "pages": [
+      {
+        "__class": "RPG::Troop::Page",
+        "list": [
+          {
+            "__class": "RPG::EventCommand",
+            "parameters": [],
+            "indent": 0,
+            "code": 0
+          }
+        ],
+        "condition": {
+          "__class": "RPG::Troop::Page::Condition",
+          "actor_id": 1,
+          "turn_a": 0,
+          "turn_valid": false,
+          "enemy_hp": 50,
+          "switch_valid": false,
+          "switch_id": 1,
+          "enemy_index": 0,
+          "actor_valid": false,
+          "actor_hp": 50,
+          "turn_b": 0,
+          "enemy_valid": false
+        },
+        "span": 0
+      }
+    ],
+    "name": "厨师",
+    "id": 23,
+    "members": [
+      {
+        "__class": "RPG::Troop::Member",
+        "hidden": false,
+        "y": 304,
+        "enemy_id": 23,
+        "x": 320,
+        "immortal": false
+      }
+    ]
+  },
+  {
+    "__class": "RPG::Troop",
+    "pages": [
+      {
+        "__class": "RPG::Troop::Page",
+        "list": [
+          {
+            "__class": "RPG::EventCommand",
+            "parameters": [],
+            "indent": 0,
+            "code": 0
+          }
+        ],
+        "condition": {
+          "__class": "RPG::Troop::Page::Condition",
+          "actor_id": 1,
+          "turn_a": 0,
+          "turn_valid": false,
+          "enemy_hp": 50,
+          "switch_valid": false,
+          "switch_id": 1,
+          "enemy_index": 0,
+          "actor_valid": false,
+          "actor_hp": 50,
+          "turn_b": 0,
+          "enemy_valid": false
+        },
+        "span": 0
+      }
+    ],
+    "name": "挑夫",
+    "id": 24,
+    "members": [
+      {
+        "__class": "RPG::Troop::Member",
+        "hidden": false,
+        "y": 304,
+        "enemy_id": 24,
+        "x": 320,
+        "immortal": false
+      }
+    ]
+  },
+  {
+    "__class": "RPG::Troop",
+    "pages": [
+      {
+        "__class": "RPG::Troop::Page",
+        "list": [
+          {
+            "__class": "RPG::EventCommand",
+            "parameters": [],
+            "indent": 0,
+            "code": 0
+          }
+        ],
+        "condition": {
+          "__class": "RPG::Troop::Page::Condition",
+          "actor_id": 1,
+          "turn_a": 0,
+          "turn_valid": false,
+          "enemy_hp": 50,
+          "switch_valid": false,
+          "switch_id": 1,
+          "enemy_index": 0,
+          "actor_valid": false,
+          "actor_hp": 50,
+          "turn_b": 0,
+          "enemy_valid": false
+        },
+        "span": 0
+      }
+    ],
+    "name": "胡屠户",
+    "id": 25,
+    "members": [
+      {
+        "__class": "RPG::Troop::Member",
+        "hidden": false,
+        "y": 304,
+        "enemy_id": 25,
+        "x": 320,
+        "immortal": false
+      }
+    ]
+  },
+  {
+    "__class": "RPG::Troop",
+    "pages": [
+      {
+        "__class": "RPG::Troop::Page",
+        "list": [
+          {
+            "__class": "RPG::EventCommand",
+            "parameters": [],
+            "indent": 0,
+            "code": 0
+          }
+        ],
+        "condition": {
+          "__class": "RPG::Troop::Page::Condition",
+          "actor_id": 1,
+          "turn_a": 0,
+          "turn_valid": false,
+          "enemy_hp": 50,
+          "switch_valid": false,
+          "switch_id": 1,
+          "enemy_index": 0,
+          "actor_valid": false,
+          "actor_hp": 50,
+          "turn_b": 0,
+          "enemy_valid": false
+        },
+        "span": 0
+      }
+    ],
+    "name": "盐商",
+    "id": 26,
+    "members": [
+      {
+        "__class": "RPG::Troop::Member",
+        "hidden": false,
+        "y": 304,
+        "enemy_id": 26,
+        "x": 320,
+        "immortal": false
+      }
+    ]
+  },
+  {
+    "__class": "RPG::Troop",
+    "pages": [
+      {
+        "__class": "RPG::Troop::Page",
+        "list": [
+          {
+            "__class": "RPG::EventCommand",
+            "parameters": [],
+            "indent": 0,
+            "code": 0
+          }
+        ],
+        "condition": {
+          "__class": "RPG::Troop::Page::Condition",
+          "actor_id": 1,
+          "turn_a": 0,
+          "turn_valid": false,
+          "enemy_hp": 50,
+          "switch_valid": false,
+          "switch_id": 1,
+          "enemy_index": 0,
+          "actor_valid": false,
+          "actor_hp": 50,
+          "turn_b": 0,
+          "enemy_valid": false
+        },
+        "span": 0
+      }
+    ],
+    "name": "采花大盗",
+    "id": 27,
+    "members": [
+      {
+        "__class": "RPG::Troop::Member",
+        "hidden": false,
+        "y": 304,
+        "enemy_id": 27,
+        "x": 320,
+        "immortal": false
+      }
+    ]
+  },
+  {
+    "__class": "RPG::Troop",
+    "pages": [
+      {
+        "__class": "RPG::Troop::Page",
+        "list": [
+          {
+            "__class": "RPG::EventCommand",
+            "parameters": [],
+            "indent": 0,
+            "code": 0
+          }
+        ],
+        "condition": {
+          "__class": "RPG::Troop::Page::Condition",
+          "actor_id": 1,
+          "turn_a": 0,
+          "turn_valid": false,
+          "enemy_hp": 50,
+          "switch_valid": false,
+          "switch_id": 1,
+          "enemy_index": 0,
+          "actor_valid": false,
+          "actor_hp": 50,
+          "turn_b": 0,
+          "enemy_valid": false
+        },
+        "span": 0
+      }
+    ],
+    "name": "官兵",
+    "id": 28,
+    "members": [
+      {
+        "__class": "RPG::Troop::Member",
+        "hidden": false,
+        "y": 304,
+        "enemy_id": 28,
+        "x": 320,
+        "immortal": false
+      }
+    ]
+  },
+  {
+    "__class": "RPG::Troop",
+    "pages": [
+      {
+        "__class": "RPG::Troop::Page",
+        "list": [
+          {
+            "__class": "RPG::EventCommand",
+            "parameters": [],
+            "indent": 0,
+            "code": 0
+          }
+        ],
+        "condition": {
+          "__class": "RPG::Troop::Page::Condition",
+          "actor_id": 1,
+          "turn_a": 0,
+          "turn_valid": false,
+          "enemy_hp": 50,
+          "switch_valid": false,
+          "switch_id": 1,
+          "enemy_index": 0,
+          "actor_valid": false,
+          "actor_hp": 50,
+          "turn_b": 0,
+          "enemy_valid": false
+        },
+        "span": 0
+      }
+    ],
+    "name": "寻捕",
+    "id": 29,
+    "members": [
+      {
+        "__class": "RPG::Troop::Member",
+        "hidden": false,
+        "y": 304,
+        "enemy_id": 29,
+        "x": 320,
+        "immortal": false
+      }
+    ]
+  },
+  {
+    "__class": "RPG::Troop",
+    "pages": [
+      {
+        "__class": "RPG::Troop::Page",
+        "list": [
+          {
+            "__class": "RPG::EventCommand",
+            "parameters": [],
+            "indent": 0,
+            "code": 0
+          }
+        ],
+        "condition": {
+          "__class": "RPG::Troop::Page::Condition",
+          "actor_id": 1,
+          "turn_a": 0,
+          "turn_valid": false,
+          "enemy_hp": 50,
+          "switch_valid": false,
+          "switch_id": 1,
+          "enemy_index": 0,
+          "actor_valid": false,
+          "actor_hp": 50,
+          "turn_b": 0,
+          "enemy_valid": false
+        },
+        "span": 0
+      }
+    ],
+    "name": "道德和尚",
+    "id": 30,
+    "members": [
+      {
+        "__class": "RPG::Troop::Member",
+        "hidden": false,
+        "y": 304,
+        "enemy_id": 30,
+        "x": 320,
+        "immortal": false
+      }
+    ]
+  },
+  {
+    "__class": "RPG::Troop",
+    "pages": [
+      {
+        "__class": "RPG::Troop::Page",
+        "list": [
+          {
+            "__class": "RPG::EventCommand",
+            "parameters": [],
+            "indent": 0,
+            "code": 0
+          }
+        ],
+        "condition": {
+          "__class": "RPG::Troop::Page::Condition",
+          "actor_id": 1,
+          "turn_a": 0,
+          "turn_valid": false,
+          "enemy_hp": 50,
+          "switch_valid": false,
+          "switch_id": 1,
+          "enemy_index": 0,
+          "actor_valid": false,
+          "actor_hp": 50,
+          "turn_b": 0,
+          "enemy_valid": false
+        },
+        "span": 0
+      }
+    ],
+    "name": "独行大侠",
+    "id": 31,
+    "members": [
+      {
+        "__class": "RPG::Troop::Member",
+        "hidden": false,
+        "y": 304,
+        "enemy_id": 31,
+        "x": 320,
+        "immortal": false
+      }
+    ]
+  },
+  {
+    "__class": "RPG::Troop",
+    "pages": [
+      {
+        "__class": "RPG::Troop::Page",
+        "list": [
+          {
+            "__class": "RPG::EventCommand",
+            "parameters": [],
+            "indent": 0,
+            "code": 0
+          }
+        ],
+        "condition": {
+          "__class": "RPG::Troop::Page::Condition",
+          "actor_id": 1,
+          "turn_a": 0,
+          "turn_valid": false,
+          "enemy_hp": 50,
+          "switch_valid": false,
+          "switch_id": 1,
+          "enemy_index": 0,
+          "actor_valid": false,
+          "actor_hp": 50,
+          "turn_b": 0,
+          "enemy_valid": false
+        },
+        "span": 0
+      }
+    ],
+    "name": "荷西",
+    "id": 32,
+    "members": [
+      {
+        "__class": "RPG::Troop::Member",
+        "hidden": false,
+        "y": 304,
+        "enemy_id": 32,
+        "x": 320,
+        "immortal": false
+      }
+    ]
+  },
+  {
+    "__class": "RPG::Troop",
+    "pages": [
+      {
+        "__class": "RPG::Troop::Page",
+        "list": [
+          {
+            "__class": "RPG::EventCommand",
+            "parameters": [],
+            "indent": 0,
+            "code": 0
+          }
+        ],
+        "condition": {
+          "__class": "RPG::Troop::Page::Condition",
+          "actor_id": 1,
+          "turn_a": 0,
+          "turn_valid": false,
+          "enemy_hp": 50,
+          "switch_valid": false,
+          "switch_id": 1,
+          "enemy_index": 0,
+          "actor_valid": false,
+          "actor_hp": 50,
+          "turn_b": 0,
+          "enemy_valid": false
+        },
+        "span": 0
+      }
+    ],
+    "name": "工地管事",
+    "id": 33,
+    "members": [
+      {
+        "__class": "RPG::Troop::Member",
+        "hidden": false,
+        "y": 304,
+        "enemy_id": 33,
+        "x": 320,
+        "immortal": false
+      }
+    ]
+  },
+  {
+    "__class": "RPG::Troop",
+    "pages": [
+      {
+        "__class": "RPG::Troop::Page",
+        "list": [
+          {
+            "__class": "RPG::EventCommand",
+            "parameters": [],
+            "indent": 0,
+            "code": 0
+          }
+        ],
+        "condition": {
+          "__class": "RPG::Troop::Page::Condition",
+          "actor_id": 1,
+          "turn_a": 0,
+          "turn_valid": false,
+          "enemy_hp": 50,
+          "switch_valid": false,
+          "switch_id": 1,
+          "enemy_index": 0,
+          "actor_valid": false,
+          "actor_hp": 50,
+          "turn_b": 0,
+          "enemy_valid": false
+        },
+        "span": 0
+      }
+    ],
+    "name": "石料管事",
+    "id": 34,
+    "members": [
+      {
+        "__class": "RPG::Troop::Member",
+        "hidden": false,
+        "y": 304,
+        "enemy_id": 34,
+        "x": 320,
+        "immortal": false
+      }
+    ]
+  },
+  {
+    "__class": "RPG::Troop",
+    "pages": [
+      {
+        "__class": "RPG::Troop::Page",
+        "list": [
+          {
+            "__class": "RPG::EventCommand",
+            "parameters": [],
+            "indent": 0,
+            "code": 0
+          }
+        ],
+        "condition": {
+          "__class": "RPG::Troop::Page::Condition",
+          "actor_id": 1,
+          "turn_a": 0,
+          "turn_valid": false,
+          "enemy_hp": 50,
+          "switch_valid": false,
+          "switch_id": 1,
+          "enemy_index": 0,
+          "actor_valid": false,
+          "actor_hp": 50,
+          "turn_b": 0,
+          "enemy_valid": false
+        },
+        "span": 0
+      }
+    ],
+    "name": "独脚大盗",
+    "id": 35,
+    "members": [
+      {
+        "__class": "RPG::Troop::Member",
+        "hidden": false,
+        "y": 304,
+        "enemy_id": 35,
+        "x": 320,
+        "immortal": false
+      }
+    ]
+  },
+  {
+    "__class": "RPG::Troop",
+    "pages": [
+      {
+        "__class": "RPG::Troop::Page",
+        "list": [
+          {
+            "__class": "RPG::EventCommand",
+            "parameters": [],
+            "indent": 0,
+            "code": 0
+          }
+        ],
+        "condition": {
+          "__class": "RPG::Troop::Page::Condition",
+          "actor_id": 1,
+          "turn_a": 0,
+          "turn_valid": false,
+          "enemy_hp": 50,
+          "switch_valid": false,
+          "switch_id": 1,
+          "enemy_index": 0,
+          "actor_valid": false,
+          "actor_hp": 50,
+          "turn_b": 0,
+          "enemy_valid": false
+        },
+        "span": 0
+      }
+    ],
+    "name": "黑衣大盗",
+    "id": 36,
+    "members": [
+      {
+        "__class": "RPG::Troop::Member",
+        "hidden": false,
+        "y": 304,
+        "enemy_id": 36,
+        "x": 320,
+        "immortal": false
+      }
+    ]
+  },
+  {
+    "__class": "RPG::Troop",
+    "pages": [
+      {
+        "__class": "RPG::Troop::Page",
+        "list": [
+          {
+            "__class": "RPG::EventCommand",
+            "parameters": [],
+            "indent": 0,
+            "code": 0
+          }
+        ],
+        "condition": {
+          "__class": "RPG::Troop::Page::Condition",
+          "actor_id": 1,
+          "turn_a": 0,
+          "turn_valid": false,
+          "enemy_hp": 50,
+          "switch_valid": false,
+          "switch_id": 1,
+          "enemy_index": 0,
+          "actor_valid": false,
+          "actor_hp": 50,
+          "turn_b": 0,
+          "enemy_valid": false
+        },
+        "span": 0
+      }
+    ],
+    "name": "王璁儿",
+    "id": 37,
+    "members": [
+      {
+        "__class": "RPG::Troop::Member",
+        "hidden": false,
+        "y": 296,
+        "enemy_id": 177,
+        "x": 136,
+        "immortal": false
+      },
+      {
+        "__class": "RPG::Troop::Member",
+        "hidden": false,
+        "y": 304,
+        "enemy_id": 37,
+        "x": 320,
+        "immortal": false
+      }
+    ]
+  },
+  {
+    "__class": "RPG::Troop",
+    "pages": [
+      {
+        "__class": "RPG::Troop::Page",
+        "list": [
+          {
+            "__class": "RPG::EventCommand",
+            "parameters": [],
+            "indent": 0,
+            "code": 0
+          }
+        ],
+        "condition": {
+          "__class": "RPG::Troop::Page::Condition",
+          "actor_id": 1,
+          "turn_a": 0,
+          "turn_valid": false,
+          "enemy_hp": 50,
+          "switch_valid": false,
+          "switch_id": 1,
+          "enemy_index": 0,
+          "actor_valid": false,
+          "actor_hp": 50,
+          "turn_b": 0,
+          "enemy_valid": false
+        },
+        "span": 0
+      }
+    ],
+    "name": "方长老",
+    "id": 38,
+    "members": [
+      {
+        "__class": "RPG::Troop::Member",
+        "hidden": false,
+        "y": 304,
+        "enemy_id": 178,
+        "x": 160,
+        "immortal": false
+      },
+      {
+        "__class": "RPG::Troop::Member",
+        "hidden": false,
+        "y": 304,
+        "enemy_id": 38,
+        "x": 320,
+        "immortal": false
+      }
+    ]
+  },
+  {
+    "__class": "RPG::Troop",
+    "pages": [
+      {
+        "__class": "RPG::Troop::Page",
+        "list": [
+          {
+            "__class": "RPG::EventCommand",
+            "parameters": [],
+            "indent": 0,
+            "code": 0
+          }
+        ],
+        "condition": {
+          "__class": "RPG::Troop::Page::Condition",
+          "actor_id": 1,
+          "turn_a": 0,
+          "turn_valid": false,
+          "enemy_hp": 50,
+          "switch_valid": false,
+          "switch_id": 1,
+          "enemy_index": 0,
+          "actor_valid": false,
+          "actor_hp": 50,
+          "turn_b": 0,
+          "enemy_valid": false
+        },
+        "span": 0
+      }
+    ],
+    "name": "白衣教众",
+    "id": 39,
+    "members": [
+      {
+        "__class": "RPG::Troop::Member",
+        "hidden": false,
+        "y": 304,
+        "enemy_id": 39,
+        "x": 320,
+        "immortal": false
+      }
+    ]
+  },
+  {
+    "__class": "RPG::Troop",
+    "pages": [
+      {
+        "__class": "RPG::Troop::Page",
+        "list": [
+          {
+            "__class": "RPG::EventCommand",
+            "parameters": [],
+            "indent": 0,
+            "code": 0
+          }
+        ],
+        "condition": {
+          "__class": "RPG::Troop::Page::Condition",
+          "actor_id": 1,
+          "turn_a": 0,
+          "turn_valid": false,
+          "enemy_hp": 50,
+          "switch_valid": false,
+          "switch_id": 1,
+          "enemy_index": 0,
+          "actor_valid": false,
+          "actor_hp": 50,
+          "turn_b": 0,
+          "enemy_valid": false
+        },
+        "span": 0
+      }
+    ],
+    "name": "黑衣教众",
+    "id": 40,
+    "members": [
+      {
+        "__class": "RPG::Troop::Member",
+        "hidden": false,
+        "y": 304,
+        "enemy_id": 40,
+        "x": 320,
+        "immortal": false
+      }
+    ]
+  },
+  {
+    "__class": "RPG::Troop",
+    "pages": [
+      {
+        "__class": "RPG::Troop::Page",
+        "list": [
+          {
+            "__class": "RPG::EventCommand",
+            "parameters": [],
+            "indent": 0,
+            "code": 0
+          }
+        ],
+        "condition": {
+          "__class": "RPG::Troop::Page::Condition",
+          "actor_id": 1,
+          "turn_a": 0,
+          "turn_valid": false,
+          "enemy_hp": 50,
+          "switch_valid": false,
+          "switch_id": 1,
+          "enemy_index": 0,
+          "actor_valid": false,
+          "actor_hp": 50,
+          "turn_b": 0,
+          "enemy_valid": false
+        },
+        "span": 0
+      }
+    ],
+    "name": "红衣教众",
+    "id": 41,
+    "members": [
+      {
+        "__class": "RPG::Troop::Member",
+        "hidden": false,
+        "y": 296,
+        "enemy_id": 180,
+        "x": 160,
+        "immortal": false
+      },
+      {
+        "__class": "RPG::Troop::Member",
+        "hidden": false,
+        "y": 304,
+        "enemy_id": 41,
+        "x": 320,
+        "immortal": false
+      }
+    ]
+  },
+  {
+    "__class": "RPG::Troop",
+    "pages": [
+      {
+        "__class": "RPG::Troop::Page",
+        "list": [
+          {
+            "__class": "RPG::EventCommand",
+            "parameters": [],
+            "indent": 0,
+            "code": 0
+          }
+        ],
+        "condition": {
+          "__class": "RPG::Troop::Page::Condition",
+          "actor_id": 1,
+          "turn_a": 0,
+          "turn_valid": false,
+          "enemy_hp": 50,
+          "switch_valid": false,
+          "switch_id": 1,
+          "enemy_index": 0,
+          "actor_valid": false,
+          "actor_hp": 50,
+          "turn_b": 0,
+          "enemy_valid": false
+        },
+        "span": 0
+      }
+    ],
+    "name": "蓝衣教众",
+    "id": 42,
+    "members": [
+      {
+        "__class": "RPG::Troop::Member",
+        "hidden": false,
+        "y": 304,
+        "enemy_id": 42,
+        "x": 320,
+        "immortal": false
+      }
+    ]
+  },
+  {
+    "__class": "RPG::Troop",
+    "pages": [
+      {
+        "__class": "RPG::Troop::Page",
+        "list": [
+          {
+            "__class": "RPG::EventCommand",
+            "parameters": [],
+            "indent": 0,
+            "code": 0
+          }
+        ],
+        "condition": {
+          "__class": "RPG::Troop::Page::Condition",
+          "actor_id": 1,
+          "turn_a": 0,
+          "turn_valid": false,
+          "enemy_hp": 50,
+          "switch_valid": false,
+          "switch_id": 1,
+          "enemy_index": 0,
+          "actor_valid": false,
+          "actor_hp": 50,
+          "turn_b": 0,
+          "enemy_valid": false
+        },
+        "span": 0
+      }
+    ],
+    "name": "韩长老",
+    "id": 43,
+    "members": [
+      {
+        "__class": "RPG::Troop::Member",
+        "hidden": false,
+        "y": 304,
+        "enemy_id": 43,
+        "x": 320,
+        "immortal": false
+      }
+    ]
+  },
+  {
+    "__class": "RPG::Troop",
+    "pages": [
+      {
+        "__class": "RPG::Troop::Page",
+        "list": [
+          {
+            "__class": "RPG::EventCommand",
+            "parameters": [],
+            "indent": 0,
+            "code": 0
+          }
+        ],
+        "condition": {
+          "__class": "RPG::Troop::Page::Condition",
+          "actor_id": 1,
+          "turn_a": 0,
+          "turn_valid": false,
+          "enemy_hp": 50,
+          "switch_valid": false,
+          "switch_id": 1,
+          "enemy_index": 0,
+          "actor_valid": false,
+          "actor_hp": 50,
+          "turn_b": 0,
+          "enemy_valid": false
+        },
+        "span": 0
+      }
+    ],
+    "name": "唐思儿",
+    "id": 44,
+    "members": [
+      {
+        "__class": "RPG::Troop::Member",
+        "hidden": false,
+        "y": 304,
+        "enemy_id": 44,
+        "x": 320,
+        "immortal": false
+      }
+    ]
+  },
+  {
+    "__class": "RPG::Troop",
+    "pages": [
+      {
+        "__class": "RPG::Troop::Page",
+        "list": [
+          {
+            "__class": "RPG::EventCommand",
+            "parameters": [],
+            "indent": 0,
+            "code": 0
+          }
+        ],
+        "condition": {
+          "__class": "RPG::Troop::Page::Condition",
+          "actor_id": 1,
+          "turn_a": 0,
+          "turn_valid": false,
+          "enemy_hp": 50,
+          "switch_valid": false,
+          "switch_id": 1,
+          "enemy_index": 0,
+          "actor_valid": false,
+          "actor_hp": 50,
+          "turn_b": 0,
+          "enemy_valid": false
+        },
+        "span": 0
+      }
+    ],
+    "name": "余鸿儒",
+    "id": 45,
+    "members": [
+      {
+        "__class": "RPG::Troop::Member",
+        "hidden": false,
+        "y": 304,
+        "enemy_id": 45,
+        "x": 320,
+        "immortal": false
+      }
+    ]
+  },
+  {
+    "__class": "RPG::Troop",
+    "pages": [
+      {
+        "__class": "RPG::Troop::Page",
+        "list": [
+          {
+            "__class": "RPG::EventCommand",
+            "parameters": [],
+            "indent": 0,
+            "code": 0
+          }
+        ],
+        "condition": {
+          "__class": "RPG::Troop::Page::Condition",
+          "actor_id": 1,
+          "turn_a": 0,
+          "turn_valid": false,
+          "enemy_hp": 50,
+          "switch_valid": false,
+          "switch_id": 1,
+          "enemy_index": 0,
+          "actor_valid": false,
+          "actor_hp": 50,
+          "turn_b": 0,
+          "enemy_valid": false
+        },
+        "span": 0
+      }
+    ],
+    "name": "齐林天",
+    "id": 46,
+    "members": [
+      {
+        "__class": "RPG::Troop::Member",
+        "hidden": false,
+        "y": 304,
+        "enemy_id": 46,
+        "x": 320,
+        "immortal": false
+      }
+    ]
+  },
+  {
+    "__class": "RPG::Troop",
+    "pages": [
+      {
+        "__class": "RPG::Troop::Page",
+        "list": [
+          {
+            "__class": "RPG::EventCommand",
+            "parameters": [],
+            "indent": 0,
+            "code": 0
+          }
+        ],
+        "condition": {
+          "__class": "RPG::Troop::Page::Condition",
+          "actor_id": 1,
+          "turn_a": 0,
+          "turn_valid": false,
+          "enemy_hp": 50,
+          "switch_valid": false,
+          "switch_id": 1,
+          "enemy_index": 0,
+          "actor_valid": false,
+          "actor_hp": 50,
+          "turn_b": 0,
+          "enemy_valid": false
+        },
+        "span": 0
+      }
+    ],
+    "name": "褚红灯",
+    "id": 47,
+    "members": [
+      {
+        "__class": "RPG::Troop::Member",
+        "hidden": false,
+        "y": 304,
+        "enemy_id": 47,
+        "x": 320,
+        "immortal": false
+      }
+    ]
+  },
+  {
+    "__class": "RPG::Troop",
+    "pages": [
+      {
+        "__class": "RPG::Troop::Page",
+        "list": [
+          {
+            "__class": "RPG::EventCommand",
+            "parameters": [],
+            "indent": 0,
+            "code": 0
+          }
+        ],
+        "condition": {
+          "__class": "RPG::Troop::Page::Condition",
+          "actor_id": 1,
+          "turn_a": 0,
+          "turn_valid": false,
+          "enemy_hp": 50,
+          "switch_valid": false,
+          "switch_id": 1,
+          "enemy_index": 0,
+          "actor_valid": false,
+          "actor_hp": 50,
+          "turn_b": 0,
+          "enemy_valid": false
+        },
+        "span": 0
+      }
+    ],
+    "name": "平婆婆",
+    "id": 48,
+    "members": [
+      {
+        "__class": "RPG::Troop::Member",
+        "hidden": false,
+        "y": 304,
+        "enemy_id": 48,
+        "x": 320,
+        "immortal": false
+      }
+    ]
+  },
+  {
+    "__class": "RPG::Troop",
+    "pages": [
+      {
+        "__class": "RPG::Troop::Page",
+        "list": [
+          {
+            "__class": "RPG::EventCommand",
+            "parameters": [],
+            "indent": 0,
+            "code": 0
+          }
+        ],
+        "condition": {
+          "__class": "RPG::Troop::Page::Condition",
+          "actor_id": 1,
+          "turn_a": 0,
+          "turn_valid": false,
+          "enemy_hp": 50,
+          "switch_valid": false,
+          "switch_id": 1,
+          "enemy_index": 0,
+          "actor_valid": false,
+          "actor_hp": 50,
+          "turn_b": 0,
+          "enemy_valid": false
+        },
+        "span": 0
+      }
+    ],
+    "name": "公孙大娘",
+    "id": 49,
+    "members": [
+      {
+        "__class": "RPG::Troop::Member",
+        "hidden": false,
+        "y": 304,
+        "enemy_id": 49,
+        "x": 320,
+        "immortal": false
+      }
+    ]
+  },
+  {
+    "__class": "RPG::Troop",
+    "pages": [
+      {
+        "__class": "RPG::Troop::Page",
+        "list": [
+          {
+            "__class": "RPG::EventCommand",
+            "parameters": [],
+            "indent": 0,
+            "code": 0
+          }
+        ],
+        "condition": {
+          "__class": "RPG::Troop::Page::Condition",
+          "actor_id": 1,
+          "turn_a": 0,
+          "turn_valid": false,
+          "enemy_hp": 50,
+          "switch_valid": false,
+          "switch_id": 1,
+          "enemy_index": 0,
+          "actor_valid": false,
+          "actor_hp": 50,
+          "turn_b": 0,
+          "enemy_valid": false
+        },
+        "span": 0
+      }
+    ],
+    "name": "聂隐娘",
+    "id": 50,
+    "members": [
+      {
+        "__class": "RPG::Troop::Member",
+        "hidden": false,
+        "y": 304,
+        "enemy_id": 50,
+        "x": 320,
+        "immortal": false
+      }
+    ]
+  },
+  {
+    "__class": "RPG::Troop",
+    "pages": [
+      {
+        "__class": "RPG::Troop::Page",
+        "list": [
+          {
+            "__class": "RPG::EventCommand",
+            "parameters": [],
+            "indent": 0,
+            "code": 0
+          }
+        ],
+        "condition": {
+          "__class": "RPG::Troop::Page::Condition",
+          "actor_id": 1,
+          "turn_a": 0,
+          "turn_valid": false,
+          "enemy_hp": 50,
+          "switch_valid": false,
+          "switch_id": 1,
+          "enemy_index": 0,
+          "actor_valid": false,
+          "actor_hp": 50,
+          "turn_b": 0,
+          "enemy_valid": false
+        },
+        "span": 0
+      }
+    ],
+    "name": "瑞婆婆",
+    "id": 51,
+    "members": [
+      {
+        "__class": "RPG::Troop::Member",
+        "hidden": false,
+        "y": 304,
+        "enemy_id": 51,
+        "x": 320,
+        "immortal": false
+      }
+    ]
+  },
+  {
+    "__class": "RPG::Troop",
+    "pages": [
+      {
+        "__class": "RPG::Troop::Page",
+        "list": [
+          {
+            "__class": "RPG::EventCommand",
+            "parameters": [],
+            "indent": 0,
+            "code": 0
+          }
+        ],
+        "condition": {
+          "__class": "RPG::Troop::Page::Condition",
+          "actor_id": 1,
+          "turn_a": 0,
+          "turn_valid": false,
+          "enemy_hp": 50,
+          "switch_valid": false,
+          "switch_id": 1,
+          "enemy_index": 0,
+          "actor_valid": false,
+          "actor_hp": 50,
+          "turn_b": 0,
+          "enemy_valid": false
+        },
+        "span": 0
+      }
+    ],
+    "name": "柳如是",
+    "id": 52,
+    "members": [
+      {
+        "__class": "RPG::Troop::Member",
+        "hidden": false,
+        "y": 304,
+        "enemy_id": 52,
+        "x": 320,
+        "immortal": false
+      }
+    ]
+  },
+  {
+    "__class": "RPG::Troop",
+    "pages": [
+      {
+        "__class": "RPG::Troop::Page",
+        "list": [
+          {
+            "__class": "RPG::EventCommand",
+            "parameters": [],
+            "indent": 0,
+            "code": 0
+          }
+        ],
+        "condition": {
+          "__class": "RPG::Troop::Page::Condition",
+          "actor_id": 1,
+          "turn_a": 0,
+          "turn_valid": false,
+          "enemy_hp": 50,
+          "switch_valid": false,
+          "switch_id": 1,
+          "enemy_index": 0,
+          "actor_valid": false,
+          "actor_hp": 50,
+          "turn_b": 0,
+          "enemy_valid": false
+        },
+        "span": 0
+      }
+    ],
+    "name": "红拂女",
+    "id": 53,
+    "members": [
+      {
+        "__class": "RPG::Troop::Member",
+        "hidden": false,
+        "y": 304,
+        "enemy_id": 53,
+        "x": 320,
+        "immortal": false
+      }
+    ]
+  },
+  {
+    "__class": "RPG::Troop",
+    "pages": [
+      {
+        "__class": "RPG::Troop::Page",
+        "list": [
+          {
+            "__class": "RPG::EventCommand",
+            "parameters": [],
+            "indent": 0,
+            "code": 0
+          }
+        ],
+        "condition": {
+          "__class": "RPG::Troop::Page::Condition",
+          "actor_id": 1,
+          "turn_a": 0,
+          "turn_valid": false,
+          "enemy_hp": 50,
+          "switch_valid": false,
+          "switch_id": 1,
+          "enemy_index": 0,
+          "actor_valid": false,
+          "actor_hp": 50,
+          "turn_b": 0,
+          "enemy_valid": false
+        },
+        "span": 0
+      }
+    ],
+    "name": "茶花女",
+    "id": 54,
+    "members": [
+      {
+        "__class": "RPG::Troop::Member",
+        "hidden": false,
+        "y": 304,
+        "enemy_id": 54,
+        "x": 320,
+        "immortal": false
+      }
+    ]
+  },
+  {
+    "__class": "RPG::Troop",
+    "pages": [
+      {
+        "__class": "RPG::Troop::Page",
+        "list": [
+          {
+            "__class": "RPG::EventCommand",
+            "parameters": [],
+            "indent": 0,
+            "code": 0
+          }
+        ],
+        "condition": {
+          "__class": "RPG::Troop::Page::Condition",
+          "actor_id": 1,
+          "turn_a": 0,
+          "turn_valid": false,
+          "enemy_hp": 50,
+          "switch_valid": false,
+          "switch_id": 1,
+          "enemy_index": 0,
+          "actor_valid": false,
+          "actor_hp": 50,
+          "turn_b": 0,
+          "enemy_valid": false
+        },
+        "span": 0
+      }
+    ],
+    "name": "小红",
+    "id": 55,
+    "members": [
+      {
+        "__class": "RPG::Troop::Member",
+        "hidden": false,
+        "y": 304,
+        "enemy_id": 55,
+        "x": 320,
+        "immortal": false
+      }
+    ]
+  },
+  {
+    "__class": "RPG::Troop",
+    "pages": [
+      {
+        "__class": "RPG::Troop::Page",
+        "list": [
+          {
+            "__class": "RPG::EventCommand",
+            "parameters": [],
+            "indent": 0,
+            "code": 0
+          }
+        ],
+        "condition": {
+          "__class": "RPG::Troop::Page::Condition",
+          "actor_id": 1,
+          "turn_a": 0,
+          "turn_valid": false,
+          "enemy_hp": 50,
+          "switch_valid": false,
+          "switch_id": 1,
+          "enemy_index": 0,
+          "actor_valid": false,
+          "actor_hp": 50,
+          "turn_b": 0,
+          "enemy_valid": false
+        },
+        "span": 0
+      }
+    ],
+    "name": "薛涛",
+    "id": 56,
+    "members": [
+      {
+        "__class": "RPG::Troop::Member",
+        "hidden": false,
+        "y": 304,
+        "enemy_id": 56,
+        "x": 320,
+        "immortal": false
+      }
+    ]
+  },
+  {
+    "__class": "RPG::Troop",
+    "pages": [
+      {
+        "__class": "RPG::Troop::Page",
+        "list": [
+          {
+            "__class": "RPG::EventCommand",
+            "parameters": [],
+            "indent": 0,
+            "code": 0
+          }
+        ],
+        "condition": {
+          "__class": "RPG::Troop::Page::Condition",
+          "actor_id": 1,
+          "turn_a": 0,
+          "turn_valid": false,
+          "enemy_hp": 50,
+          "switch_valid": false,
+          "switch_id": 1,
+          "enemy_index": 0,
+          "actor_valid": false,
+          "actor_hp": 50,
+          "turn_b": 0,
+          "enemy_valid": false
+        },
+        "span": 0
+      }
+    ],
+    "name": "桑轻虹",
+    "id": 57,
+    "members": [
+      {
+        "__class": "RPG::Troop::Member",
+        "hidden": false,
+        "y": 304,
+        "enemy_id": 57,
+        "x": 320,
+        "immortal": false
+      }
+    ]
+  },
+  {
+    "__class": "RPG::Troop",
+    "pages": [
+      {
+        "__class": "RPG::Troop::Page",
+        "list": [
+          {
+            "__class": "RPG::EventCommand",
+            "parameters": [],
+            "indent": 0,
+            "code": 0
+          }
+        ],
+        "condition": {
+          "__class": "RPG::Troop::Page::Condition",
+          "actor_id": 1,
+          "turn_a": 0,
+          "turn_valid": false,
+          "enemy_hp": 50,
+          "switch_valid": false,
+          "switch_id": 1,
+          "enemy_index": 0,
+          "actor_valid": false,
+          "actor_hp": 50,
+          "turn_b": 0,
+          "enemy_valid": false
+        },
+        "span": 0
+      }
+    ],
+    "name": "听琴",
+    "id": 58,
+    "members": [
+      {
+        "__class": "RPG::Troop::Member",
+        "hidden": false,
+        "y": 304,
+        "enemy_id": 58,
+        "x": 320,
+        "immortal": false
+      }
+    ]
+  },
+  {
+    "__class": "RPG::Troop",
+    "pages": [
+      {
+        "__class": "RPG::Troop::Page",
+        "list": [
+          {
+            "__class": "RPG::EventCommand",
+            "parameters": [],
+            "indent": 0,
+            "code": 0
+          }
+        ],
+        "condition": {
+          "__class": "RPG::Troop::Page::Condition",
+          "actor_id": 1,
+          "turn_a": 0,
+          "turn_valid": false,
+          "enemy_hp": 50,
+          "switch_valid": false,
+          "switch_id": 1,
+          "enemy_index": 0,
+          "actor_valid": false,
+          "actor_hp": 50,
+          "turn_b": 0,
+          "enemy_valid": false
+        },
+        "span": 0
+      }
+    ],
+    "name": "司棋",
+    "id": 59,
+    "members": [
+      {
+        "__class": "RPG::Troop::Member",
+        "hidden": false,
+        "y": 304,
+        "enemy_id": 59,
+        "x": 320,
+        "immortal": false
+      }
+    ]
+  },
+  {
+    "__class": "RPG::Troop",
+    "pages": [
+      {
+        "__class": "RPG::Troop::Page",
+        "list": [
+          {
+            "__class": "RPG::EventCommand",
+            "parameters": [],
+            "indent": 0,
+            "code": 0
+          }
+        ],
+        "condition": {
+          "__class": "RPG::Troop::Page::Condition",
+          "actor_id": 1,
+          "turn_a": 0,
+          "turn_valid": false,
+          "enemy_hp": 50,
+          "switch_valid": false,
+          "switch_id": 1,
+          "enemy_index": 0,
+          "actor_valid": false,
+          "actor_hp": 50,
+          "turn_b": 0,
+          "enemy_valid": false
+        },
+        "span": 0
+      }
+    ],
+    "name": "李师师",
+    "id": 60,
+    "members": [
+      {
+        "__class": "RPG::Troop::Member",
+        "hidden": false,
+        "y": 304,
+        "enemy_id": 60,
+        "x": 320,
+        "immortal": false
+      }
+    ]
+  },
+  {
+    "__class": "RPG::Troop",
+    "pages": [
+      {
+        "__class": "RPG::Troop::Page",
+        "list": [
+          {
+            "__class": "RPG::EventCommand",
+            "parameters": [],
+            "indent": 0,
+            "code": 0
+          }
+        ],
+        "condition": {
+          "__class": "RPG::Troop::Page::Condition",
+          "actor_id": 1,
+          "turn_a": 0,
+          "turn_valid": false,
+          "enemy_hp": 50,
+          "switch_valid": false,
+          "switch_id": 1,
+          "enemy_index": 0,
+          "actor_valid": false,
+          "actor_hp": 50,
+          "turn_b": 0,
+          "enemy_valid": false
+        },
+        "span": 0
+      }
+    ],
+    "name": "侍书",
+    "id": 61,
+    "members": [
+      {
+        "__class": "RPG::Troop::Member",
+        "hidden": false,
+        "y": 304,
+        "enemy_id": 61,
+        "x": 320,
+        "immortal": false
+      }
+    ]
+  },
+  {
+    "__class": "RPG::Troop",
+    "pages": [
+      {
+        "__class": "RPG::Troop::Page",
+        "list": [
+          {
+            "__class": "RPG::EventCommand",
+            "parameters": [],
+            "indent": 0,
+            "code": 0
+          }
+        ],
+        "condition": {
+          "__class": "RPG::Troop::Page::Condition",
+          "actor_id": 1,
+          "turn_a": 0,
+          "turn_valid": false,
+          "enemy_hp": 50,
+          "switch_valid": false,
+          "switch_id": 1,
+          "enemy_index": 0,
+          "actor_valid": false,
+          "actor_hp": 50,
+          "turn_b": 0,
+          "enemy_valid": false
+        },
+        "span": 0
+      }
+    ],
+    "name": "唐晚词",
+    "id": 62,
+    "members": [
+      {
+        "__class": "RPG::Troop::Member",
+        "hidden": false,
+        "y": 304,
+        "enemy_id": 62,
+        "x": 320,
+        "immortal": false
+      }
+    ]
+  },
+  {
+    "__class": "RPG::Troop",
+    "pages": [
+      {
+        "__class": "RPG::Troop::Page",
+        "list": [
+          {
+            "__class": "RPG::EventCommand",
+            "parameters": [],
+            "indent": 0,
+            "code": 0
+          }
+        ],
+        "condition": {
+          "__class": "RPG::Troop::Page::Condition",
+          "actor_id": 1,
+          "turn_a": 0,
+          "turn_valid": false,
+          "enemy_hp": 50,
+          "switch_valid": false,
+          "switch_id": 1,
+          "enemy_index": 0,
+          "actor_valid": false,
+          "actor_hp": 50,
+          "turn_b": 0,
+          "enemy_valid": false
+        },
+        "span": 0
+      }
+    ],
+    "name": "李青照",
+    "id": 63,
+    "members": [
+      {
+        "__class": "RPG::Troop::Member",
+        "hidden": false,
+        "y": 304,
+        "enemy_id": 63,
+        "x": 320,
+        "immortal": false
+      }
+    ]
+  },
+  {
+    "__class": "RPG::Troop",
+    "pages": [
+      {
+        "__class": "RPG::Troop::Page",
+        "list": [
+          {
+            "__class": "RPG::EventCommand",
+            "parameters": [],
+            "indent": 0,
+            "code": 0
+          }
+        ],
+        "condition": {
+          "__class": "RPG::Troop::Page::Condition",
+          "actor_id": 1,
+          "turn_a": 0,
+          "turn_valid": false,
+          "enemy_hp": 50,
+          "switch_valid": false,
+          "switch_id": 1,
+          "enemy_index": 0,
+          "actor_valid": false,
+          "actor_hp": 50,
+          "turn_b": 0,
+          "enemy_valid": false
+        },
+        "span": 0
+      }
+    ],
+    "name": "绿珠",
+    "id": 64,
+    "members": [
+      {
+        "__class": "RPG::Troop::Member",
+        "hidden": false,
+        "y": 304,
+        "enemy_id": 64,
+        "x": 320,
+        "immortal": false
+      }
+    ]
+  },
+  {
+    "__class": "RPG::Troop",
+    "pages": [
+      {
+        "__class": "RPG::Troop::Page",
+        "list": [
+          {
+            "__class": "RPG::EventCommand",
+            "parameters": [],
+            "indent": 0,
+            "code": 0
+          }
+        ],
+        "condition": {
+          "__class": "RPG::Troop::Page::Condition",
+          "actor_id": 1,
+          "turn_a": 0,
+          "turn_valid": false,
+          "enemy_hp": 50,
+          "switch_valid": false,
+          "switch_id": 1,
+          "enemy_index": 0,
+          "actor_valid": false,
+          "actor_hp": 50,
+          "turn_b": 0,
+          "enemy_valid": false
+        },
+        "span": 0
+      }
+    ],
+    "name": "入画",
+    "id": 65,
+    "members": [
+      {
+        "__class": "RPG::Troop::Member",
+        "hidden": false,
+        "y": 304,
+        "enemy_id": 65,
+        "x": 320,
+        "immortal": false
+      }
+    ]
+  },
+  {
+    "__class": "RPG::Troop",
+    "pages": [
+      {
+        "__class": "RPG::Troop::Page",
+        "list": [
+          {
+            "__class": "RPG::EventCommand",
+            "parameters": [],
+            "indent": 0,
+            "code": 0
+          }
+        ],
+        "condition": {
+          "__class": "RPG::Troop::Page::Condition",
+          "actor_id": 1,
+          "turn_a": 0,
+          "turn_valid": false,
+          "enemy_hp": 50,
+          "switch_valid": false,
+          "switch_id": 1,
+          "enemy_index": 0,
+          "actor_valid": false,
+          "actor_hp": 50,
+          "turn_b": 0,
+          "enemy_valid": false
+        },
+        "span": 0
+      }
+    ],
+    "name": "护院武师",
+    "id": 66,
+    "members": [
+      {
+        "__class": "RPG::Troop::Member",
+        "hidden": false,
+        "y": 304,
+        "enemy_id": 66,
+        "x": 320,
+        "immortal": false
+      }
+    ]
+  },
+  {
+    "__class": "RPG::Troop",
+    "pages": [
+      {
+        "__class": "RPG::Troop::Page",
+        "list": [
+          {
+            "__class": "RPG::EventCommand",
+            "parameters": [],
+            "indent": 0,
+            "code": 0
+          }
+        ],
+        "condition": {
+          "__class": "RPG::Troop::Page::Condition",
+          "actor_id": 1,
+          "turn_a": 0,
+          "turn_valid": false,
+          "enemy_hp": 50,
+          "switch_valid": false,
+          "switch_id": 1,
+          "enemy_index": 0,
+          "actor_valid": false,
+          "actor_hp": 50,
+          "turn_b": 0,
+          "enemy_valid": false
+        },
+        "span": 0
+      }
+    ],
+    "name": "武师教头",
+    "id": 67,
+    "members": [
+      {
+        "__class": "RPG::Troop::Member",
+        "hidden": false,
+        "y": 304,
+        "enemy_id": 67,
+        "x": 320,
+        "immortal": false
+      }
+    ]
+  },
+  {
+    "__class": "RPG::Troop",
+    "pages": [
+      {
+        "__class": "RPG::Troop::Page",
+        "list": [
+          {
+            "__class": "RPG::EventCommand",
+            "parameters": [],
+            "indent": 0,
+            "code": 0
+          }
+        ],
+        "condition": {
+          "__class": "RPG::Troop::Page::Condition",
+          "actor_id": 1,
+          "turn_a": 0,
+          "turn_valid": false,
+          "enemy_hp": 50,
+          "switch_valid": false,
+          "switch_id": 1,
+          "enemy_index": 0,
+          "actor_valid": false,
+          "actor_hp": 50,
+          "turn_b": 0,
+          "enemy_valid": false
+        },
+        "span": 0
+      }
+    ],
+    "name": "王剑杰",
+    "id": 68,
+    "members": [
+      {
+        "__class": "RPG::Troop::Member",
+        "hidden": false,
+        "y": 304,
+        "enemy_id": 68,
+        "x": 320,
+        "immortal": false
+      }
+    ]
+  },
+  {
+    "__class": "RPG::Troop",
+    "pages": [
+      {
+        "__class": "RPG::Troop::Page",
+        "list": [
+          {
+            "__class": "RPG::EventCommand",
+            "parameters": [],
+            "indent": 0,
+            "code": 0
+          }
+        ],
+        "condition": {
+          "__class": "RPG::Troop::Page::Condition",
+          "actor_id": 1,
+          "turn_a": 0,
+          "turn_valid": false,
+          "enemy_hp": 50,
+          "switch_valid": false,
+          "switch_id": 1,
+          "enemy_index": 0,
+          "actor_valid": false,
+          "actor_hp": 50,
+          "turn_b": 0,
+          "enemy_valid": false
+        },
+        "span": 0
+      }
+    ],
+    "name": "王剑英",
+    "id": 69,
+    "members": [
+      {
+        "__class": "RPG::Troop::Member",
+        "hidden": false,
+        "y": 304,
+        "enemy_id": 69,
+        "x": 320,
+        "immortal": false
+      }
+    ]
+  },
+  {
+    "__class": "RPG::Troop",
+    "pages": [
+      {
+        "__class": "RPG::Troop::Page",
+        "list": [
+          {
+            "__class": "RPG::EventCommand",
+            "parameters": [],
+            "indent": 0,
+            "code": 0
+          }
+        ],
+        "condition": {
+          "__class": "RPG::Troop::Page::Condition",
+          "actor_id": 1,
+          "turn_a": 0,
+          "turn_valid": false,
+          "enemy_hp": 50,
+          "switch_valid": false,
+          "switch_id": 1,
+          "enemy_index": 0,
+          "actor_valid": false,
+          "actor_hp": 50,
+          "turn_b": 0,
+          "enemy_valid": false
+        },
+        "span": 0
+      }
+    ],
+    "name": "庄丁",
+    "id": 70,
+    "members": [
+      {
+        "__class": "RPG::Troop::Member",
+        "hidden": false,
+        "y": 304,
+        "enemy_id": 70,
+        "x": 320,
+        "immortal": false
+      }
+    ]
+  },
+  {
+    "__class": "RPG::Troop",
+    "pages": [
+      {
+        "__class": "RPG::Troop::Page",
+        "list": [
+          {
+            "__class": "RPG::EventCommand",
+            "parameters": [],
+            "indent": 0,
+            "code": 0
+          }
+        ],
+        "condition": {
+          "__class": "RPG::Troop::Page::Condition",
+          "actor_id": 1,
+          "turn_a": 0,
+          "turn_valid": false,
+          "enemy_hp": 50,
+          "switch_valid": false,
+          "switch_id": 1,
+          "enemy_index": 0,
+          "actor_valid": false,
+          "actor_hp": 50,
+          "turn_b": 0,
+          "enemy_valid": false
+        },
+        "span": 0
+      }
+    ],
+    "name": "徐铮",
+    "id": 71,
+    "members": [
+      {
+        "__class": "RPG::Troop::Member",
+        "hidden": false,
+        "y": 304,
+        "enemy_id": 71,
+        "x": 320,
+        "immortal": false
+      }
+    ]
+  },
+  {
+    "__class": "RPG::Troop",
+    "pages": [
+      {
+        "__class": "RPG::Troop::Page",
+        "list": [
+          {
+            "__class": "RPG::EventCommand",
+            "parameters": [],
+            "indent": 0,
+            "code": 0
+          }
+        ],
+        "condition": {
+          "__class": "RPG::Troop::Page::Condition",
+          "actor_id": 1,
+          "turn_a": 0,
+          "turn_valid": false,
+          "enemy_hp": 50,
+          "switch_valid": false,
+          "switch_id": 1,
+          "enemy_index": 0,
+          "actor_valid": false,
+          "actor_hp": 50,
+          "turn_b": 0,
+          "enemy_valid": false
+        },
+        "span": 0
+      }
+    ],
+    "name": "马行空",
+    "id": 72,
+    "members": [
+      {
+        "__class": "RPG::Troop::Member",
+        "hidden": false,
+        "y": 304,
+        "enemy_id": 72,
+        "x": 320,
+        "immortal": false
+      }
+    ]
+  },
+  {
+    "__class": "RPG::Troop",
+    "pages": [
+      {
+        "__class": "RPG::Troop::Page",
+        "list": [
+          {
+            "__class": "RPG::EventCommand",
+            "parameters": [],
+            "indent": 0,
+            "code": 0
+          }
+        ],
+        "condition": {
+          "__class": "RPG::Troop::Page::Condition",
+          "actor_id": 1,
+          "turn_a": 0,
+          "turn_valid": false,
+          "enemy_hp": 50,
+          "switch_valid": false,
+          "switch_id": 1,
+          "enemy_index": 0,
+          "actor_valid": false,
+          "actor_hp": 50,
+          "turn_b": 0,
+          "enemy_valid": false
+        },
+        "span": 0
+      }
+    ],
+    "name": "商老太",
+    "id": 73,
+    "members": [
+      {
+        "__class": "RPG::Troop::Member",
+        "hidden": false,
+        "y": 304,
+        "enemy_id": 73,
+        "x": 320,
+        "immortal": false
+      }
+    ]
+  },
+  {
+    "__class": "RPG::Troop",
+    "pages": [
+      {
+        "__class": "RPG::Troop::Page",
+        "list": [
+          {
+            "__class": "RPG::EventCommand",
+            "parameters": [],
+            "indent": 0,
+            "code": 0
+          }
+        ],
+        "condition": {
+          "__class": "RPG::Troop::Page::Condition",
+          "actor_id": 1,
+          "turn_a": 0,
+          "turn_valid": false,
+          "enemy_hp": 50,
+          "switch_valid": false,
+          "switch_id": 1,
+          "enemy_index": 0,
+          "actor_valid": false,
+          "actor_hp": 50,
+          "turn_b": 0,
+          "enemy_valid": false
+        },
+        "span": 0
+      }
+    ],
+    "name": "阎基",
+    "id": 74,
+    "members": [
+      {
+        "__class": "RPG::Troop::Member",
+        "hidden": false,
+        "y": 304,
+        "enemy_id": 74,
+        "x": 320,
+        "immortal": false
+      }
+    ]
+  },
+  {
+    "__class": "RPG::Troop",
+    "pages": [
+      {
+        "__class": "RPG::Troop::Page",
+        "list": [
+          {
+            "__class": "RPG::EventCommand",
+            "parameters": [],
+            "indent": 0,
+            "code": 0
+          }
+        ],
+        "condition": {
+          "__class": "RPG::Troop::Page::Condition",
+          "actor_id": 1,
+          "turn_a": 0,
+          "turn_valid": false,
+          "enemy_hp": 50,
+          "switch_valid": false,
+          "switch_id": 1,
+          "enemy_index": 0,
+          "actor_valid": false,
+          "actor_hp": 50,
+          "turn_b": 0,
+          "enemy_valid": false
+        },
+        "span": 0
+      }
+    ],
+    "name": "平阿四",
+    "id": 75,
+    "members": [
+      {
+        "__class": "RPG::Troop::Member",
+        "hidden": false,
+        "y": 304,
+        "enemy_id": 75,
+        "x": 320,
+        "immortal": false
+      }
+    ]
+  },
+  {
+    "__class": "RPG::Troop",
+    "pages": [
+      {
+        "__class": "RPG::Troop::Page",
+        "list": [
+          {
+            "__class": "RPG::EventCommand",
+            "parameters": [],
+            "indent": 0,
+            "code": 0
+          }
+        ],
+        "condition": {
+          "__class": "RPG::Troop::Page::Condition",
+          "actor_id": 1,
+          "turn_a": 0,
+          "turn_valid": false,
+          "enemy_hp": 50,
+          "switch_valid": false,
+          "switch_id": 1,
+          "enemy_index": 0,
+          "actor_valid": false,
+          "actor_hp": 50,
+          "turn_b": 0,
+          "enemy_valid": false
+        },
+        "span": 0
+      }
+    ],
+    "name": "商剑鸣",
+    "id": 76,
+    "members": [
+      {
+        "__class": "RPG::Troop::Member",
+        "hidden": false,
+        "y": 304,
+        "enemy_id": 76,
+        "x": 320,
+        "immortal": false
+      }
+    ]
+  },
+  {
+    "__class": "RPG::Troop",
+    "pages": [
+      {
+        "__class": "RPG::Troop::Page",
+        "list": [
+          {
+            "__class": "RPG::EventCommand",
+            "parameters": [],
+            "indent": 0,
+            "code": 0
+          }
+        ],
+        "condition": {
+          "__class": "RPG::Troop::Page::Condition",
+          "actor_id": 1,
+          "turn_a": 0,
+          "turn_valid": false,
+          "enemy_hp": 50,
+          "switch_valid": false,
+          "switch_id": 1,
+          "enemy_index": 0,
+          "actor_valid": false,
+          "actor_hp": 50,
+          "turn_b": 0,
+          "enemy_valid": false
+        },
+        "span": 0
+      }
+    ],
+    "name": "王维扬",
+    "id": 77,
+    "members": [
+      {
+        "__class": "RPG::Troop::Member",
+        "hidden": false,
+        "y": 304,
+        "enemy_id": 77,
+        "x": 320,
+        "immortal": false
+      }
+    ]
+  },
+  {
+    "__class": "RPG::Troop",
+    "pages": [
+      {
+        "__class": "RPG::Troop::Page",
+        "list": [
+          {
+            "__class": "RPG::EventCommand",
+            "parameters": [],
+            "indent": 0,
+            "code": 0
+          }
+        ],
+        "condition": {
+          "__class": "RPG::Troop::Page::Condition",
+          "actor_id": 1,
+          "turn_a": 0,
+          "turn_valid": false,
+          "enemy_hp": 50,
+          "switch_valid": false,
+          "switch_id": 1,
+          "enemy_index": 0,
+          "actor_valid": false,
+          "actor_hp": 50,
+          "turn_b": 0,
+          "enemy_valid": false
+        },
+        "span": 0
+      }
+    ],
+    "name": "马春花",
+    "id": 78,
+    "members": [
+      {
+        "__class": "RPG::Troop::Member",
+        "hidden": false,
+        "y": 304,
+        "enemy_id": 78,
+        "x": 320,
+        "immortal": false
+      }
+    ]
+  },
+  {
+    "__class": "RPG::Troop",
+    "pages": [
+      {
+        "__class": "RPG::Troop::Page",
+        "list": [
+          {
+            "__class": "RPG::EventCommand",
+            "parameters": [],
+            "indent": 0,
+            "code": 0
+          }
+        ],
+        "condition": {
+          "__class": "RPG::Troop::Page::Condition",
+          "actor_id": 1,
+          "turn_a": 0,
+          "turn_valid": false,
+          "enemy_hp": 50,
+          "switch_valid": false,
+          "switch_id": 1,
+          "enemy_index": 0,
+          "actor_valid": false,
+          "actor_hp": 50,
+          "turn_b": 0,
+          "enemy_valid": false
+        },
+        "span": 0
+      }
+    ],
+    "name": "商宝震",
+    "id": 79,
+    "members": [
+      {
+        "__class": "RPG::Troop::Member",
+        "hidden": false,
+        "y": 304,
+        "enemy_id": 79,
+        "x": 320,
+        "immortal": false
+      }
+    ]
+  },
+  {
+    "__class": "RPG::Troop",
+    "pages": [
+      {
+        "__class": "RPG::Troop::Page",
+        "list": [
+          {
+            "__class": "RPG::EventCommand",
+            "parameters": [],
+            "indent": 0,
+            "code": 0
+          }
+        ],
+        "condition": {
+          "__class": "RPG::Troop::Page::Condition",
+          "actor_id": 1,
+          "turn_a": 0,
+          "turn_valid": false,
+          "enemy_hp": 50,
+          "switch_valid": false,
+          "switch_id": 1,
+          "enemy_index": 0,
+          "actor_valid": false,
+          "actor_hp": 50,
+          "turn_b": 0,
+          "enemy_valid": false
+        },
+        "span": 0
+      }
+    ],
+    "name": "雪豹",
+    "id": 80,
+    "members": [
+      {
+        "__class": "RPG::Troop::Member",
+        "hidden": false,
+        "y": 304,
+        "enemy_id": 80,
+        "x": 320,
+        "immortal": false
+      }
+    ]
+  },
+  {
+    "__class": "RPG::Troop",
+    "pages": [
+      {
+        "__class": "RPG::Troop::Page",
+        "list": [
+          {
+            "__class": "RPG::EventCommand",
+            "parameters": [],
+            "indent": 0,
+            "code": 0
+          }
+        ],
+        "condition": {
+          "__class": "RPG::Troop::Page::Condition",
+          "actor_id": 1,
+          "turn_a": 0,
+          "turn_valid": false,
+          "enemy_hp": 50,
+          "switch_valid": false,
+          "switch_id": 1,
+          "enemy_index": 0,
+          "actor_valid": false,
+          "actor_hp": 50,
+          "turn_b": 0,
+          "enemy_valid": false
+        },
+        "span": 0
+      }
+    ],
+    "name": "雪山教头",
+    "id": 81,
+    "members": [
+      {
+        "__class": "RPG::Troop::Member",
+        "hidden": false,
+        "y": 304,
+        "enemy_id": 81,
+        "x": 320,
+        "immortal": false
+      }
+    ]
+  },
+  {
+    "__class": "RPG::Troop",
+    "pages": [
+      {
+        "__class": "RPG::Troop::Page",
+        "list": [
+          {
+            "__class": "RPG::EventCommand",
+            "parameters": [],
+            "indent": 0,
+            "code": 0
+          }
+        ],
+        "condition": {
+          "__class": "RPG::Troop::Page::Condition",
+          "actor_id": 1,
+          "turn_a": 0,
+          "turn_valid": false,
+          "enemy_hp": 50,
+          "switch_valid": false,
+          "switch_id": 1,
+          "enemy_index": 0,
+          "actor_valid": false,
+          "actor_hp": 50,
+          "turn_b": 0,
+          "enemy_valid": false
+        },
+        "span": 0
+      }
+    ],
+    "name": "封万剑",
+    "id": 82,
+    "members": [
+      {
+        "__class": "RPG::Troop::Member",
+        "hidden": false,
+        "y": 304,
+        "enemy_id": 82,
+        "x": 320,
+        "immortal": false
+      }
+    ]
+  },
+  {
+    "__class": "RPG::Troop",
+    "pages": [
+      {
+        "__class": "RPG::Troop::Page",
+        "list": [
+          {
+            "__class": "RPG::EventCommand",
+            "parameters": [],
+            "indent": 0,
+            "code": 0
+          }
+        ],
+        "condition": {
+          "__class": "RPG::Troop::Page::Condition",
+          "actor_id": 1,
+          "turn_a": 0,
+          "turn_valid": false,
+          "enemy_hp": 50,
+          "switch_valid": false,
+          "switch_id": 1,
+          "enemy_index": 0,
+          "actor_valid": false,
+          "actor_hp": 50,
+          "turn_b": 0,
+          "enemy_valid": false
+        },
+        "span": 0
+      }
+    ],
+    "name": "欧阳千善",
+    "id": 83,
+    "members": [
+      {
+        "__class": "RPG::Troop::Member",
+        "hidden": false,
+        "y": 304,
+        "enemy_id": 83,
+        "x": 320,
+        "immortal": false
+      }
+    ]
+  },
+  {
+    "__class": "RPG::Troop",
+    "pages": [
+      {
+        "__class": "RPG::Troop::Page",
+        "list": [
+          {
+            "__class": "RPG::EventCommand",
+            "parameters": [],
+            "indent": 0,
+            "code": 0
+          }
+        ],
+        "condition": {
+          "__class": "RPG::Troop::Page::Condition",
+          "actor_id": 1,
+          "turn_a": 0,
+          "turn_valid": false,
+          "enemy_hp": 50,
+          "switch_valid": false,
+          "switch_id": 1,
+          "enemy_index": 0,
+          "actor_valid": false,
+          "actor_hp": 50,
+          "turn_b": 0,
+          "enemy_valid": false
+        },
+        "span": 0
+      }
+    ],
+    "name": "马千刚",
+    "id": 84,
+    "members": [
+      {
+        "__class": "RPG::Troop::Member",
+        "hidden": false,
+        "y": 304,
+        "enemy_id": 84,
+        "x": 320,
+        "immortal": false
+      }
+    ]
+  },
+  {
+    "__class": "RPG::Troop",
+    "pages": [
+      {
+        "__class": "RPG::Troop::Page",
+        "list": [
+          {
+            "__class": "RPG::EventCommand",
+            "parameters": [],
+            "indent": 0,
+            "code": 0
+          }
+        ],
+        "condition": {
+          "__class": "RPG::Troop::Page::Condition",
+          "actor_id": 1,
+          "turn_a": 0,
+          "turn_valid": false,
+          "enemy_hp": 50,
+          "switch_valid": false,
+          "switch_id": 1,
+          "enemy_index": 0,
+          "actor_valid": false,
+          "actor_hp": 50,
+          "turn_b": 0,
+          "enemy_valid": false
+        },
+        "span": 0
+      }
+    ],
+    "name": "赵千猛",
+    "id": 85,
+    "members": [
+      {
+        "__class": "RPG::Troop::Member",
+        "hidden": false,
+        "y": 304,
+        "enemy_id": 85,
+        "x": 320,
+        "immortal": false
+      }
+    ]
+  },
+  {
+    "__class": "RPG::Troop",
+    "pages": [
+      {
+        "__class": "RPG::Troop::Page",
+        "list": [
+          {
+            "__class": "RPG::EventCommand",
+            "parameters": [],
+            "indent": 0,
+            "code": 0
+          }
+        ],
+        "condition": {
+          "__class": "RPG::Troop::Page::Condition",
+          "actor_id": 1,
+          "turn_a": 0,
+          "turn_valid": false,
+          "enemy_hp": 50,
+          "switch_valid": false,
+          "switch_id": 1,
+          "enemy_index": 0,
+          "actor_valid": false,
+          "actor_hp": 50,
+          "turn_b": 0,
+          "enemy_valid": false
+        },
+        "span": 0
+      }
+    ],
+    "name": "薜千柔",
+    "id": 86,
+    "members": [
+      {
+        "__class": "RPG::Troop::Member",
+        "hidden": false,
+        "y": 304,
+        "enemy_id": 86,
+        "x": 320,
+        "immortal": false
+      }
+    ]
+  },
+  {
+    "__class": "RPG::Troop",
+    "pages": [
+      {
+        "__class": "RPG::Troop::Page",
+        "list": [
+          {
+            "__class": "RPG::EventCommand",
+            "parameters": [],
+            "indent": 0,
+            "code": 0
+          }
+        ],
+        "condition": {
+          "__class": "RPG::Troop::Page::Condition",
+          "actor_id": 1,
+          "turn_a": 0,
+          "turn_valid": false,
+          "enemy_hp": 50,
+          "switch_valid": false,
+          "switch_id": 1,
+          "enemy_index": 0,
+          "actor_valid": false,
+          "actor_hp": 50,
+          "turn_b": 0,
+          "enemy_valid": false
+        },
+        "span": 0
+      }
+    ],
+    "name": "花万红",
+    "id": 87,
+    "members": [
+      {
+        "__class": "RPG::Troop::Member",
+        "hidden": false,
+        "y": 304,
+        "enemy_id": 87,
+        "x": 320,
+        "immortal": false
+      }
+    ]
+  },
+  {
+    "__class": "RPG::Troop",
+    "pages": [
+      {
+        "__class": "RPG::Troop::Page",
+        "list": [
+          {
+            "__class": "RPG::EventCommand",
+            "parameters": [],
+            "indent": 0,
+            "code": 0
+          }
+        ],
+        "condition": {
+          "__class": "RPG::Troop::Page::Condition",
+          "actor_id": 1,
+          "turn_a": 0,
+          "turn_valid": false,
+          "enemy_hp": 50,
+          "switch_valid": false,
+          "switch_id": 1,
+          "enemy_index": 0,
+          "actor_valid": false,
+          "actor_hp": 50,
+          "turn_b": 0,
+          "enemy_valid": false
+        },
+        "span": 0
+      }
+    ],
+    "name": "王万轫",
+    "id": 88,
+    "members": [
+      {
+        "__class": "RPG::Troop::Member",
+        "hidden": false,
+        "y": 304,
+        "enemy_id": 88,
+        "x": 320,
+        "immortal": false
+      }
+    ]
+  },
+  {
+    "__class": "RPG::Troop",
+    "pages": [
+      {
+        "__class": "RPG::Troop::Page",
+        "list": [
+          {
+            "__class": "RPG::EventCommand",
+            "parameters": [],
+            "indent": 0,
+            "code": 0
+          }
+        ],
+        "condition": {
+          "__class": "RPG::Troop::Page::Condition",
+          "actor_id": 1,
+          "turn_a": 0,
+          "turn_valid": false,
+          "enemy_hp": 50,
+          "switch_valid": false,
+          "switch_id": 1,
+          "enemy_index": 0,
+          "actor_valid": false,
+          "actor_hp": 50,
+          "turn_b": 0,
+          "enemy_valid": false
+        },
+        "span": 0
+      }
+    ],
+    "name": "柯万锺",
+    "id": 89,
+    "members": [
+      {
+        "__class": "RPG::Troop::Member",
+        "hidden": false,
+        "y": 304,
+        "enemy_id": 89,
+        "x": 320,
+        "immortal": false
+      }
+    ]
+  },
+  {
+    "__class": "RPG::Troop",
+    "pages": [
+      {
+        "__class": "RPG::Troop::Page",
+        "list": [
+          {
+            "__class": "RPG::EventCommand",
+            "parameters": [],
+            "indent": 0,
+            "code": 0
+          }
+        ],
+        "condition": {
+          "__class": "RPG::Troop::Page::Condition",
+          "actor_id": 1,
+          "turn_a": 0,
+          "turn_valid": false,
+          "enemy_hp": 50,
+          "switch_valid": false,
+          "switch_id": 1,
+          "enemy_index": 0,
+          "actor_valid": false,
+          "actor_hp": 50,
+          "turn_b": 0,
+          "enemy_valid": false
+        },
+        "span": 0
+      }
+    ],
+    "name": "齐万翼",
+    "id": 90,
+    "members": [
+      {
+        "__class": "RPG::Troop::Member",
+        "hidden": false,
+        "y": 304,
+        "enemy_id": 149,
+        "x": 152,
+        "immortal": false
+      },
+      {
+        "__class": "RPG::Troop::Member",
+        "hidden": false,
+        "y": 304,
+        "enemy_id": 90,
+        "x": 320,
+        "immortal": false
+      }
+    ]
+  },
+  {
+    "__class": "RPG::Troop",
+    "pages": [
+      {
+        "__class": "RPG::Troop::Page",
+        "list": [
+          {
+            "__class": "RPG::EventCommand",
+            "parameters": [],
+            "indent": 0,
+            "code": 0
+          }
+        ],
+        "condition": {
+          "__class": "RPG::Troop::Page::Condition",
+          "actor_id": 1,
+          "turn_a": 0,
+          "turn_valid": false,
+          "enemy_hp": 50,
+          "switch_valid": false,
+          "switch_id": 1,
+          "enemy_index": 0,
+          "actor_valid": false,
+          "actor_hp": 50,
+          "turn_b": 0,
+          "enemy_valid": false
+        },
+        "span": 0
+      }
+    ],
+    "name": "张福来",
+    "id": 91,
+    "members": [
+      {
+        "__class": "RPG::Troop::Member",
+        "hidden": false,
+        "y": 304,
+        "enemy_id": 91,
+        "x": 320,
+        "immortal": false
+      }
+    ]
+  },
+  {
+    "__class": "RPG::Troop",
+    "pages": [
+      {
+        "__class": "RPG::Troop::Page",
+        "list": [
+          {
+            "__class": "RPG::EventCommand",
+            "parameters": [],
+            "indent": 0,
+            "code": 0
+          }
+        ],
+        "condition": {
+          "__class": "RPG::Troop::Page::Condition",
+          "actor_id": 1,
+          "turn_a": 0,
+          "turn_valid": false,
+          "enemy_hp": 50,
+          "switch_valid": false,
+          "switch_id": 1,
+          "enemy_index": 0,
+          "actor_valid": false,
+          "actor_hp": 50,
+          "turn_b": 0,
+          "enemy_valid": false
+        },
+        "span": 0
+      }
+    ],
+    "name": "白瑞德",
+    "id": 92,
+    "members": [
+      {
+        "__class": "RPG::Troop::Member",
+        "hidden": false,
+        "y": 304,
+        "enemy_id": 92,
+        "x": 320,
+        "immortal": false
+      }
+    ]
+  },
+  {
+    "__class": "RPG::Troop",
+    "pages": [
+      {
+        "__class": "RPG::Troop::Page",
+        "list": [
+          {
+            "__class": "RPG::EventCommand",
+            "parameters": [],
+            "indent": 0,
+            "code": 0
+          }
+        ],
+        "condition": {
+          "__class": "RPG::Troop::Page::Condition",
+          "actor_id": 1,
+          "turn_a": 0,
+          "turn_valid": false,
+          "enemy_hp": 50,
+          "switch_valid": false,
+          "switch_id": 1,
+          "enemy_index": 0,
+          "actor_valid": false,
+          "actor_hp": 50,
+          "turn_b": 0,
+          "enemy_valid": false
+        },
+        "span": 0
+      }
+    ],
+    "name": "史婆婆",
+    "id": 93,
+    "members": [
+      {
+        "__class": "RPG::Troop::Member",
+        "hidden": false,
+        "y": 304,
+        "enemy_id": 93,
+        "x": 320,
+        "immortal": false
+      }
+    ]
+  },
+  {
+    "__class": "RPG::Troop",
+    "pages": [
+      {
+        "__class": "RPG::Troop::Page",
+        "list": [
+          {
+            "__class": "RPG::EventCommand",
+            "parameters": [],
+            "indent": 0,
+            "code": 0
+          }
+        ],
+        "condition": {
+          "__class": "RPG::Troop::Page::Condition",
+          "actor_id": 1,
+          "turn_a": 0,
+          "turn_valid": false,
+          "enemy_hp": 50,
+          "switch_valid": false,
+          "switch_id": 1,
+          "enemy_index": 0,
+          "actor_valid": false,
+          "actor_hp": 50,
+          "turn_b": 0,
+          "enemy_valid": false
+        },
+        "span": 0
+      }
+    ],
+    "name": "阿绣",
+    "id": 94,
+    "members": [
+      {
+        "__class": "RPG::Troop::Member",
+        "hidden": false,
+        "y": 304,
+        "enemy_id": 94,
+        "x": 320,
+        "immortal": false
+      }
+    ]
+  },
+  {
+    "__class": "RPG::Troop",
+    "pages": [
+      {
+        "__class": "RPG::Troop::Page",
+        "list": [
+          {
+            "__class": "RPG::EventCommand",
+            "parameters": [],
+            "indent": 0,
+            "code": 0
+          }
+        ],
+        "condition": {
+          "__class": "RPG::Troop::Page::Condition",
+          "actor_id": 1,
+          "turn_a": 0,
+          "turn_valid": false,
+          "enemy_hp": 50,
+          "switch_valid": false,
+          "switch_id": 1,
+          "enemy_index": 0,
+          "actor_valid": false,
+          "actor_hp": 50,
+          "turn_b": 0,
+          "enemy_valid": false
+        },
+        "span": 0
+      }
+    ],
+    "name": "进香客",
+    "id": 95,
+    "members": [
+      {
+        "__class": "RPG::Troop::Member",
+        "hidden": false,
+        "y": 304,
+        "enemy_id": 95,
+        "x": 320,
+        "immortal": false
+      }
+    ]
+  },
+  {
+    "__class": "RPG::Troop",
+    "pages": [
+      {
+        "__class": "RPG::Troop::Page",
+        "list": [
+          {
+            "__class": "RPG::EventCommand",
+            "parameters": [],
+            "indent": 0,
+            "code": 0
+          }
+        ],
+        "condition": {
+          "__class": "RPG::Troop::Page::Condition",
+          "actor_id": 1,
+          "turn_a": 0,
+          "turn_valid": false,
+          "enemy_hp": 50,
+          "switch_valid": false,
+          "switch_id": 1,
+          "enemy_index": 0,
+          "actor_valid": false,
+          "actor_hp": 50,
+          "turn_b": 0,
+          "enemy_valid": false
+        },
+        "span": 0
+      }
+    ],
+    "name": "知客道长",
+    "id": 96,
+    "members": [
+      {
+        "__class": "RPG::Troop::Member",
+        "hidden": false,
+        "y": 304,
+        "enemy_id": 96,
+        "x": 320,
+        "immortal": false
+      }
+    ]
+  },
+  {
+    "__class": "RPG::Troop",
+    "pages": [
+      {
+        "__class": "RPG::Troop::Page",
+        "list": [
+          {
+            "__class": "RPG::EventCommand",
+            "parameters": [],
+            "indent": 0,
+            "code": 0
+          }
+        ],
+        "condition": {
+          "__class": "RPG::Troop::Page::Condition",
+          "actor_id": 1,
+          "turn_a": 0,
+          "turn_valid": false,
+          "enemy_hp": 50,
+          "switch_valid": false,
+          "switch_id": 1,
+          "enemy_index": 0,
+          "actor_valid": false,
+          "actor_hp": 50,
+          "turn_b": 0,
+          "enemy_valid": false
+        },
+        "span": 0
+      }
+    ],
+    "name": "迎客道童",
+    "id": 97,
+    "members": [
+      {
+        "__class": "RPG::Troop::Member",
+        "hidden": false,
+        "y": 304,
+        "enemy_id": 97,
+        "x": 320,
+        "immortal": false
+      }
+    ]
+  },
+  {
+    "__class": "RPG::Troop",
+    "pages": [
+      {
+        "__class": "RPG::Troop::Page",
+        "list": [
+          {
+            "__class": "RPG::EventCommand",
+            "parameters": [],
+            "indent": 0,
+            "code": 0
+          }
+        ],
+        "condition": {
+          "__class": "RPG::Troop::Page::Condition",
+          "actor_id": 1,
+          "turn_a": 0,
+          "turn_valid": false,
+          "enemy_hp": 50,
+          "switch_valid": false,
+          "switch_id": 1,
+          "enemy_index": 0,
+          "actor_valid": false,
+          "actor_hp": 50,
+          "turn_b": 0,
+          "enemy_valid": false
+        },
+        "span": 0
+      }
+    ],
+    "name": "桃花",
+    "id": 98,
+    "members": [
+      {
+        "__class": "RPG::Troop::Member",
+        "hidden": false,
+        "y": 304,
+        "enemy_id": 98,
+        "x": 320,
+        "immortal": false
+      }
+    ]
+  },
+  {
+    "__class": "RPG::Troop",
+    "pages": [
+      {
+        "__class": "RPG::Troop::Page",
+        "list": [
+          {
+            "__class": "RPG::EventCommand",
+            "parameters": [],
+            "indent": 0,
+            "code": 0
+          }
+        ],
+        "condition": {
+          "__class": "RPG::Troop::Page::Condition",
+          "actor_id": 1,
+          "turn_a": 0,
+          "turn_valid": false,
+          "enemy_hp": 50,
+          "switch_valid": false,
+          "switch_id": 1,
+          "enemy_index": 0,
+          "actor_valid": false,
+          "actor_hp": 50,
+          "turn_b": 0,
+          "enemy_valid": false
+        },
+        "span": 0
+      }
+    ],
+    "name": "苍月道长",
+    "id": 99,
+    "members": [
+      {
+        "__class": "RPG::Troop::Member",
+        "hidden": false,
+        "y": 304,
+        "enemy_id": 99,
+        "x": 320,
+        "immortal": false
+      }
+    ]
+  },
+  {
+    "__class": "RPG::Troop",
+    "pages": [
+      {
+        "__class": "RPG::Troop::Page",
+        "list": [
+          {
+            "__class": "RPG::EventCommand",
+            "parameters": [],
+            "indent": 0,
+            "code": 0
+          }
+        ],
+        "condition": {
+          "__class": "RPG::Troop::Page::Condition",
+          "actor_id": 1,
+          "turn_a": 0,
+          "turn_valid": false,
+          "enemy_hp": 50,
+          "switch_valid": false,
+          "switch_id": 1,
+          "enemy_index": 0,
+          "actor_valid": false,
+          "actor_hp": 50,
+          "turn_b": 0,
+          "enemy_valid": false
+        },
+        "span": 0
+      }
+    ],
+    "name": "清风",
+    "id": 100,
+    "members": [
+      {
+        "__class": "RPG::Troop::Member",
+        "hidden": false,
+        "y": 304,
+        "enemy_id": 100,
+        "x": 320,
+        "immortal": false
+      }
+    ]
+  },
+  {
+    "__class": "RPG::Troop",
+    "pages": [
+      {
+        "__class": "RPG::Troop::Page",
+        "list": [
+          {
+            "__class": "RPG::EventCommand",
+            "parameters": [],
+            "indent": 0,
+            "code": 0
+          }
+        ],
+        "condition": {
+          "__class": "RPG::Troop::Page::Condition",
+          "actor_id": 1,
+          "turn_a": 0,
+          "turn_valid": false,
+          "enemy_hp": 50,
+          "switch_valid": false,
+          "switch_id": 1,
+          "enemy_index": 0,
+          "actor_valid": false,
+          "actor_hp": 50,
+          "turn_b": 0,
+          "enemy_valid": false
+        },
+        "span": 0
+      }
+    ],
+    "name": "清虚道长",
+    "id": 101,
+    "members": [
+      {
+        "__class": "RPG::Troop::Member",
+        "hidden": false,
+        "y": 304,
+        "enemy_id": 101,
+        "x": 320,
+        "immortal": false
+      }
+    ]
+  },
+  {
+    "__class": "RPG::Troop",
+    "pages": [
+      {
+        "__class": "RPG::Troop::Page",
+        "list": [
+          {
+            "__class": "RPG::EventCommand",
+            "parameters": [],
+            "indent": 0,
+            "code": 0
+          }
+        ],
+        "condition": {
+          "__class": "RPG::Troop::Page::Condition",
+          "actor_id": 1,
+          "turn_a": 0,
+          "turn_valid": false,
+          "enemy_hp": 50,
+          "switch_valid": false,
+          "switch_id": 1,
+          "enemy_index": 0,
+          "actor_valid": false,
+          "actor_hp": 50,
+          "turn_b": 0,
+          "enemy_valid": false
+        },
+        "span": 0
+      }
+    ],
+    "name": "烧饭道童",
+    "id": 102,
+    "members": [
+      {
+        "__class": "RPG::Troop::Member",
+        "hidden": false,
+        "y": 304,
+        "enemy_id": 102,
+        "x": 320,
+        "immortal": false
+      }
+    ]
+  },
+  {
+    "__class": "RPG::Troop",
+    "pages": [
+      {
+        "__class": "RPG::Troop::Page",
+        "list": [
+          {
+            "__class": "RPG::EventCommand",
+            "parameters": [],
+            "indent": 0,
+            "code": 0
+          }
+        ],
+        "condition": {
+          "__class": "RPG::Troop::Page::Condition",
+          "actor_id": 1,
+          "turn_a": 0,
+          "turn_valid": false,
+          "enemy_hp": 50,
+          "switch_valid": false,
+          "switch_id": 1,
+          "enemy_index": 0,
+          "actor_valid": false,
+          "actor_hp": 50,
+          "turn_b": 0,
+          "enemy_valid": false
+        },
+        "span": 0
+      }
+    ],
+    "name": "古松道长",
+    "id": 103,
+    "members": [
+      {
+        "__class": "RPG::Troop::Member",
+        "hidden": false,
+        "y": 304,
+        "enemy_id": 103,
+        "x": 320,
+        "immortal": false
+      }
+    ]
+  },
+  {
+    "__class": "RPG::Troop",
+    "pages": [
+      {
+        "__class": "RPG::Troop::Page",
+        "list": [
+          {
+            "__class": "RPG::EventCommand",
+            "parameters": [],
+            "indent": 0,
+            "code": 0
+          }
+        ],
+        "condition": {
+          "__class": "RPG::Troop::Page::Condition",
+          "actor_id": 1,
+          "turn_a": 0,
+          "turn_valid": false,
+          "enemy_hp": 50,
+          "switch_valid": false,
+          "switch_id": 1,
+          "enemy_index": 0,
+          "actor_valid": false,
+          "actor_hp": 50,
+          "turn_b": 0,
+          "enemy_valid": false
+        },
+        "span": 0
+      }
+    ],
+    "name": "采药道人",
+    "id": 104,
+    "members": [
+      {
+        "__class": "RPG::Troop::Member",
+        "hidden": false,
+        "y": 304,
+        "enemy_id": 104,
+        "x": 320,
+        "immortal": false
+      }
+    ]
+  },
+  {
+    "__class": "RPG::Troop",
+    "pages": [
+      {
+        "__class": "RPG::Troop::Page",
+        "list": [
+          {
+            "__class": "RPG::EventCommand",
+            "parameters": [],
+            "indent": 0,
+            "code": 0
+          }
+        ],
+        "condition": {
+          "__class": "RPG::Troop::Page::Condition",
+          "actor_id": 1,
+          "turn_a": 0,
+          "turn_valid": false,
+          "enemy_hp": 50,
+          "switch_valid": false,
+          "switch_id": 1,
+          "enemy_index": 0,
+          "actor_valid": false,
+          "actor_hp": 50,
+          "turn_b": 0,
+          "enemy_valid": false
+        },
+        "span": 0
+      }
+    ],
+    "name": "明月",
+    "id": 105,
+    "members": [
+      {
+        "__class": "RPG::Troop::Member",
+        "hidden": false,
+        "y": 304,
+        "enemy_id": 105,
+        "x": 320,
+        "immortal": false
+      }
+    ]
+  },
+  {
+    "__class": "RPG::Troop",
+    "pages": [
+      {
+        "__class": "RPG::Troop::Page",
+        "list": [
+          {
+            "__class": "RPG::EventCommand",
+            "parameters": [],
+            "indent": 0,
+            "code": 0
+          }
+        ],
+        "condition": {
+          "__class": "RPG::Troop::Page::Condition",
+          "actor_id": 1,
+          "turn_a": 0,
+          "turn_valid": false,
+          "enemy_hp": 50,
+          "switch_valid": false,
+          "switch_id": 1,
+          "enemy_index": 0,
+          "actor_valid": false,
+          "actor_hp": 50,
+          "turn_b": 0,
+          "enemy_valid": false
+        },
+        "span": 0
+      }
+    ],
+    "name": "谷虚道长",
+    "id": 106,
+    "members": [
+      {
+        "__class": "RPG::Troop::Member",
+        "hidden": false,
+        "y": 304,
+        "enemy_id": 106,
+        "x": 320,
+        "immortal": false
+      }
+    ]
+  },
+  {
+    "__class": "RPG::Troop",
+    "pages": [
+      {
+        "__class": "RPG::Troop::Page",
+        "list": [
+          {
+            "__class": "RPG::EventCommand",
+            "parameters": [],
+            "indent": 0,
+            "code": 0
+          }
+        ],
+        "condition": {
+          "__class": "RPG::Troop::Page::Condition",
+          "actor_id": 1,
+          "turn_a": 0,
+          "turn_valid": false,
+          "enemy_hp": 50,
+          "switch_valid": false,
+          "switch_id": 1,
+          "enemy_index": 0,
+          "actor_valid": false,
+          "actor_hp": 50,
+          "turn_b": 0,
+          "enemy_valid": false
+        },
+        "span": 0
+      }
+    ],
+    "name": "陈美娜",
+    "id": 107,
+    "members": [
+      {
+        "__class": "RPG::Troop::Member",
+        "hidden": false,
+        "y": 304,
+        "enemy_id": 107,
+        "x": 320,
+        "immortal": false
+      }
+    ]
+  },
+  {
+    "__class": "RPG::Troop",
+    "pages": [
+      {
+        "__class": "RPG::Troop::Page",
+        "list": [
+          {
+            "__class": "RPG::EventCommand",
+            "parameters": [],
+            "indent": 0,
+            "code": 0
+          }
+        ],
+        "condition": {
+          "__class": "RPG::Troop::Page::Condition",
+          "actor_id": 1,
+          "turn_a": 0,
+          "turn_valid": false,
+          "enemy_hp": 50,
+          "switch_valid": false,
+          "switch_id": 1,
+          "enemy_index": 0,
+          "actor_valid": false,
+          "actor_hp": 50,
+          "turn_b": 0,
+          "enemy_valid": false
+        },
+        "span": 0
+      }
+    ],
+    "name": "十兵卫",
+    "id": 108,
+    "members": [
+      {
+        "__class": "RPG::Troop::Member",
+        "hidden": false,
+        "y": 304,
+        "enemy_id": 108,
+        "x": 320,
+        "immortal": false
+      }
+    ]
+  },
+  {
+    "__class": "RPG::Troop",
+    "pages": [
+      {
+        "__class": "RPG::Troop::Page",
+        "list": [
+          {
+            "__class": "RPG::EventCommand",
+            "parameters": [],
+            "indent": 0,
+            "code": 0
+          }
+        ],
+        "condition": {
+          "__class": "RPG::Troop::Page::Condition",
+          "actor_id": 1,
+          "turn_a": 0,
+          "turn_valid": false,
+          "enemy_hp": 50,
+          "switch_valid": false,
+          "switch_id": 1,
+          "enemy_index": 0,
+          "actor_valid": false,
+          "actor_hp": 50,
+          "turn_b": 0,
+          "enemy_valid": false
+        },
+        "span": 0
+      }
+    ],
+    "name": "大熊",
+    "id": 109,
+    "members": [
+      {
+        "__class": "RPG::Troop::Member",
+        "hidden": false,
+        "y": 304,
+        "enemy_id": 109,
+        "x": 320,
+        "immortal": false
+      }
+    ]
+  },
+  {
+    "__class": "RPG::Troop",
+    "pages": [
+      {
+        "__class": "RPG::Troop::Page",
+        "list": [
+          {
+            "__class": "RPG::EventCommand",
+            "parameters": [],
+            "indent": 0,
+            "code": 0
+          }
+        ],
+        "condition": {
+          "__class": "RPG::Troop::Page::Condition",
+          "actor_id": 1,
+          "turn_a": 0,
+          "turn_valid": false,
+          "enemy_hp": 50,
+          "switch_valid": false,
+          "switch_id": 1,
+          "enemy_index": 0,
+          "actor_valid": false,
+          "actor_hp": 50,
+          "turn_b": 0,
+          "enemy_valid": false
+        },
+        "span": 0
+      }
+    ],
+    "name": "浪人甲",
+    "id": 110,
+    "members": [
+      {
+        "__class": "RPG::Troop::Member",
+        "hidden": false,
+        "y": 304,
+        "enemy_id": 110,
+        "x": 320,
+        "immortal": false
+      }
+    ]
+  },
+  {
+    "__class": "RPG::Troop",
+    "pages": [
+      {
+        "__class": "RPG::Troop::Page",
+        "list": [
+          {
+            "__class": "RPG::EventCommand",
+            "parameters": [],
+            "indent": 0,
+            "code": 0
+          }
+        ],
+        "condition": {
+          "__class": "RPG::Troop::Page::Condition",
+          "actor_id": 1,
+          "turn_a": 0,
+          "turn_valid": false,
+          "enemy_hp": 50,
+          "switch_valid": false,
+          "switch_id": 1,
+          "enemy_index": 0,
+          "actor_valid": false,
+          "actor_hp": 50,
+          "turn_b": 0,
+          "enemy_valid": false
+        },
+        "span": 0
+      }
+    ],
+    "name": "浪人乙",
+    "id": 111,
+    "members": [
+      {
+        "__class": "RPG::Troop::Member",
+        "hidden": false,
+        "y": 304,
+        "enemy_id": 111,
+        "x": 320,
+        "immortal": false
+      }
+    ]
+  },
+  {
+    "__class": "RPG::Troop",
+    "pages": [
+      {
+        "__class": "RPG::Troop::Page",
+        "list": [
+          {
+            "__class": "RPG::EventCommand",
+            "parameters": [],
+            "indent": 0,
+            "code": 0
+          }
+        ],
+        "condition": {
+          "__class": "RPG::Troop::Page::Condition",
+          "actor_id": 1,
+          "turn_a": 0,
+          "turn_valid": false,
+          "enemy_hp": 50,
+          "switch_valid": false,
+          "switch_id": 1,
+          "enemy_index": 0,
+          "actor_valid": false,
+          "actor_hp": 50,
+          "turn_b": 0,
+          "enemy_valid": false
+        },
+        "span": 0
+      }
+    ],
+    "name": "藤王丸",
+    "id": 112,
+    "members": [
+      {
+        "__class": "RPG::Troop::Member",
+        "hidden": false,
+        "y": 304,
+        "enemy_id": 112,
+        "x": 320,
+        "immortal": false
+      }
+    ]
+  },
+  {
+    "__class": "RPG::Troop",
+    "pages": [
+      {
+        "__class": "RPG::Troop::Page",
+        "list": [
+          {
+            "__class": "RPG::EventCommand",
+            "parameters": [],
+            "indent": 0,
+            "code": 0
+          }
+        ],
+        "condition": {
+          "__class": "RPG::Troop::Page::Condition",
+          "actor_id": 1,
+          "turn_a": 0,
+          "turn_valid": false,
+          "enemy_hp": 50,
+          "switch_valid": false,
+          "switch_id": 1,
+          "enemy_index": 0,
+          "actor_valid": false,
+          "actor_hp": 50,
+          "turn_b": 0,
+          "enemy_valid": false
+        },
+        "span": 0
+      }
+    ],
+    "name": "未知火舞",
+    "id": 113,
+    "members": [
+      {
+        "__class": "RPG::Troop::Member",
+        "hidden": false,
+        "y": 304,
+        "enemy_id": 113,
+        "x": 320,
+        "immortal": false
+      }
+    ]
+  },
+  {
+    "__class": "RPG::Troop",
+    "pages": [
+      {
+        "__class": "RPG::Troop::Page",
+        "list": [
+          {
+            "__class": "RPG::EventCommand",
+            "parameters": [],
+            "indent": 0,
+            "code": 0
+          }
+        ],
+        "condition": {
+          "__class": "RPG::Troop::Page::Condition",
+          "actor_id": 1,
+          "turn_a": 0,
+          "turn_valid": false,
+          "enemy_hp": 50,
+          "switch_valid": false,
+          "switch_id": 1,
+          "enemy_index": 0,
+          "actor_valid": false,
+          "actor_hp": 50,
+          "turn_b": 0,
+          "enemy_valid": false
+        },
+        "span": 0
+      }
+    ],
+    "name": "食野太郎",
+    "id": 114,
+    "members": [
+      {
+        "__class": "RPG::Troop::Member",
+        "hidden": false,
+        "y": 304,
+        "enemy_id": 114,
+        "x": 320,
+        "immortal": false
+      }
+    ]
+  },
+  {
+    "__class": "RPG::Troop",
+    "pages": [
+      {
+        "__class": "RPG::Troop::Page",
+        "list": [
+          {
+            "__class": "RPG::EventCommand",
+            "parameters": [],
+            "indent": 0,
+            "code": 0
+          }
+        ],
+        "condition": {
+          "__class": "RPG::Troop::Page::Condition",
+          "actor_id": 1,
+          "turn_a": 0,
+          "turn_valid": false,
+          "enemy_hp": 50,
+          "switch_valid": false,
+          "switch_id": 1,
+          "enemy_index": 0,
+          "actor_valid": false,
+          "actor_hp": 50,
+          "turn_b": 0,
+          "enemy_valid": false
+        },
+        "span": 0
+      }
+    ],
+    "name": "孙悟菜",
+    "id": 115,
+    "members": [
+      {
+        "__class": "RPG::Troop::Member",
+        "hidden": false,
+        "y": 304,
+        "enemy_id": 115,
+        "x": 320,
+        "immortal": false
+      }
+    ]
+  },
+  {
+    "__class": "RPG::Troop",
+    "pages": [
+      {
+        "__class": "RPG::Troop::Page",
+        "list": [
+          {
+            "__class": "RPG::EventCommand",
+            "parameters": [],
+            "indent": 0,
+            "code": 0
+          }
+        ],
+        "condition": {
+          "__class": "RPG::Troop::Page::Condition",
+          "actor_id": 1,
+          "turn_a": 0,
+          "turn_valid": false,
+          "enemy_hp": 50,
+          "switch_valid": false,
+          "switch_id": 1,
+          "enemy_index": 0,
+          "actor_valid": false,
+          "actor_hp": 50,
+          "turn_b": 0,
+          "enemy_valid": false
+        },
+        "span": 0
+      }
+    ],
+    "name": "枳右京",
+    "id": 116,
+    "members": [
+      {
+        "__class": "RPG::Troop::Member",
+        "hidden": false,
+        "y": 304,
+        "enemy_id": 116,
+        "x": 320,
+        "immortal": false
+      }
+    ]
+  },
+  {
+    "__class": "RPG::Troop",
+    "pages": [
+      {
+        "__class": "RPG::Troop::Page",
+        "list": [
+          {
+            "__class": "RPG::EventCommand",
+            "parameters": [],
+            "indent": 0,
+            "code": 0
+          }
+        ],
+        "condition": {
+          "__class": "RPG::Troop::Page::Condition",
+          "actor_id": 1,
+          "turn_a": 0,
+          "turn_valid": false,
+          "enemy_hp": 50,
+          "switch_valid": false,
+          "switch_id": 1,
+          "enemy_index": 0,
+          "actor_valid": false,
+          "actor_hp": 50,
+          "turn_b": 0,
+          "enemy_valid": false
+        },
+        "span": 0
+      }
+    ],
+    "name": "和仲阳",
+    "id": 117,
+    "members": [
+      {
+        "__class": "RPG::Troop::Member",
+        "hidden": false,
+        "y": 304,
+        "enemy_id": 117,
+        "x": 320,
+        "immortal": false
+      }
+    ]
+  },
+  {
+    "__class": "RPG::Troop",
+    "pages": [
+      {
+        "__class": "RPG::Troop::Page",
+        "list": [
+          {
+            "__class": "RPG::EventCommand",
+            "parameters": [],
+            "indent": 0,
+            "code": 0
+          }
+        ],
+        "condition": {
+          "__class": "RPG::Troop::Page::Condition",
+          "actor_id": 1,
+          "turn_a": 0,
+          "turn_valid": false,
+          "enemy_hp": 50,
+          "switch_valid": false,
+          "switch_id": 1,
+          "enemy_index": 0,
+          "actor_valid": false,
+          "actor_hp": 50,
+          "turn_b": 0,
+          "enemy_valid": false
+        },
+        "span": 0
+      }
+    ],
+    "name": "野比",
+    "id": 118,
+    "members": [
+      {
+        "__class": "RPG::Troop::Member",
+        "hidden": false,
+        "y": 304,
+        "enemy_id": 118,
+        "x": 320,
+        "immortal": false
+      }
+    ]
+  },
+  {
+    "__class": "RPG::Troop",
+    "pages": [
+      {
+        "__class": "RPG::Troop::Page",
+        "list": [
+          {
+            "__class": "RPG::EventCommand",
+            "parameters": [],
+            "indent": 0,
+            "code": 0
+          }
+        ],
+        "condition": {
+          "__class": "RPG::Troop::Page::Condition",
+          "actor_id": 1,
+          "turn_a": 0,
+          "turn_valid": false,
+          "enemy_hp": 50,
+          "switch_valid": false,
+          "switch_id": 1,
+          "enemy_index": 0,
+          "actor_valid": false,
+          "actor_hp": 50,
+          "turn_b": 0,
+          "enemy_valid": false
+        },
+        "span": 0
+      }
+    ],
+    "name": "天津虾",
+    "id": 119,
+    "members": [
+      {
+        "__class": "RPG::Troop::Member",
+        "hidden": false,
+        "y": 304,
+        "enemy_id": 119,
+        "x": 320,
+        "immortal": false
+      }
+    ]
+  },
+  {
+    "__class": "RPG::Troop",
+    "pages": [
+      {
+        "__class": "RPG::Troop::Page",
+        "list": [
+          {
+            "__class": "RPG::EventCommand",
+            "parameters": [],
+            "indent": 0,
+            "code": 0
+          }
+        ],
+        "condition": {
+          "__class": "RPG::Troop::Page::Condition",
+          "actor_id": 1,
+          "turn_a": 0,
+          "turn_valid": false,
+          "enemy_hp": 50,
+          "switch_valid": false,
+          "switch_id": 1,
+          "enemy_index": 0,
+          "actor_valid": false,
+          "actor_hp": 50,
+          "turn_b": 0,
+          "enemy_valid": false
+        },
+        "span": 0
+      }
+    ],
+    "name": "大口木子",
+    "id": 120,
+    "members": [
+      {
+        "__class": "RPG::Troop::Member",
+        "hidden": false,
+        "y": 304,
+        "enemy_id": 120,
+        "x": 320,
+        "immortal": false
+      }
+    ]
+  },
+  {
+    "__class": "RPG::Troop",
+    "pages": [
+      {
+        "__class": "RPG::Troop::Page",
+        "list": [
+          {
+            "__class": "RPG::EventCommand",
+            "parameters": [],
+            "indent": 0,
+            "code": 0
+          }
+        ],
+        "condition": {
+          "__class": "RPG::Troop::Page::Condition",
+          "actor_id": 1,
+          "turn_a": 0,
+          "turn_valid": false,
+          "enemy_hp": 50,
+          "switch_valid": false,
+          "switch_id": 1,
+          "enemy_index": 0,
+          "actor_valid": false,
+          "actor_hp": 50,
+          "turn_b": 0,
+          "enemy_valid": false
+        },
+        "span": 0
+      }
+    ],
+    "name": "流氓",
+    "id": 121,
+    "members": [
+      {
+        "__class": "RPG::Troop::Member",
+        "hidden": false,
+        "y": 304,
+        "enemy_id": 121,
+        "x": 320,
+        "immortal": false
+      }
+    ]
+  },
+  {
+    "__class": "RPG::Troop",
+    "pages": [
+      {
+        "__class": "RPG::Troop::Page",
+        "list": [
+          {
+            "__class": "RPG::EventCommand",
+            "parameters": [],
+            "indent": 0,
+            "code": 0
+          }
+        ],
+        "condition": {
+          "__class": "RPG::Troop::Page::Condition",
+          "actor_id": 1,
+          "turn_a": 0,
+          "turn_valid": false,
+          "enemy_hp": 50,
+          "switch_valid": false,
+          "switch_id": 1,
+          "enemy_index": 0,
+          "actor_valid": false,
+          "actor_hp": 50,
+          "turn_b": 0,
+          "enemy_valid": false
+        },
+        "span": 0
+      }
+    ],
+    "name": "流氓头",
+    "id": 122,
+    "members": [
+      {
+        "__class": "RPG::Troop::Member",
+        "hidden": false,
+        "y": 304,
+        "enemy_id": 122,
+        "x": 320,
+        "immortal": false
+      }
+    ]
+  },
+  {
+    "__class": "RPG::Troop",
+    "pages": [
+      {
+        "__class": "RPG::Troop::Page",
+        "list": [
+          {
+            "__class": "RPG::EventCommand",
+            "parameters": [],
+            "indent": 0,
+            "code": 0
+          }
+        ],
+        "condition": {
+          "__class": "RPG::Troop::Page::Condition",
+          "actor_id": 1,
+          "turn_a": 0,
+          "turn_valid": false,
+          "enemy_hp": 50,
+          "switch_valid": false,
+          "switch_id": 1,
+          "enemy_index": 0,
+          "actor_valid": false,
+          "actor_hp": 50,
+          "turn_b": 0,
+          "enemy_valid": false
+        },
+        "span": 0
+      }
+    ],
+    "name": "土匪",
+    "id": 123,
+    "members": [
+      {
+        "__class": "RPG::Troop::Member",
+        "hidden": false,
+        "y": 304,
+        "enemy_id": 123,
+        "x": 320,
+        "immortal": false
+      }
+    ]
+  },
+  {
+    "__class": "RPG::Troop",
+    "pages": [
+      {
+        "__class": "RPG::Troop::Page",
+        "list": [
+          {
+            "__class": "RPG::EventCommand",
+            "parameters": [],
+            "indent": 0,
+            "code": 0
+          }
+        ],
+        "condition": {
+          "__class": "RPG::Troop::Page::Condition",
+          "actor_id": 1,
+          "turn_a": 0,
+          "turn_valid": false,
+          "enemy_hp": 50,
+          "switch_valid": false,
+          "switch_id": 1,
+          "enemy_index": 0,
+          "actor_valid": false,
+          "actor_hp": 50,
+          "turn_b": 0,
+          "enemy_valid": false
+        },
+        "span": 0
+      }
+    ],
+    "name": "土匪头领",
+    "id": 124,
+    "members": [
+      {
+        "__class": "RPG::Troop::Member",
+        "hidden": false,
+        "y": 304,
+        "enemy_id": 124,
+        "x": 320,
+        "immortal": false
+      }
+    ]
+  },
+  {
+    "__class": "RPG::Troop",
+    "pages": [
+      {
+        "__class": "RPG::Troop::Page",
+        "list": [
+          {
+            "__class": "RPG::EventCommand",
+            "parameters": [],
+            "indent": 0,
+            "code": 0
+          }
+        ],
+        "condition": {
+          "__class": "RPG::Troop::Page::Condition",
+          "actor_id": 1,
+          "turn_a": 0,
+          "turn_valid": false,
+          "enemy_hp": 50,
+          "switch_valid": false,
+          "switch_id": 1,
+          "enemy_index": 0,
+          "actor_valid": false,
+          "actor_hp": 50,
+          "turn_b": 0,
+          "enemy_valid": false
+        },
+        "span": 0
+      }
+    ],
+    "name": "焦石丸",
+    "id": 125,
+    "members": [
+      {
+        "__class": "RPG::Troop::Member",
+        "hidden": false,
+        "y": 304,
+        "enemy_id": 125,
+        "x": 320,
+        "immortal": false
+      }
+    ]
+  },
+  {
+    "__class": "RPG::Troop",
+    "pages": [
+      {
+        "__class": "RPG::Troop::Page",
+        "list": [
+          {
+            "__class": "RPG::EventCommand",
+            "parameters": [],
+            "indent": 0,
+            "code": 0
+          }
+        ],
+        "condition": {
+          "__class": "RPG::Troop::Page::Condition",
+          "actor_id": 1,
+          "turn_a": 0,
+          "turn_valid": false,
+          "enemy_hp": 50,
+          "switch_valid": false,
+          "switch_id": 1,
+          "enemy_index": 0,
+          "actor_valid": false,
+          "actor_hp": 50,
+          "turn_b": 0,
+          "enemy_valid": false
+        },
+        "span": 0
+      }
+    ],
+    "name": "焦白丸",
+    "id": 126,
+    "members": [
+      {
+        "__class": "RPG::Troop::Member",
+        "hidden": false,
+        "y": 304,
+        "enemy_id": 126,
+        "x": 320,
+        "immortal": false
+      }
+    ]
+  },
+  {
+    "__class": "RPG::Troop",
+    "pages": [
+      {
+        "__class": "RPG::Troop::Page",
+        "list": [
+          {
+            "__class": "RPG::EventCommand",
+            "parameters": [],
+            "indent": 0,
+            "code": 0
+          }
+        ],
+        "condition": {
+          "__class": "RPG::Troop::Page::Condition",
+          "actor_id": 1,
+          "turn_a": 0,
+          "turn_valid": false,
+          "enemy_hp": 50,
+          "switch_valid": false,
+          "switch_id": 1,
+          "enemy_index": 0,
+          "actor_valid": false,
+          "actor_hp": 50,
+          "turn_b": 0,
+          "enemy_valid": false
+        },
+        "span": 0
+      }
+    ],
+    "name": "焦迁丸",
+    "id": 127,
+    "members": [
+      {
+        "__class": "RPG::Troop::Member",
+        "hidden": false,
+        "y": 304,
+        "enemy_id": 127,
+        "x": 320,
+        "immortal": false
+      }
+    ]
+  },
+  {
+    "__class": "RPG::Troop",
+    "pages": [
+      {
+        "__class": "RPG::Troop::Page",
+        "list": [
+          {
+            "__class": "RPG::EventCommand",
+            "parameters": [],
+            "indent": 0,
+            "code": 0
+          }
+        ],
+        "condition": {
+          "__class": "RPG::Troop::Page::Condition",
+          "actor_id": 1,
+          "turn_a": 0,
+          "turn_valid": false,
+          "enemy_hp": 50,
+          "switch_valid": false,
+          "switch_id": 1,
+          "enemy_index": 0,
+          "actor_valid": false,
+          "actor_hp": 50,
+          "turn_b": 0,
+          "enemy_valid": false
+        },
+        "span": 0
+      }
+    ],
+    "name": "焦依伊",
+    "id": 128,
+    "members": [
+      {
+        "__class": "RPG::Troop::Member",
+        "hidden": false,
+        "y": 304,
+        "enemy_id": 128,
+        "x": 320,
+        "immortal": false
+      }
+    ]
+  },
+  {
+    "__class": "RPG::Troop",
+    "pages": [
+      {
+        "__class": "RPG::Troop::Page",
+        "list": [
+          {
+            "__class": "RPG::EventCommand",
+            "parameters": [],
+            "indent": 0,
+            "code": 0
+          }
+        ],
+        "condition": {
+          "__class": "RPG::Troop::Page::Condition",
+          "actor_id": 1,
+          "turn_a": 0,
+          "turn_valid": false,
+          "enemy_hp": 50,
+          "switch_valid": false,
+          "switch_id": 1,
+          "enemy_index": 0,
+          "actor_valid": false,
+          "actor_hp": 50,
+          "turn_b": 0,
+          "enemy_valid": false
+        },
+        "span": 0
+      }
+    ],
+    "name": "恶人",
+    "id": 129,
+    "members": [
+      {
+        "__class": "RPG::Troop::Member",
+        "hidden": false,
+        "y": 304,
+        "enemy_id": 129,
+        "x": 320,
+        "immortal": false
+      }
+    ]
+  },
+  {
+    "__class": "RPG::Troop",
+    "pages": [
+      {
+        "__class": "RPG::Troop::Page",
+        "list": [
+          {
+            "__class": "RPG::EventCommand",
+            "parameters": [],
+            "indent": 0,
+            "code": 0
+          }
+        ],
+        "condition": {
+          "__class": "RPG::Troop::Page::Condition",
+          "actor_id": 1,
+          "turn_a": 0,
+          "turn_valid": false,
+          "enemy_hp": 50,
+          "switch_valid": false,
+          "switch_id": 1,
+          "enemy_index": 0,
+          "actor_valid": false,
+          "actor_hp": 50,
+          "turn_b": 0,
+          "enemy_valid": false
+        },
+        "span": 0
+      }
+    ],
+    "name": "我是谁",
+    "id": 130,
+    "members": [
+      {
+        "__class": "RPG::Troop::Member",
+        "hidden": false,
+        "y": 304,
+        "enemy_id": 130,
+        "x": 320,
+        "immortal": false
+      }
+    ]
+  },
+  {
+    "__class": "RPG::Troop",
+    "pages": [
+      {
+        "__class": "RPG::Troop::Page",
+        "list": [
+          {
+            "__class": "RPG::EventCommand",
+            "parameters": [],
+            "indent": 0,
+            "code": 0
+          }
+        ],
+        "condition": {
+          "__class": "RPG::Troop::Page::Condition",
+          "actor_id": 1,
+          "turn_a": 0,
+          "turn_valid": false,
+          "enemy_hp": 50,
+          "switch_valid": false,
+          "switch_id": 1,
+          "enemy_index": 0,
+          "actor_valid": false,
+          "actor_hp": 50,
+          "turn_b": 0,
+          "enemy_valid": false
+        },
+        "span": 0
+      }
+    ],
+    "name": "东方求败",
+    "id": 131,
+    "members": [
+      {
+        "__class": "RPG::Troop::Member",
+        "hidden": false,
+        "y": 304,
+        "enemy_id": 131,
+        "x": 320,
+        "immortal": false
+      }
+    ]
+  },
+  {
+    "__class": "RPG::Troop",
+    "pages": [
+      {
+        "__class": "RPG::Troop::Page",
+        "list": [
+          {
+            "__class": "RPG::EventCommand",
+            "parameters": [],
+            "indent": 0,
+            "code": 0
+          }
+        ],
+        "condition": {
+          "__class": "RPG::Troop::Page::Condition",
+          "actor_id": 1,
+          "turn_a": 0,
+          "turn_valid": false,
+          "enemy_hp": 50,
+          "switch_valid": false,
+          "switch_id": 1,
+          "enemy_index": 0,
+          "actor_valid": false,
+          "actor_hp": 50,
+          "turn_b": 0,
+          "enemy_valid": false
+        },
+        "span": 0
+      }
+    ],
+    "name": "道德和尚",
+    "id": 132,
+    "members": [
+      {
+        "__class": "RPG::Troop::Member",
+        "hidden": false,
+        "y": 304,
+        "enemy_id": 132,
+        "x": 320,
+        "immortal": false
+      }
+    ]
+  },
+  {
+    "__class": "RPG::Troop",
+    "pages": [
+      {
+        "__class": "RPG::Troop::Page",
+        "list": [
+          {
+            "__class": "RPG::EventCommand",
+            "parameters": [],
+            "indent": 0,
+            "code": 0
+          }
+        ],
+        "condition": {
+          "__class": "RPG::Troop::Page::Condition",
+          "actor_id": 1,
+          "turn_a": 0,
+          "turn_valid": false,
+          "enemy_hp": 50,
+          "switch_valid": false,
+          "switch_id": 1,
+          "enemy_index": 0,
+          "actor_valid": false,
+          "actor_hp": 50,
+          "turn_b": 0,
+          "enemy_valid": false
+        },
+        "span": 0
+      }
+    ],
+    "name": "胡二刀",
+    "id": 133,
+    "members": [
+      {
+        "__class": "RPG::Troop::Member",
+        "hidden": false,
+        "y": 304,
+        "enemy_id": 133,
+        "x": 320,
+        "immortal": false
+      }
+    ]
+  },
+  {
+    "__class": "RPG::Troop",
+    "pages": [
+      {
+        "__class": "RPG::Troop::Page",
+        "list": [
+          {
+            "__class": "RPG::EventCommand",
+            "parameters": [],
+            "indent": 0,
+            "code": 0
+          }
+        ],
+        "condition": {
+          "__class": "RPG::Troop::Page::Condition",
+          "actor_id": 1,
+          "turn_a": 0,
+          "turn_valid": false,
+          "enemy_hp": 50,
+          "switch_valid": false,
+          "switch_id": 1,
+          "enemy_index": 0,
+          "actor_valid": false,
+          "actor_hp": 50,
+          "turn_b": 0,
+          "enemy_valid": false
+        },
+        "span": 0
+      }
+    ],
+    "name": "碧眼狐狸",
+    "id": 134,
+    "members": [
+      {
+        "__class": "RPG::Troop::Member",
+        "hidden": false,
+        "y": 304,
+        "enemy_id": 134,
+        "x": 320,
+        "immortal": false
+      }
+    ]
+  },
+  {
+    "__class": "RPG::Troop",
+    "pages": [
+      {
+        "__class": "RPG::Troop::Page",
+        "list": [
+          {
+            "__class": "RPG::EventCommand",
+            "parameters": [],
+            "indent": 0,
+            "code": 0
+          }
+        ],
+        "condition": {
+          "__class": "RPG::Troop::Page::Condition",
+          "actor_id": 1,
+          "turn_a": 0,
+          "turn_valid": false,
+          "enemy_hp": 50,
+          "switch_valid": false,
+          "switch_id": 1,
+          "enemy_index": 0,
+          "actor_valid": false,
+          "actor_hp": 50,
+          "turn_b": 0,
+          "enemy_valid": false
+        },
+        "span": 0
+      }
+    ],
+    "name": "何红妖",
+    "id": 135,
+    "members": [
+      {
+        "__class": "RPG::Troop::Member",
+        "hidden": false,
+        "y": 304,
+        "enemy_id": 135,
+        "x": 320,
+        "immortal": false
+      }
+    ]
+  },
+  {
+    "__class": "RPG::Troop",
+    "pages": [
+      {
+        "__class": "RPG::Troop::Page",
+        "list": [
+          {
+            "__class": "RPG::EventCommand",
+            "parameters": [],
+            "indent": 0,
+            "code": 0
+          }
+        ],
+        "condition": {
+          "__class": "RPG::Troop::Page::Condition",
+          "actor_id": 1,
+          "turn_a": 0,
+          "turn_valid": false,
+          "enemy_hp": 50,
+          "switch_valid": false,
+          "switch_id": 1,
+          "enemy_index": 0,
+          "actor_valid": false,
+          "actor_hp": 50,
+          "turn_b": 0,
+          "enemy_valid": false
+        },
+        "span": 0
+      }
+    ],
+    "name": "花十郎",
+    "id": 136,
+    "members": [
+      {
+        "__class": "RPG::Troop::Member",
+        "hidden": false,
+        "y": 304,
+        "enemy_id": 136,
+        "x": 320,
+        "immortal": false
+      }
+    ]
+  },
+  {
+    "__class": "RPG::Troop",
+    "pages": [
+      {
+        "__class": "RPG::Troop::Page",
+        "list": [
+          {
+            "__class": "RPG::EventCommand",
+            "parameters": [],
+            "indent": 0,
+            "code": 0
+          }
+        ],
+        "condition": {
+          "__class": "RPG::Troop::Page::Condition",
+          "actor_id": 1,
+          "turn_a": 0,
+          "turn_valid": false,
+          "enemy_hp": 50,
+          "switch_valid": false,
+          "switch_id": 1,
+          "enemy_index": 0,
+          "actor_valid": false,
+          "actor_hp": 50,
+          "turn_b": 0,
+          "enemy_valid": false
+        },
+        "span": 0
+      }
+    ],
+    "name": "张昭重",
+    "id": 137,
+    "members": [
+      {
+        "__class": "RPG::Troop::Member",
+        "hidden": false,
+        "y": 304,
+        "enemy_id": 137,
+        "x": 320,
+        "immortal": false
+      }
+    ]
+  },
+  {
+    "__class": "RPG::Troop",
+    "pages": [
+      {
+        "__class": "RPG::Troop::Page",
+        "list": [
+          {
+            "__class": "RPG::EventCommand",
+            "parameters": [],
+            "indent": 0,
+            "code": 0
+          }
+        ],
+        "condition": {
+          "__class": "RPG::Troop::Page::Condition",
+          "actor_id": 1,
+          "turn_a": 0,
+          "turn_valid": false,
+          "enemy_hp": 50,
+          "switch_valid": false,
+          "switch_id": 1,
+          "enemy_index": 0,
+          "actor_valid": false,
+          "actor_hp": 50,
+          "turn_b": 0,
+          "enemy_valid": false
+        },
+        "span": 0
+      }
+    ],
+    "name": "胡飞",
+    "id": 138,
+    "members": [
+      {
+        "__class": "RPG::Troop::Member",
+        "hidden": false,
+        "y": 304,
+        "enemy_id": 138,
+        "x": 320,
+        "immortal": false
+      }
+    ]
+  },
+  {
+    "__class": "RPG::Troop",
+    "pages": [
+      {
+        "__class": "RPG::Troop::Page",
+        "list": [
+          {
+            "__class": "RPG::EventCommand",
+            "parameters": [],
+            "indent": 0,
+            "code": 0
+          }
+        ],
+        "condition": {
+          "__class": "RPG::Troop::Page::Condition",
+          "actor_id": 1,
+          "turn_a": 0,
+          "turn_valid": false,
+          "enemy_hp": 50,
+          "switch_valid": false,
+          "switch_id": 1,
+          "enemy_index": 0,
+          "actor_valid": false,
+          "actor_hp": 50,
+          "turn_b": 0,
+          "enemy_valid": false
+        },
+        "span": 0
+      }
+    ],
+    "name": "周泊通",
+    "id": 139,
+    "members": [
+      {
+        "__class": "RPG::Troop::Member",
+        "hidden": false,
+        "y": 304,
+        "enemy_id": 139,
+        "x": 320,
+        "immortal": false
+      }
+    ]
+  },
+  {
+    "__class": "RPG::Troop",
+    "pages": [
+      {
+        "__class": "RPG::Troop::Page",
+        "list": [
+          {
+            "__class": "RPG::EventCommand",
+            "parameters": [],
+            "indent": 0,
+            "code": 0
+          }
+        ],
+        "condition": {
+          "__class": "RPG::Troop::Page::Condition",
+          "actor_id": 1,
+          "turn_a": 0,
+          "turn_valid": false,
+          "enemy_hp": 50,
+          "switch_valid": false,
+          "switch_id": 1,
+          "enemy_index": 0,
+          "actor_valid": false,
+          "actor_hp": 50,
+          "turn_b": 0,
+          "enemy_valid": false
+        },
+        "span": 0
+      }
+    ],
+    "name": "赏善使",
+    "id": 140,
+    "members": [
+      {
+        "__class": "RPG::Troop::Member",
+        "hidden": false,
+        "y": 304,
+        "enemy_id": 140,
+        "x": 320,
+        "immortal": false
+      }
+    ]
+  },
+  {
+    "__class": "RPG::Troop",
+    "pages": [
+      {
+        "__class": "RPG::Troop::Page",
+        "list": [
+          {
+            "__class": "RPG::EventCommand",
+            "parameters": [],
+            "indent": 0,
+            "code": 0
+          }
+        ],
+        "condition": {
+          "__class": "RPG::Troop::Page::Condition",
+          "actor_id": 1,
+          "turn_a": 0,
+          "turn_valid": false,
+          "enemy_hp": 50,
+          "switch_valid": false,
+          "switch_id": 1,
+          "enemy_index": 0,
+          "actor_valid": false,
+          "actor_hp": 50,
+          "turn_b": 0,
+          "enemy_valid": false
+        },
+        "span": 0
+      }
+    ],
+    "name": "罚恶使",
+    "id": 141,
+    "members": [
+      {
+        "__class": "RPG::Troop::Member",
+        "hidden": false,
+        "y": 304,
+        "enemy_id": 141,
+        "x": 320,
+        "immortal": false
+      }
+    ]
+  },
+  {
+    "__class": "RPG::Troop",
+    "pages": [
+      {
+        "__class": "RPG::Troop::Page",
+        "list": [
+          {
+            "__class": "RPG::EventCommand",
+            "parameters": [],
+            "indent": 0,
+            "code": 0
+          }
+        ],
+        "condition": {
+          "__class": "RPG::Troop::Page::Condition",
+          "actor_id": 1,
+          "turn_a": 0,
+          "turn_valid": false,
+          "enemy_hp": 50,
+          "switch_valid": false,
+          "switch_id": 1,
+          "enemy_index": 0,
+          "actor_valid": false,
+          "actor_hp": 50,
+          "turn_b": 0,
+          "enemy_valid": false
+        },
+        "span": 0
+      }
+    ],
+    "name": "全远见",
+    "id": 142,
+    "members": [
+      {
+        "__class": "RPG::Troop::Member",
+        "hidden": false,
+        "y": 304,
+        "enemy_id": 142,
+        "x": 320,
+        "immortal": false
+      }
+    ]
+  },
+  {
+    "__class": "RPG::Troop",
+    "pages": [
+      {
+        "__class": "RPG::Troop::Page",
+        "list": [
+          {
+            "__class": "RPG::EventCommand",
+            "parameters": [],
+            "indent": 0,
+            "code": 0
+          }
+        ],
+        "condition": {
+          "__class": "RPG::Troop::Page::Condition",
+          "actor_id": 1,
+          "turn_a": 0,
+          "turn_valid": false,
+          "enemy_hp": 50,
+          "switch_valid": false,
+          "switch_id": 1,
+          "enemy_index": 0,
+          "actor_valid": false,
+          "actor_hp": 50,
+          "turn_b": 0,
+          "enemy_valid": false
+        },
+        "span": 0
+      }
+    ],
+    "name": "NetWork",
+    "id": 143,
+    "members": [
+      {
+        "__class": "RPG::Troop::Member",
+        "hidden": false,
+        "y": 304,
+        "enemy_id": 143,
+        "x": 320,
+        "immortal": false
+      }
+    ]
+  }
+]
