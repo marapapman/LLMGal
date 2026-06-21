@@ -2,15 +2,46 @@ import { Game_System } from '../data/Game_System';
 import { Game_Actors } from '../data/Game_Actors';
 import { Game_Party } from '../data/Game_Party';
 import { Game_Temp } from '../data/Game_Temp';
-import type { ActorData } from '../data/Game_Actor';
+import { Game_Switches } from '../data/Game_Switches';
+import { Game_Variables } from '../data/Game_Variables';
+import { Game_SelfSwitches } from '../data/Game_SelfSwitches';
+import { Game_Screen } from '../data/Game_Screen';
+import type { ActorData, Game_Actor } from '../data/Game_Actor';
+import type { Game_Map } from '../data/map/Game_Map';
+import type { Game_Player } from '../data/map/Game_Player';
+import type { Input } from '../rgss/Input';
 import systemJson from '../../public/data/System.json';
 import actorsJson from '../../public/data/Actors.json';
 import coreJson from '../../public/data/GmudCore.json';
+
+export interface EventCommand {
+  code: number;
+  indent: number;
+  parameters: unknown[];
+}
+
+export interface CommonEventData {
+  id: number;
+  name: string;
+  trigger: number;
+  switchId: number;
+  list: EventCommand[];
+}
 
 export let $game_system!: Game_System;
 export let $game_actors!: Game_Actors;
 export let $game_party!: Game_Party;
 export let $game_temp!: Game_Temp;
+export let $game_switches!: Game_Switches;
+export let $game_variables!: Game_Variables;
+export let $game_self_switches!: Game_SelfSwitches;
+export let $game_map!: Game_Map;
+export let $game_player!: Game_Player;
+export let $game_actor!: Game_Actor;
+export let $input!: Input;
+export let $DEBUG = false;
+export let $game_screen!: Game_Screen;
+export let $data_common_events!: (CommonEventData | null)[];
 
 export function setGameSystem(value: Game_System): void {
   $game_system = value;
@@ -28,6 +59,46 @@ export function setGameTemp(value: Game_Temp): void {
   $game_temp = value;
 }
 
+export function setGameSwitches(value: Game_Switches): void {
+  $game_switches = value;
+}
+
+export function setGameVariables(value: Game_Variables): void {
+  $game_variables = value;
+}
+
+export function setGameSelfSwitches(value: Game_SelfSwitches): void {
+  $game_self_switches = value;
+}
+
+export function setGameScreen(value: Game_Screen): void {
+  $game_screen = value;
+}
+
+export function setGameMap(value: Game_Map): void {
+  $game_map = value;
+}
+
+export function setGamePlayer(value: Game_Player): void {
+  $game_player = value;
+}
+
+export function setGameActor(value: Game_Actor): void {
+  $game_actor = value;
+}
+
+export function setInput(value: Input): void {
+  $input = value;
+}
+
+export function setDebug(value: boolean): void {
+  $DEBUG = value;
+}
+
+export function setDataCommonEvents(value: (CommonEventData | null)[]): void {
+  $data_common_events = value;
+}
+
 export function initGlobals(
   systemData: unknown = systemJson,
   actorsData: unknown = actorsJson,
@@ -41,4 +112,9 @@ export function initGlobals(
   $game_actors = new Game_Actors(actorsData as (ActorData | null)[], coreData);
   $game_party = new Game_Party($game_actors);
   $game_temp = new Game_Temp();
+  $game_switches = new Game_Switches();
+  $game_variables = new Game_Variables();
+  $game_self_switches = new Game_SelfSwitches();
+  $game_screen = new Game_Screen();
+  $data_common_events = [];
 }

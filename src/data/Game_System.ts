@@ -5,8 +5,8 @@ export interface AudioFile {
 }
 
 export class Game_System {
-  public readonly mapInterpreter = null;
-  public readonly battleInterpreter = null;
+  public mapInterpreter: { running(): boolean } | null = null;
+  public battleInterpreter: unknown = null;
 
   public timer = 0;
   public timerWorking = false;
