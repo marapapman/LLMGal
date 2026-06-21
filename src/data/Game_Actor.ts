@@ -1,3 +1,5 @@
+import { Game_Battler, type BattlerInit } from './battle/Game_Battler';
+
 export interface EquipItem {
   id: number;
   name?: string;
@@ -24,7 +26,7 @@ export interface ActorData {
 
 const MAX_EXP = 4_294_967_295;
 
-export class Game_Actor {
+export class Game_Actor extends Game_Battler {
   readonly id: number;
   name: string;
   readonly characterName: string;
@@ -40,16 +42,10 @@ export class Game_Actor {
 
   private _level: number;
   private _exp: number;
-  private _hp = 0;
-  private _sp = 0;
-  private _maxhp = 0;
-  private _maxsp = 0;
-  private _atk = 0;
-  private _def = 0;
-  private _spi = 0;
-  private _agi = 0;
 
   constructor(actorData: ActorData, coreData?: unknown) {
+    const init: BattlerInit = {};
+    super(init);
     void coreData;
 
     this.id = actorData.id ?? 0;
@@ -107,6 +103,14 @@ export class Game_Actor {
     this._sp = Math.max(0, Math.min(value, this._maxsp));
   }
 
+  get mdef(): number {
+    return this._mdef + this.equipParam('spi');
+  }
+
+  get pdef(): number {
+    return this.def;
+  }
+
   get className(): string {
     return this._className;
   }
@@ -145,11 +149,11 @@ export class Game_Actor {
   }
 
   get def(): number {
-    return this._def + this.equipParam('def');
+    return this._pdef + this.equipParam('def');
   }
 
   get spi(): number {
-    return this._spi + this.equipParam('spi');
+    return this._mdef + this.equipParam('spi');
   }
 
   get agi(): number {
@@ -197,8 +201,8 @@ export class Game_Actor {
 
     this._maxhp = row[0] ?? 0;
     this._maxsp = row[1] ?? 0;
-    this._def = row[3] ?? 0;
-    this._spi = row[4] ?? 0;
+    this._pdef = row[3] ?? 0;
+    this._mdef = row[4] ?? 0;
     this._agi = row[5] ?? 0;
 
     // The placeholder actor data has a flat attack column, so a small per-level

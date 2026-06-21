@@ -1,0 +1,256 @@
+import { Scene } from '../Scene';
+import { Graphics } from '../../rgss/Graphics';
+import type { Input } from '../../rgss/Input';
+import { SceneRegistry } from '../scene-registry';
+import { Game_Troop } from '../../data/battle/Game_Troop';
+import type { Game_Battler } from '../../data/battle/Game_Battler';
+import { executeAction, type ActionKind } from '../../systems/battle/actions';
+import { selectAction } from '../../systems/battle/ai';
+import { StateManager } from '../../systems/battle/states';
+import { Window_BattleCommand } from './Window_BattleCommand';
+import { Window_BattleStatus } from './Window_BattleStatus';
+import { Spriteset_Battle } from './Spriteset_Battle';
+
+import { Scene_BattleResult } from './Scene_BattleResult';
+import { Scene_Map } from '../Scene_Map';
+import { Scene_Gameover } from './Scene_Gameover';
+import { $game_party } from '../../shell/globals';
+import { RPG_Enemy } from '../../data/rpg/RPG_Enemy';
+import troopsJson from '../../../public/data/Troops.json';
+import enemiesJson from '../../../public/data/Enemies.json';
+
+type BattlePhase =
+  | 'start'
+  | 'input'
+  | 'execute'
+  | 'turn_end'
+  | 'victory'
+  | 'defeat'
+  | 'escape';
+
+export class Scene_Battle extends Scene {
+  private readonly _graphics: Graphics;
+  private readonly _input: Input;
+  private readonly _registry: SceneRegistry;
+  private readonly _troopId: number;
+  private readonly _enemyTemplates: (RPG_Enemy | null)[];
+  private _troop = new Game_Troop();
+  private _phase: BattlePhase = 'start';
+  private _commandWindow?: Window_BattleCommand;
+  private _statusWindow?: Window_BattleStatus;
+  private _spriteset?: Spriteset_Battle;
+  private _turnCount = 0;
+  private _pendingActions: Array<{
+    battler: Game_Battler;
+    target: Game_Battler;
+    action: { kind: ActionKind };
+  }> = [];
+
+  constructor(
+    graphics: Graphics,
+    input: Input,
+    registry: SceneRegistry,
+    troopId: number,
+    phaserScene?: unknown,
+  ) {
+    super(phaserScene);
+    this._graphics = graphics;
+    this._input = input;
+    this._registry = registry;
+    this._troopId = troopId;
+    this._enemyTemplates = enemiesJson.map((e) =>
+      e ? new RPG_Enemy(e as Record<string, unknown>) : null,
+    );
+  }
+
+  get phase(): BattlePhase {
+    return this._phase;
+  }
+
+  get troop(): Game_Troop {
+    return this._troop;
+  }
+
+  start(): void {
+    this._troop = new Game_Troop(this._enemyTemplates);
+    this._troop.setup(this._troopId, troopsJson as unknown[]);
+
+    const partyActors = $game_party.actors;
+    this._spriteset = new Spriteset_Battle(
+      [...this._troop.enemies],
+      [...partyActors],
+    );
+    this._statusWindow = new Window_BattleStatus([
+      ...partyActors,
+      ...this._troop.enemies,
+    ]);
+    this._commandWindow = new Window_BattleCommand([
+      '攻击',
+      '防御',
+      '技能',
+      '物品',
+      '逃跑',
+    ]);
+    this._phase = 'input';
+  }
+
+  update(): void {
+    this._graphics.update();
+    this._spriteset?.update();
+    this._statusWindow?.update();
+
+    switch (this._phase) {
+      case 'input':
+        this._updateInput();
+        break;
+      case 'execute':
+        this._updateExecute();
+        break;
+      case 'turn_end':
+        this._updateTurnEnd();
+        break;
+      case 'victory':
+        this._startVictory();
+        break;
+      case 'defeat':
+        this._startDefeat();
+        break;
+      case 'escape':
+        this._startEscape();
+        break;
+    }
+
+    this._input.update();
+  }
+
+  dispose(): void {
+    this._commandWindow?.dispose();
+    this._statusWindow?.dispose();
+  }
+
+  private _updateInput(): void {
+    if (this._input.trigger('UP')) {
+      this._commandWindow?.moveCursor(-1);
+    }
+    if (this._input.trigger('DOWN')) {
+      this._commandWindow?.moveCursor(1);
+    }
+    if (this._input.trigger('C')) {
+      const index = this._commandWindow?.index ?? 0;
+      switch (index) {
+        case 0:
+          this._queuePlayerAction('attack');
+          this._phase = 'execute';
+          break;
+        case 1:
+          this._queuePlayerAction('guard');
+          this._phase = 'execute';
+          break;
+        case 4:
+          this._phase = 'escape';
+          break;
+      }
+    }
+  }
+
+  private _queuePlayerAction(kind: 'attack' | 'guard'): void {
+    const actors = $game_party.actors;
+    const enemies = [...this._troop.enemies];
+    if (actors.length === 0 || enemies.length === 0) {
+      return;
+    }
+    const actor = actors[0];
+    const target = enemies[0];
+    this._pendingActions = [
+      {
+        battler: actor,
+        target,
+        action: { kind },
+      },
+    ];
+  }
+
+  private _updateExecute(): void {
+    const actors = $game_party.actors;
+    const enemies = [...this._troop.enemies];
+
+    if (actors.length === 0 || enemies.length === 0) {
+      this._pendingActions = [];
+      this._phase = 'turn_end';
+      return;
+    }
+
+    const enemyActions = enemies.map((enemy) => {
+      const choice = selectAction(enemy, actors);
+      return {
+        battler: enemy,
+        target: choice.target,
+        action: {
+          kind:
+            (choice.action === 'attack' ? 'attack' : 'guard') as ActionKind,
+        },
+      };
+    });
+
+    const allActions = [...this._pendingActions, ...enemyActions].sort(
+      (a, b) => b.battler.agi - a.battler.agi,
+    );
+
+    for (const action of allActions) {
+      if (action.battler.hp <= 0) {
+        continue;
+      }
+      executeAction(action.battler, action.target, action.action);
+    }
+
+    this._pendingActions = [];
+    this._phase = 'turn_end';
+  }
+
+  private _updateTurnEnd(): void {
+    this._turnCount += 1;
+
+    for (const actor of $game_party.actors) {
+      new StateManager(actor).applyPoison();
+      new StateManager(actor).applyRegeneration();
+      actor.updateStates();
+    }
+    for (const enemy of this._troop.enemies) {
+      new StateManager(enemy).applyPoison();
+      new StateManager(enemy).applyRegeneration();
+      enemy.updateStates();
+    }
+
+    if (this._troop.isDefeated()) {
+      this._phase = 'victory';
+    } else if ($game_party.actors.every((a) => a.hp === 0)) {
+      this._phase = 'defeat';
+    } else {
+      this._phase = 'input';
+    }
+  }
+
+  private _startVictory(): void {
+    this._registry.$scene = new Scene_BattleResult(
+      this._graphics,
+      this._troop,
+      $game_party,
+      new Scene_Map(this._graphics, 1, 0, 0, this.scene),
+      this.scene,
+    );
+  }
+
+  private _startDefeat(): void {
+    this._registry.$scene = new Scene_Gameover();
+  }
+
+  private _startEscape(): void {
+    this._registry.$scene = new Scene_Map(
+      this._graphics,
+      1,
+      0,
+      0,
+      this.scene,
+    );
+  }
+}

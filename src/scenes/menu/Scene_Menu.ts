@@ -5,7 +5,8 @@ import type { Game_Actors } from '../../data/Game_Actors';
 import type { SceneRegistry } from '../scene-registry';
 import { Scene_Map } from '../Scene_Map';
 import { Window_MenuCommand } from '../../rgss/window/Window_MenuCommand';
-import { $game_temp, $game_map, $game_player } from '../../shell/globals';
+import { $game_temp, $game_map, $game_player, $game_system, $game_party, $game_actors } from '../../shell/globals';
+import { Scene_Title } from '../Scene_Title';
 
 export class Scene_Menu extends Scene {
   private readonly _input: Input;
@@ -30,7 +31,7 @@ export class Scene_Menu extends Scene {
   }
 
   start(): void {
-    this._commandWindow = new Window_MenuCommand(120, 80, 192, 192);
+    this._commandWindow = new Window_MenuCommand(100, 60, 240, 224);
     if (this.phaserScene) {
       this._commandWindow.bindScene(this.phaserScene);
     }
@@ -77,10 +78,20 @@ export class Scene_Menu extends Scene {
           this._registry.$scene = new module.Scene_Skill(this._input, this._registry, this._party, this._actors, this.phaserScene);
         });
         break;
+      case 2:
+        // 装备系统待实现
+        break;
       case 3:
         void import('./Scene_Status').then((module) => {
           this._registry.$scene = new module.Scene_Status(this._input, this._registry, this._party, this._actors, this.phaserScene);
         });
+        break;
+      case 4:
+        // 存档系统待实现
+        break;
+      case 5:
+        // 退出:回到标题
+        this._registry.$scene = new Scene_Title(this._input, $game_system, this._registry, $game_party, $game_actors, this.phaserScene);
         break;
     }
   }
