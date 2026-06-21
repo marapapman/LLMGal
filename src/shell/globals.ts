@@ -116,6 +116,7 @@ export function initGlobals(
   $game_variables = new Game_Variables();
   $game_self_switches = new Game_SelfSwitches();
   $game_screen = new Game_Screen();
+  $game_actor = $game_actors.get(1) ?? $game_actor;
   $data_common_events = [];
 }
 
