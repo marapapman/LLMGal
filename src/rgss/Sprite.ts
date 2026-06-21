@@ -15,6 +15,14 @@ export interface ToneFilter {
   gray: number;
 }
 
+export interface Rect {
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+  set(x: number, y: number, width: number, height: number): void;
+}
+
 export class Sprite {
   bitmap: Bitmap;
   viewport?: Viewport;
@@ -34,11 +42,19 @@ export class Sprite {
   private _visible = true;
   flashDuration = 0;
   flashColor = '#FFFFFF';
+  src_rect: Rect;
   private _image: unknown;
 
   constructor(scene: unknown, bitmap: Bitmap, viewport?: Viewport) {
     this.bitmap = bitmap;
     this.viewport = viewport;
+    this.src_rect = {
+      x: 0,
+      y: 0,
+      width: this.bitmap.width,
+      height: this.bitmap.height,
+      set: (x: number, y: number, w: number, h: number) => this.setSrcRect(x, y, w, h),
+    };
     if (isRealPhaserScene(scene) && bitmap.textureKey !== undefined) {
       this._image = (scene as { add: { image: (x: number, y: number, key: string) => unknown } }).add.image(0, 0, bitmap.textureKey);
     } else {
@@ -120,6 +136,25 @@ export class Sprite {
     this.applyVisibility();
     this.applyDepth();
     this.applyTint();
+    this.applyCrop();
+  }
+
+  setSrcRect(x: number, y: number, width: number, height: number): void {
+    this.src_rect.x = x;
+    this.src_rect.y = y;
+    this.src_rect.width = width;
+    this.src_rect.height = height;
+    this.applyCrop();
+  }
+
+  applyCrop(): void {
+    if (!this._image) return;
+    const img = this._image as {
+      setCrop?: (x: number, y: number, width: number, height: number) => void;
+    };
+    if (typeof img.setCrop === 'function') {
+      img.setCrop(this.src_rect.x, this.src_rect.y, this.src_rect.width, this.src_rect.height);
+    }
   }
 
   applyPosition(): void {
@@ -131,7 +166,9 @@ export class Sprite {
   applyOrigin(): void {
     if (!this._image) return;
     const img = this._image as { setOrigin: (ox: number, oy: number) => void };
-    img.setOrigin(this.ox / this.bitmap.width, this.oy / this.bitmap.height);
+    const w = this.src_rect.width || this.bitmap.width;
+    const h = this.src_rect.height || this.bitmap.height;
+    img.setOrigin(this.ox / w, this.oy / h);
   }
 
   applyScale(): void {

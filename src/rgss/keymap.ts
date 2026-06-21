@@ -2,6 +2,7 @@ export const keymap: Record<string, string> = {
   // RMXP action keys (letters closest to the defaults used by many RMXP games)
   KeyZ: 'A',
   KeyX: 'B',
+  Escape: 'B',
   Enter: 'C',
   NumpadEnter: 'C',
   Space: 'C',

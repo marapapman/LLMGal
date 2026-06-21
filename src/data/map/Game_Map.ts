@@ -165,8 +165,35 @@ export class Game_Map {
     return this._tileset?.autotile_names ?? [];
   }
 
+  get tilesetName(): string {
+    return this._mapData?.tileset_name ?? '';
+  }
+
+  get panoramaName(): string {
+    return this._tileset?.panorama_name ?? '';
+  }
+
+  get panoramaHue(): number {
+    return this._tileset?.panorama_hue ?? 0;
+  }
+
   get encounterStep(): number {
     return this._mapData?.encounter_step ?? 30;
+  }
+
+  update(): void {
+    if (this.needRefresh) {
+      this._buildEvents();
+      this.needRefresh = false;
+    }
+    for (const event of this._events.values()) {
+      event.update();
+    }
+  }
+
+  refresh(): void {
+    this._buildEvents();
+    this.needRefresh = false;
   }
 
   valid(x: number, y: number): boolean {

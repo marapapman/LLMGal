@@ -6,6 +6,10 @@ describe('keymap', () => {
     expect(keymap['Enter']).toBe('C');
   });
 
+  it('maps Escape to B', () => {
+    expect(keymap['Escape']).toBe('B');
+  });
+
   it('maps ArrowDown to DOWN', () => {
     expect(keymap['ArrowDown']).toBe('DOWN');
   });

@@ -62,6 +62,10 @@ export class Interpreter {
     return this._list != null;
   }
 
+  running(): boolean {
+    return this.isRunning();
+  }
+
   isWaiting(): boolean {
     return this._waitCount > 0;
   }
