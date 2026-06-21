@@ -39,6 +39,7 @@ function parseHexColor(color: string): number {
 }
 
 export class WindowBase {
+  active = true;
   x: number;
   y: number;
   width: number;

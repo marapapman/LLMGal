@@ -1,4 +1,5 @@
 import { WindowBase } from './WindowBase';
+import { $input } from '../../shell/globals';
 
 export class WindowSelectable extends WindowBase {
   protected _item_max: number;
@@ -131,6 +132,17 @@ export class WindowSelectable extends WindowBase {
   update(): void {
     super.update();
     this.update_cursor_rect();
+    if (this.active && this.item_max > 0 && $input) {
+      if ($input.trigger('DOWN')) {
+        this.cursor_down();
+      } else if ($input.trigger('UP')) {
+        this.cursor_up();
+      } else if ($input.trigger('RIGHT')) {
+        this.cursor_right();
+      } else if ($input.trigger('LEFT')) {
+        this.cursor_left();
+      }
+    }
   }
 
   is_cursor_visible(): boolean {
