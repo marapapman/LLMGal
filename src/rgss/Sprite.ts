@@ -153,6 +153,7 @@ export class Sprite {
     if (!this._image) return;
     const img = this._image as {
       setCrop?: (x: number, y: number, width: number, height: number) => void;
+      setDisplaySize?: (w: number, h: number) => void;
     };
     if (typeof img.setCrop === 'function' && this.bitmap.width > 0 && this.bitmap.height > 0) {
       const bw = this.bitmap.width;
@@ -163,6 +164,9 @@ export class Sprite {
         this.src_rect.width / bw,
         this.src_rect.height / bh,
       );
+      if (typeof img.setDisplaySize === 'function') {
+        img.setDisplaySize(this.src_rect.width, this.src_rect.height);
+      }
     }
   }
 
