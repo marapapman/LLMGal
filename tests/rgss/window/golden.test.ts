@@ -31,11 +31,16 @@ describe('RGSS Window System - Golden Tests', () => {
       expect(cmd.index).toBe(0);
     });
 
-    it('disabled items are skipped', () => {
+    it('cursor lands on disabled items instead of skipping them', () => {
       const cmd = new WindowCommand(0, 0, 100, 100, ['A', 'B', 'C']);
       cmd.disable_item(1);
+      expect(cmd.index).toBe(0);
+      cmd.cursor_down();
+      expect(cmd.index).toBe(1);
       cmd.cursor_down();
       expect(cmd.index).toBe(2);
+      cmd.cursor_down();
+      expect(cmd.index).toBe(0);
     });
 
     it('is_enabled returns correct values', () => {
@@ -51,6 +56,29 @@ describe('RGSS Window System - Golden Tests', () => {
       const cmd = new WindowCommand(0, 0, 100, 100, ['A', 'B', 'C'], (i) => { calledWith = i; });
       cmd.cursor_down();
       expect(calledWith).toBe(1);
+    });
+
+    it('cursor rect y aligns with text ops for each row', () => {
+      const cmd = new WindowCommand(0, 0, 192, 128, ['新游戏', '继续', '退出']);
+      cmd.refresh();
+      for (let i = 0; i < cmd.item_max; i++) {
+        cmd.index = i;
+        cmd.update_cursor_rect();
+        const textOp = cmd.contents.textOps[i];
+        expect(cmd.cursor_rect.y).toBe(textOp.y);
+      }
+    });
+
+    it('cursor_up also lands on disabled items', () => {
+      const cmd = new WindowCommand(0, 0, 100, 100, ['A', 'B', 'C']);
+      cmd.disable_item(1);
+      cmd.index = 2;
+      cmd.cursor_up();
+      expect(cmd.index).toBe(1);
+      cmd.cursor_up();
+      expect(cmd.index).toBe(0);
+      cmd.cursor_up();
+      expect(cmd.index).toBe(2);
     });
 
     it('empty command list does not crash', () => {

@@ -39,11 +39,6 @@ export class WindowCommand extends WindowSelectable {
     if (this.item_max <= 0) return;
     const start_index = this.index;
     super.cursor_down(wrap);
-    let attempts = 0;
-    while (!this.is_enabled(this.index) && attempts < this.item_max) {
-      super.cursor_down(wrap);
-      attempts++;
-    }
     if (this.index !== start_index && this._callback) {
       this._callback(this.index);
     }
@@ -53,11 +48,6 @@ export class WindowCommand extends WindowSelectable {
     if (this.item_max <= 0) return;
     const start_index = this.index;
     super.cursor_up(wrap);
-    let attempts = 0;
-    while (!this.is_enabled(this.index) && attempts < this.item_max) {
-      super.cursor_up(wrap);
-      attempts++;
-    }
     if (this.index !== start_index && this._callback) {
       this._callback(this.index);
     }
@@ -86,10 +76,11 @@ export class WindowCommand extends WindowSelectable {
   private item_rect(index: number): { x: number; y: number; width: number; height: number } {
     const row = Math.floor(index / this.column_max);
     const col = index % this.column_max;
+    const item_width = (this.width - 32) / this.column_max;
     return {
-      x: 16 + col * (this.width - 32),
-      y: 16 + row * this.item_height,
-      width: this.width - 32,
+      x: col * item_width,
+      y: row * this.item_height,
+      width: item_width,
       height: this.item_height
     };
   }
