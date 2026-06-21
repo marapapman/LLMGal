@@ -154,8 +154,15 @@ export class Sprite {
     const img = this._image as {
       setCrop?: (x: number, y: number, width: number, height: number) => void;
     };
-    if (typeof img.setCrop === 'function') {
-      img.setCrop(this.src_rect.x, this.src_rect.y, this.src_rect.width, this.src_rect.height);
+    if (typeof img.setCrop === 'function' && this.bitmap.width > 0 && this.bitmap.height > 0) {
+      const bw = this.bitmap.width;
+      const bh = this.bitmap.height;
+      img.setCrop(
+        this.src_rect.x / bw,
+        this.src_rect.y / bh,
+        this.src_rect.width / bw,
+        this.src_rect.height / bh,
+      );
     }
   }
 
@@ -207,6 +214,7 @@ export class Sprite {
 
   applyTint(): void {
     if (!this._image) return;
+    if (this.color.a === 0) return;
     const img = this._image as { setTint: (color: number) => void };
     const { r, g, b } = this.color;
     const tint = (r << 16) | (g << 8) | b;
