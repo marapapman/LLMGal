@@ -1,0 +1,128 @@
+import { describe, it, expect, beforeEach } from 'vitest';
+import { Input } from '../../../src/rgss/Input';
+import { Graphics } from '../../../src/rgss/Graphics';
+import { Game_System } from '../../../src/data/Game_System';
+import { Game_Temp } from '../../../src/data/Game_Temp';
+import { Game_Switches } from '../../../src/data/Game_Switches';
+import { Game_Variables } from '../../../src/data/Game_Variables';
+import { Game_SelfSwitches } from '../../../src/data/Game_SelfSwitches';
+import { Game_Screen } from '../../../src/data/Game_Screen';
+import { Game_Actors } from '../../../src/data/Game_Actors';
+import type { ActorData } from '../../../src/data/Game_Actor';
+import { Game_Party } from '../../../src/data/Game_Party';
+import { Game_Map } from '../../../src/data/map/Game_Map';
+import { Game_Player } from '../../../src/data/map/Game_Player';
+import { SceneRegistry } from '../../../src/scenes/scene-registry';
+import { Scene_Skill } from '../../../src/scenes/menu/Scene_Skill';
+import skillsJson from '../../../public/data/Skills.json';
+import {
+  $game_actors,
+  $game_party,
+  $input,
+  setGameSwitches,
+  setGameVariables,
+  setGameSelfSwitches,
+  setGameSystem,
+  setGameTemp,
+  setGameScreen,
+  setGameActors,
+  setGameParty,
+  setGameMap,
+  setGamePlayer,
+  setInput,
+} from '../../../src/shell/globals';
+
+function resetGlobals(customActors?: ActorData[]): void {
+  setGameSwitches(new Game_Switches());
+  setGameVariables(new Game_Variables());
+  setGameSelfSwitches(new Game_SelfSwitches());
+  setGameSystem(new Game_System());
+  setGameTemp(new Game_Temp());
+  setGameScreen(new Game_Screen());
+  setInput(new Input());
+  const actors = new Game_Actors(customActors ?? []);
+  setGameActors(actors);
+  setGameParty(new Game_Party(actors));
+  setGamePlayer(new Game_Player());
+  const map = new Game_Map();
+  setGameMap(map);
+}
+
+describe('Scene_Skill', () => {
+  beforeEach(() => {
+    resetGlobals();
+  });
+
+  it('displays actor skills and spends SP when a skill is used', () => {
+    const skillData = skillsJson[1] as NonNullable<typeof skillsJson[1]>;
+
+    resetGlobals([
+      null as unknown as ActorData,
+      {
+        id: 1,
+        name: 'Hero',
+        character_name: 'MainChar_Boy',
+        class_id: 1,
+        initial_level: 1,
+        final_level: 99,
+        exp_basis: 30,
+        exp_inflation: 30,
+        parameters: [
+          [0, 0, 0, 0, 0, 0],
+          [100, 500, 10, 5, 5, 5],
+        ],
+        skills: [1],
+      } as ActorData,
+    ]);
+
+    const actor = $game_actors.get(1);
+    if (!actor) throw new Error('actor 1 not found');
+    $game_party.addActor(1);
+    actor.sp = skillData.sp_cost * 2;
+
+    const input = new Input();
+    const registry = new SceneRegistry(new Graphics(), input);
+    const scene = new Scene_Skill(input, registry, $game_party, $game_actors);
+    scene.start();
+
+    expect(scene.skillWindow.entries.length).toBeGreaterThan(0);
+    expect(scene.skillWindow.entries[0]?.name).toBe(skillData.name);
+
+    const beforeSp = actor.sp;
+
+    input.injectKeyDown('Enter');
+    scene.update();
+    registry.tick();
+
+    expect(actor.sp).toBe(beforeSp - skillData.sp_cost);
+  });
+
+  it('returns to Scene_Menu when B is pressed', () => {
+    resetGlobals([
+      null as unknown as ActorData,
+      {
+        id: 1,
+        name: 'Hero',
+        character_name: 'MainChar_Boy',
+        class_id: 1,
+        initial_level: 1,
+        parameters: [
+          [0, 0, 0, 0, 0, 0],
+          [100, 100, 10, 5, 5, 5],
+        ],
+      } as ActorData,
+    ]);
+
+    const input = new Input();
+    const registry = new SceneRegistry(new Graphics(), input);
+    const scene = new Scene_Skill(input, registry, $game_party, $game_actors);
+    scene.start();
+
+    $input.clear();
+    input.injectKeyDown('Escape');
+    scene.update();
+    registry.tick();
+
+    expect(registry.$scene?.constructor.name).toBe('Scene_Menu');
+  });
+});

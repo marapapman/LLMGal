@@ -6,9 +6,9 @@ export interface PhaserKeyboardLike {
 
 export class Input {
   private current = new Set<string>();
-  private triggeredKeys = new Set<string>();
-  private rawTriggeredKeys = new Set<string>();
+  private previous = new Set<string>();
   private currentRaw = new Set<string>();
+  private previousRaw = new Set<string>();
   private pendingDown: string[] = [];
   private pendingUp: string[] = [];
   private repeatTimers: Record<string, number> = {};
@@ -18,13 +18,6 @@ export class Input {
 
   injectKeyDown(code: string): void {
     this.pendingDown.push(code);
-    const sym = keymap[code];
-    if (sym && !this.current.has(sym)) {
-      this.triggeredKeys.add(sym);
-    }
-    if (!this.currentRaw.has(code)) {
-      this.rawTriggeredKeys.add(code);
-    }
   }
 
   injectKeyUp(code: string): void {
@@ -36,8 +29,6 @@ export class Input {
     this.pendingUp = [];
     this.current = new Set();
     this.currentRaw = new Set();
-    this.triggeredKeys = new Set();
-    this.rawTriggeredKeys = new Set();
   }
 
   bindPhaser(keyboard: PhaserKeyboardLike): void {
@@ -47,6 +38,20 @@ export class Input {
   }
 
   update(): void {
+    this.previous = new Set(this.current);
+    this.previousRaw = new Set(this.currentRaw);
+
+    // 先处理 keyup(删),再 keydown(加):同帧 down+up 时最终 current 有该键
+    for (const code of this.pendingUp) {
+      const symbol = keymap[code];
+      if (symbol) {
+        this.current.delete(symbol);
+        delete this.repeatTimers[symbol];
+      }
+      this.currentRaw.delete(code);
+      delete this.repeatTimers[code];
+    }
+
     for (const code of this.pendingDown) {
       const symbol = keymap[code];
       if (symbol) {
@@ -61,15 +66,6 @@ export class Input {
       this.currentRaw.add(code);
     }
 
-    for (const code of this.pendingUp) {
-      const symbol = keymap[code];
-      if (symbol) {
-        this.current.delete(symbol);
-        delete this.repeatTimers[symbol];
-      }
-      this.currentRaw.delete(code);
-      delete this.repeatTimers[code];
-    }
 
     this.pendingDown = [];
     this.pendingUp = [];
@@ -84,11 +80,7 @@ export class Input {
 
   trigger(key: string): boolean {
     const symbol = normalizeKey(key);
-    if (this.triggeredKeys.has(symbol)) {
-      this.triggeredKeys.delete(symbol);
-      return true;
-    }
-    return false;
+    return this.current.has(symbol) && !this.previous.has(symbol);
   }
 
   press(key: string): boolean {
@@ -105,11 +97,7 @@ export class Input {
   }
 
   triggerRaw(code: string): boolean {
-    if (this.rawTriggeredKeys.has(code)) {
-      this.rawTriggeredKeys.delete(code);
-      return true;
-    }
-    return false;
+    return this.currentRaw.has(code) && !this.previousRaw.has(code);
   }
 
   pressRaw(code: string): boolean {

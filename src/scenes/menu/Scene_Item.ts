@@ -1,0 +1,115 @@
+import { Scene } from '../Scene';
+import { Input } from '../../rgss/Input';
+import type { Game_Party } from '../../data/Game_Party';
+import type { Game_Actors } from '../../data/Game_Actors';
+import type { SceneRegistry } from '../scene-registry';
+import { Scene_Menu } from './Scene_Menu';
+import { Window_Item } from '../../rgss/window/Window_Item';
+import { WindowHelp } from '../../rgss/window/WindowHelp';
+import itemsJson from '../../../public/data/Items.json';
+
+interface ItemData {
+  id: number;
+  name: string;
+  description: string;
+  recover_hp_rate: number;
+  recover_hp: number;
+  recover_sp_rate: number;
+  recover_sp: number;
+}
+
+export class Scene_Item extends Scene {
+  private readonly _input: Input;
+  private readonly _registry: SceneRegistry;
+  private readonly _party: Game_Party;
+  private readonly _actors: Game_Actors;
+  private _itemWindow?: Window_Item;
+  private _helpWindow?: WindowHelp;
+
+  constructor(input: Input, registry: SceneRegistry, party: Game_Party, actors: Game_Actors, phaserScene?: unknown) {
+    super(phaserScene);
+    this._input = input;
+    this._registry = registry;
+    this._party = party;
+    this._actors = actors;
+  }
+
+  get itemWindow(): Window_Item {
+    if (!this._itemWindow) {
+      throw new Error('item window has not been created');
+    }
+    return this._itemWindow;
+  }
+
+  get helpWindow(): WindowHelp {
+    if (!this._helpWindow) {
+      throw new Error('help window has not been created');
+    }
+    return this._helpWindow;
+  }
+
+  start(): void {
+    this._helpWindow = new WindowHelp(0, 0, 640, 64);
+    this._itemWindow = new Window_Item(0, 64, 640, 416, this._party, (entry) => {
+      this._helpWindow?.set_text(entry?.name ?? '', entry?.description ?? '');
+    });
+    if (this.phaserScene) {
+      this._helpWindow.bindScene(this.phaserScene);
+      this._itemWindow.bindScene(this.phaserScene);
+    }
+  }
+
+  update(): void {
+    this._input.update();
+    this._helpWindow?.update();
+    this._itemWindow?.update();
+
+    if (this._input.trigger('B')) {
+      this._registry.$scene = new Scene_Menu(this._input, this._registry, this._party, this._actors, this.phaserScene);
+      return;
+    }
+
+    if (this._input.trigger('C')) {
+      this._useItem();
+    }
+  }
+
+  dispose(): void {
+    this._helpWindow?.dispose();
+    this._helpWindow = undefined;
+    this._itemWindow?.dispose();
+    this._itemWindow = undefined;
+  }
+
+  private _useItem(): void {
+    const entry = this._itemWindow?.selectedItem;
+    if (!entry || entry.count <= 0 || entry.type !== 'item') {
+      return;
+    }
+    const data = itemsJson[entry.id] as ItemData | undefined;
+    if (!data) {
+      return;
+    }
+    if (data.recover_hp_rate <= 0 && data.recover_hp <= 0 && data.recover_sp_rate <= 0 && data.recover_sp <= 0) {
+      return;
+    }
+    const actor = this._party.actors[0];
+    if (!actor) {
+      return;
+    }
+    if (data.recover_hp_rate > 0) {
+      actor.gainHp(Math.floor(actor.maxhp * data.recover_hp_rate / 100));
+    }
+    if (data.recover_hp > 0) {
+      actor.gainHp(data.recover_hp);
+    }
+    if (data.recover_sp_rate > 0) {
+      actor.gainSp(Math.floor(actor.maxsp * data.recover_sp_rate / 100));
+    }
+    if (data.recover_sp > 0) {
+      actor.gainSp(data.recover_sp);
+    }
+    this._party.loseInventory(entry, 1);
+    this._itemWindow?.refresh();
+  }
+}

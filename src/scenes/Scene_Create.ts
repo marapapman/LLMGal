@@ -90,6 +90,7 @@ export class Scene_Create extends Scene {
   }
 
   update(): void {
+    this._input.update();
     this._createWindow?.update();
     if (!this._createWindow) return;
 

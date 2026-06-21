@@ -1,5 +1,6 @@
 export interface EquipItem {
   id: number;
+  name?: string;
   atk?: number;
   def?: number;
   spi?: number;
@@ -11,12 +12,14 @@ export interface ActorData {
   name?: string;
   character_name?: string;
   class_id?: number;
+  class_name?: string;
   initial_level?: number;
   final_level?: number;
   exp_basis?: number;
   exp_inflation?: number;
   parameters?: number[][];
   weapon_id?: number;
+  skills?: number[];
 }
 
 const MAX_EXP = 4_294_967_295;
@@ -32,9 +35,13 @@ export class Game_Actor {
   private readonly _expBasis: number;
   private readonly _expInflation: number;
   private readonly _equips: (EquipItem | null)[] = [null, null, null, null, null];
+  private readonly _className: string;
+  private readonly _skills: number[] = [];
 
   private _level: number;
   private _exp: number;
+  private _hp = 0;
+  private _sp = 0;
   private _maxhp = 0;
   private _maxsp = 0;
   private _atk = 0;
@@ -58,8 +65,14 @@ export class Game_Actor {
 
     this._level = Math.max(1, actorData.initial_level ?? 1);
     this._exp = 0;
+    this._className = actorData.class_name ?? '';
+    for (const skillId of actorData.skills ?? []) {
+      this._skills.push(skillId);
+    }
 
     this.refreshParams();
+    this._hp = this._maxhp;
+    this._sp = this._maxsp;
   }
 
   get level(): number {
@@ -76,6 +89,55 @@ export class Game_Actor {
 
   get maxsp(): number {
     return this._maxsp;
+  }
+
+  get hp(): number {
+    return this._hp;
+  }
+
+  set hp(value: number) {
+    this._hp = Math.max(0, Math.min(value, this._maxhp));
+  }
+
+  get sp(): number {
+    return this._sp;
+  }
+
+  set sp(value: number) {
+    this._sp = Math.max(0, Math.min(value, this._maxsp));
+  }
+
+  get className(): string {
+    return this._className;
+  }
+
+  get skills(): readonly number[] {
+    return this._skills;
+  }
+
+  get equips(): readonly (EquipItem | null)[] {
+    return this._equips;
+  }
+
+  gainHp(amount: number): void {
+    this.hp += amount;
+  }
+
+  gainSp(amount: number): void {
+    this.sp += amount;
+  }
+
+  learnSkill(skillId: number): void {
+    if (!this._skills.includes(skillId)) {
+      this._skills.push(skillId);
+    }
+  }
+
+  forgetSkill(skillId: number): void {
+    const index = this._skills.indexOf(skillId);
+    if (index >= 0) {
+      this._skills.splice(index, 1);
+    }
   }
 
   get atk(): number {
@@ -145,6 +207,6 @@ export class Game_Actor {
   }
 
   private equipParam(key: keyof EquipItem): number {
-    return this._equips.reduce((sum, item) => sum + (item?.[key] ?? 0), 0);
+    return this._equips.reduce((sum, item) => sum + (Number(item?.[key]) || 0), 0);
   }
 }

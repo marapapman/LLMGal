@@ -64,6 +64,7 @@ export class Scene_Begin extends Scene {
   }
 
   update(): void {
+    this._input.update();
     if (this._input.trigger('C')) {
       this._registry.$scene = new Scene_Create(this._input, this._system, this._party, this._actors, this._registry, this.phaserScene);
     }

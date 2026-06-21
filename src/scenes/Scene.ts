@@ -5,6 +5,10 @@ export abstract class Scene {
     this.phaserScene = phaserScene;
   }
 
+  get scene(): unknown {
+    return this.phaserScene;
+  }
+
   abstract start(): void;
   abstract update(): void;
   abstract dispose(): void;

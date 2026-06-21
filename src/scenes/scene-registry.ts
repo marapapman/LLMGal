@@ -1,6 +1,8 @@
 import { Scene } from './Scene';
 import { Graphics } from '../rgss/Graphics';
 import { Input } from '../rgss/Input';
+import { Scene_Menu } from './menu/Scene_Menu';
+import { $game_temp, $game_party, $game_actors } from '../shell/globals';
 
 export class SceneRegistry {
   private readonly _graphics: Graphics;
@@ -26,17 +28,30 @@ export class SceneRegistry {
   }
 
   tick(): void {
-    if (this._pending !== undefined) {
-      this._graphics.freeze();
-      this._current?.dispose();
-      this._current = this._pending;
-      this._pending = undefined;
-      this._current?.start();
-      this._graphics.transition(10);
-    }
     this._graphics.update();
-    this._input.update();
     this._current?.update();
+
+    if ($game_temp?.menuCalling && !(this._current instanceof Scene_Menu)) {
+      $game_temp.menuCalling = false;
+      this._pending = undefined;
+      this._switchTo(new Scene_Menu(this._input, this, $game_party, $game_actors, this._current?.scene));
+    }
+
+    if (this._pending !== undefined) {
+      this._switchTo(this._pending);
+      this._pending = undefined;
+    }
+
+    this._current?.update();
+  }
+
+  private _switchTo(scene: Scene | null): void {
+    this._graphics.freeze();
+    this._current?.dispose();
+    this._current = scene;
+    this._input.clear();
+    this._current?.start();
+    this._graphics.transition(10);
   }
 }
 

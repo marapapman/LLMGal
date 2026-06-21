@@ -55,6 +55,7 @@ export class Scene_Title extends Scene {
   }
 
   update(): void {
+    this._input.update();
     this._commandWindow?.update();
     if (this._input.trigger('C')) {
       switch (this._commandWindow?.index) {

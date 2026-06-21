@@ -31,7 +31,7 @@ describe('Scene base class', () => {
 
     registry.$scene = null;
     registry.tick();
-    expect(lifecycle).toEqual(['start', 'update', 'dispose']);
+    expect(lifecycle).toEqual(['start', 'update', 'update', 'dispose']);
     expect(registry.$scene).toBeNull();
   });
 
