@@ -181,3 +181,36 @@ project-scaffold (无依赖，最先)
 - `npm run export` 产出全部 `public/data/*.json` + manifest
 - `npm test` 全部通过
 - `npm run dev` 能启动，浏览器打开看到 Phaser 黑色 640×480 画布（标题画面留待 P1）
+
+---
+
+# P1 实现计划：开局系统（标题画面 + 角色创建）
+
+> P1 共 3 个模块。data-game-state / data-actors-party 互不依赖可并行；scene-framework 依赖前两个的数据类最后做。
+
+## Task 6：data-game-state（全局状态容器）
+
+**创建文件**：src/data/Game_System.ts / Game_Switches.ts / Game_Variables.ts / Game_SelfSwitches.ts / Game_Temp.ts / Game_Screen.ts / Game_Picture.ts / index.ts
+**参考**：RMXP-Hero/Script/013-019
+**TDD**：tests/data/game-state/ 测试（默认500开关/变量、set/get、selfswitch键格式 1_2_A、timer、screen tone每帧衰减）。先看失败再实现。
+**状态**：RED 测试与 GREEN 实现均已就位；当前环境无法执行 shell，待 manager 运行验收命令验证。
+**验收**：`npm test -- data/game-state`
+
+## Task 7：data-actors-party（角色与队伍）
+
+**创建文件**：src/data/Game_Actor.ts / Game_Actors.ts / Game_Party.ts / index.ts
+**参考**：RMXP-Hero/Script/024/025/027/029 + 读 public/data/Actors.json[1]（潘小莲）和 GmudCore.json 了解字段
+**TDD**：tests/data/actors-party/ 测试（name=潘小莲、level1→2 maxhp/atk增加、装备增减属性、Party gain/lose gold 500→600→500、gain/lose item 0→3→0、add_actor数量+1）。先看失败再实现。
+**验收**：`npm test -- data/actors-party`
+
+## Task 8：scene-framework（场景框架 + Title/Begin/Create）
+
+**创建文件**：src/scenes/Scene.ts / Scene_Title.ts / Scene_Begin.ts / Scene_Create.ts / scene-registry.ts / index.ts
+**参考**：RMXP-Hero/Script/074/075/077
+**TDD**：tests/scenes/ 测试（菜单3项、选新游戏跳Begin、退出scene=null、Begin确认跳Create、Create产出actor入party）。先看失败再实现。
+**验收**：`npm test -- scenes` + `npm run build`
+
+## 执行顺序
+1. 并行 Task 6/7
+2. 串行 Task 8
+3. 整体验收：npm test 全绿 + npm run build 成功 + 浏览器能跑标题画面+创建角色
