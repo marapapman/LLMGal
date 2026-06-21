@@ -121,7 +121,7 @@ export class WindowBase {
     }
   }
 
-  private _syncPhaserText(): void {
+  protected _syncPhaserText(): void {
     if (!this._container || !this._scene) return;
     this._textObjects.forEach(text => text.destroy());
     this._textObjects = [];

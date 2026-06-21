@@ -146,6 +146,7 @@ export class WindowSelectable extends WindowBase {
   refresh(): void {
     super.refresh();
     this.draw_all_items();
+    this._syncPhaserText();
   }
 
   protected draw_all_items(): void {
