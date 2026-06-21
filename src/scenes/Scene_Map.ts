@@ -37,6 +37,7 @@ export class Scene_Map extends Scene {
   start(): void {
     $game_map.setup(this._mapId);
     $game_player.moveto(this._startX, this._startY);
+    $game_player.refresh();
     this._spriteset = new Spriteset_Map(this.phaserScene, $game_map);
     this._interpreter = new Interpreter();
     $game_system.mapInterpreter = this._interpreter;

@@ -32,7 +32,6 @@ export class Input {
   }
 
   bindPhaser(keyboard: PhaserKeyboardLike): void {
-    console.error('DEBUG bindPhaser called, keyboard:', !!keyboard, 'has on:', !!keyboard?.on);
     keyboard.on('keydown', (event: KeyboardEvent) => this.injectKeyDown(event.code));
     keyboard.on('keyup', (event: KeyboardEvent) => this.injectKeyUp(event.code));
   }

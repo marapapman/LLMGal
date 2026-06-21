@@ -29,13 +29,6 @@ export class SceneRegistry {
 
   tick(): void {
     this._graphics.update();
-    this._current?.update();
-
-    if ($game_temp?.menuCalling && !(this._current instanceof Scene_Menu)) {
-      $game_temp.menuCalling = false;
-      this._pending = undefined;
-      this._switchTo(new Scene_Menu(this._input, this, $game_party, $game_actors, this._current?.scene));
-    }
 
     if (this._pending !== undefined) {
       this._switchTo(this._pending);
@@ -43,6 +36,16 @@ export class SceneRegistry {
     }
 
     this._current?.update();
+
+    if (this._pending !== undefined) {
+      this._switchTo(this._pending);
+      this._pending = undefined;
+    }
+
+    if ($game_temp?.menuCalling && !(this._current instanceof Scene_Menu)) {
+      $game_temp.menuCalling = false;
+      this._switchTo(new Scene_Menu(this._input, this, $game_party, $game_actors, this._current?.scene));
+    }
   }
 
   private _switchTo(scene: Scene | null): void {

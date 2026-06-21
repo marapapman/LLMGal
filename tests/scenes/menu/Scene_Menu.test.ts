@@ -27,6 +27,7 @@ import {
   setGameSelfSwitches,
   setGameScreen,
   setGameActors,
+  setGameActor,
   setGameParty,
   setGameMap,
   setGamePlayer,
@@ -43,6 +44,7 @@ function resetGlobals(): void {
   setInput(new Input());
   const actors = new Game_Actors(actorsJson as (typeof actorsJson)[number][]);
   setGameActors(actors);
+  setGameActor(actors.get(1)!);
   setGameParty(new Game_Party(actors));
   setGamePlayer(new Game_Player());
   const map = new Game_Map();
