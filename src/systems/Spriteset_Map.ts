@@ -5,13 +5,29 @@ import { Game_Map } from '../data/map/Game_Map';
 import { $game_player } from '../shell/globals';
 import { Sprite_Character } from './Sprite_Character';
 
-interface PhaserTilemap {
-  addTilesetImage: (name: string) => unknown;
-  createLayer: (index: number, tileset: unknown, x: number, y: number) => unknown;
+interface PhaserLayer {
+  setPosition?: (x: number, y: number) => void;
+  putTileAt?: (tileId: number, x: number, y: number) => void;
 }
 
-interface PhaserScene {
-  make: { tilemap: (config: unknown) => PhaserTilemap };
+interface PhaserTilemap {
+  addTilesetImage: (
+    name: string,
+    key?: string,
+    tileWidth?: number,
+    tileHeight?: number,
+    tileMargin?: number,
+    tileSpacing?: number,
+    gid?: number,
+  ) => unknown;
+  createLayer: (index: number, tileset: unknown, x: number, y: number) => PhaserLayer;
+  createBlankLayer?: (
+    name: string,
+    tileset: unknown,
+    x?: number,
+    y?: number,
+  ) => PhaserLayer;
+  putTileAt?: (tileId: number, x: number, y: number) => void;
 }
 
 interface ScrollableLayer {
@@ -69,43 +85,101 @@ export class Spriteset_Map {
 
   private _createTilemap(): void {
     const data = this._gameMap.data;
-    const layerArrays: number[][][] = [];
-    for (let z = 0; z < Math.max(3, data.length); z += 1) {
-      layerArrays.push(data[z] ?? []);
-    }
+    const numLayers = Math.max(3, data.length);
+    const mapWidth = this._gameMap.width;
+    const mapHeight = this._gameMap.height;
 
-    const config = {
-      data: layerArrays,
-      tileWidth: 32,
-      tileHeight: 32,
-    };
-
-    if (isRealPhaserScene(this._scene)) {
-      const scene = this._scene as PhaserScene;
-      this._tilemap = scene.make.tilemap(config);
-      const tilemap = this._tilemap as PhaserTilemap;
-      const tileset = tilemap.addTilesetImage(this._gameMap.tilesetName);
-      for (let i = 0; i < layerArrays.length; i += 1) {
-        const layer = tilemap.createLayer(i, tileset, 0, 0);
-        this._layers.push(layer);
+    if (this._scene == null) {
+      this._tilemap = undefined;
+      for (let i = 0; i < numLayers; i += 1) {
+        this._layers.push(null);
       }
       return;
     }
 
-    const fallback = this._scene as { make?: { tilemap?: (config: unknown) => PhaserTilemap } };
-    if (fallback.make?.tilemap) {
-      this._tilemap = fallback.make.tilemap(config);
-      const tilemap = this._tilemap as PhaserTilemap;
-      const tileset = tilemap.addTilesetImage(this._gameMap.tilesetName);
-      for (let i = 0; i < layerArrays.length; i += 1) {
-        const layer = tilemap.createLayer(i, tileset, 0, 0);
-        this._layers.push(layer);
+    // Phaser 3 make.tilemap({data}) expects number[][] (single 2D layer),
+    // but RMXP data is number[][][] (array of layers). We create a blank
+    // tilemap and populate each layer with putTileAt for correct multi-layer
+    // support.
+    const createBlankTilemap = (
+      scene: { make: { tilemap: (config: unknown) => PhaserTilemap } },
+    ): void => {
+      const blankConfig = {
+        tileWidth: 32,
+        tileHeight: 32,
+        width: mapWidth,
+        height: mapHeight,
+      };
+      this._tilemap = scene.make.tilemap(blankConfig);
+      const tilemap = this._tilemap as PhaserTilemap & {
+        createBlankLayer?: (
+          name: string,
+          tileset: unknown,
+          x?: number,
+          y?: number,
+        ) => PhaserLayer;
+        putTileAt?: (tileId: number, x: number, y: number) => void;
+        addTilesetImage: (
+          name: string,
+          key?: string,
+          tileWidth?: number,
+          tileHeight?: number,
+          tileMargin?: number,
+          tileSpacing?: number,
+          gid?: number,
+        ) => unknown;
+      };
+      // RMXP tile IDs for the main tileset start at 384 (tileset E offset).
+      const tileset = tilemap.addTilesetImage(
+        this._gameMap.tilesetName,
+        this._gameMap.tilesetName,
+        32,
+        32,
+        0,
+        0,
+        384,
+      );
+      for (let z = 0; z < numLayers; z += 1) {
+        const layerData = data[z];
+        if (layerData && tilemap.createBlankLayer) {
+          const layer = tilemap.createBlankLayer(
+            `layer${z}`,
+            tileset,
+            0,
+            0,
+          );
+          if (layer && typeof layer.putTileAt === 'function') {
+            for (let y = 0; y < mapHeight; y += 1) {
+              const row = layerData[y];
+              if (!row) continue;
+              for (let x = 0; x < mapWidth; x += 1) {
+                const tileId = row[x];
+                if (tileId >= 384) {
+                  layer.putTileAt(tileId, x, y);
+                }
+              }
+            }
+          }
+          this._layers.push(layer);
+        } else {
+          this._layers.push(null);
+        }
       }
+    };
+
+    if (isRealPhaserScene(this._scene)) {
+      createBlankTilemap(this._scene as unknown as { make: { tilemap: (config: unknown) => PhaserTilemap } });
+      return;
+    }
+
+    const fallback = this._scene as { make?: { tilemap?: (config: unknown) => PhaserTilemap } } | undefined;
+    if (fallback?.make?.tilemap) {
+      createBlankTilemap(fallback as unknown as { make: { tilemap: (config: unknown) => PhaserTilemap } });
       return;
     }
 
     this._tilemap = undefined;
-    for (let i = 0; i < layerArrays.length; i += 1) {
+    for (let i = 0; i < numLayers; i += 1) {
       this._layers.push(null);
     }
   }

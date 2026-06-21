@@ -40,10 +40,10 @@ describe('BootScene', () => {
     expect(scene.load.audio).toHaveBeenCalledWith('Cursor', 'assets/audio/SE/Cursor.ogg');
   });
 
-  it('create initializes globals and sets Scene_Title as the current scene', () => {
+  it('create initializes globals and sets Scene_Title as the current scene', async () => {
     const scene = new BootScene();
 
-    scene.create();
+    await scene.create();
 
     expect($game_system).toBeInstanceOf(Game_System);
     expect($game_actors).toBeInstanceOf(Game_Actors);
@@ -52,18 +52,18 @@ describe('BootScene', () => {
     expect(scene.sceneRegistry?.$scene).toBeInstanceOf(Scene_Title);
   });
 
-  it('create binds the Phaser keyboard to the shared Input instance', () => {
+  it('create binds the Phaser keyboard to the shared Input instance', async () => {
     const scene = new BootScene();
 
-    scene.create();
+    await scene.create();
 
     expect(scene.input.keyboard!.on).toHaveBeenCalledWith('keydown', expect.any(Function));
     expect(scene.input.keyboard!.on).toHaveBeenCalledWith('keyup', expect.any(Function));
   });
 
-  it('update ticks the scene registry', () => {
+  it('update ticks the scene registry', async () => {
     const scene = new BootScene();
-    scene.create();
+    await scene.create();
     const registry = scene.sceneRegistry;
     const tickSpy = vi.spyOn(registry!, 'tick');
 

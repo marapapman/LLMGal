@@ -46,6 +46,7 @@ interface MockLayer {
   x: number;
   y: number;
   setPosition: Mock;
+  putTileAt: Mock;
 }
 
 interface MockTilemap {
@@ -62,7 +63,10 @@ interface MockScene {
 
 function createMockScene() {
   const layers: MockLayer[] = [];
-  const tilemap: MockTilemap = {
+  const tilemap: MockTilemap & {
+    createBlankLayer: Mock;
+    putTileAt: Mock;
+  } = {
     addTilesetImage: vi.fn(() => ({ name: 'tileset' })),
     createLayer: vi.fn(() => {
       const layer: MockLayer = {
@@ -72,10 +76,25 @@ function createMockScene() {
           layer.x = x;
           layer.y = y;
         }),
+        putTileAt: vi.fn(),
       };
       layers.push(layer);
       return layer;
     }),
+    createBlankLayer: vi.fn((_name: string, _tileset: unknown) => {
+      const layer: MockLayer = {
+        x: 0,
+        y: 0,
+        setPosition: vi.fn((x: number, y: number) => {
+          layer.x = x;
+          layer.y = y;
+        }),
+        putTileAt: vi.fn(),
+      };
+      layers.push(layer);
+      return layer;
+    }),
+    putTileAt: vi.fn(),
   };
   const scene = {
     sys: {},
@@ -114,19 +133,33 @@ describe('Spriteset_Map', () => {
     resetGlobals();
   });
 
-  it('creates a tilemap with three layers from Game_Map.data', () => {
+  it('creates a tilemap with three blank layers from Game_Map dimensions', () => {
     const { scene, tilemap, layers } = createMockScene();
     const spriteset = new Spriteset_Map(scene, $game_map);
 
+    // Blank tilemap: no data array, just dimensions
     expect(scene.make.tilemap).toHaveBeenCalledWith(
       expect.objectContaining({
-        data: expect.any(Array),
         tileWidth: 32,
         tileHeight: 32,
+        width: $game_map.width,
+        height: $game_map.height,
       }),
     );
-    expect(tilemap.addTilesetImage).toHaveBeenCalledWith($game_map.tilesetName);
-    expect(tilemap.createLayer).toHaveBeenCalledTimes(3);
+    expect(tilemap.addTilesetImage).toHaveBeenCalledWith(
+      $game_map.tilesetName,
+      $game_map.tilesetName,
+      32,
+      32,
+      0,
+      0,
+      384,
+    );
+    expect(tilemap.createBlankLayer).toHaveBeenCalledTimes(3);
+    expect(tilemap.putTileAt).not.toHaveBeenCalled();
+    for (const layer of layers) {
+      expect(layer.putTileAt).toHaveBeenCalled();
+    }
     expect(spriteset.layers.length).toBe(3);
     expect(layers.length).toBe(3);
   });
@@ -180,5 +213,14 @@ describe('Spriteset_Map', () => {
 
     expect(spriteset.panorama).toBeDefined();
     expect(scene.add.image).toHaveBeenCalledWith(0, 0, 'Clouds');
+  });
+
+  it('does not crash when scene is undefined', () => {
+    expect(() => new Spriteset_Map(undefined, $game_map)).not.toThrow();
+    const spriteset = new Spriteset_Map(undefined, $game_map);
+    expect(spriteset.layers.length).toBe(3);
+    expect(spriteset.characterSprites.length).toBe($game_map.events.size + 1);
+    expect(() => spriteset.update()).not.toThrow();
+    expect(() => spriteset.dispose()).not.toThrow();
   });
 });

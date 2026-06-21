@@ -55,7 +55,9 @@ export class Sprite {
       height: this.bitmap.height,
       set: (x: number, y: number, w: number, h: number) => this.setSrcRect(x, y, w, h),
     };
-    if (isRealPhaserScene(scene) && bitmap.textureKey !== undefined) {
+    if (scene == null) {
+      this._image = undefined;
+    } else if (isRealPhaserScene(scene) && bitmap.textureKey !== undefined) {
       this._image = (scene as { add: { image: (x: number, y: number, key: string) => unknown } }).add.image(0, 0, bitmap.textureKey);
     } else {
       this._image = (scene as { add: { image: (x: number, y: number, key?: string) => unknown } }).add.image(0, 0);

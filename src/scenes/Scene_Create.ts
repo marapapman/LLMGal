@@ -4,6 +4,8 @@ import { Game_System } from '../data/Game_System';
 import { Game_Party } from '../data/Game_Party';
 import { Game_Actors } from '../data/Game_Actors';
 import { SceneRegistry } from './scene-registry';
+import { Scene_Map } from './Scene_Map';
+import systemJson from '../../public/data/System.json';
 
 const REQUIRED_ATTR_SUM = 80;
 
@@ -31,8 +33,8 @@ export class Scene_Create extends Scene {
   private readonly _registry: SceneRegistry;
   private _createWindow?: Window_Create;
 
-  constructor(input: Input, system: Game_System, party: Game_Party, actors: Game_Actors, registry: SceneRegistry) {
-    super();
+  constructor(input: Input, system: Game_System, party: Game_Party, actors: Game_Actors, registry: SceneRegistry, phaserScene?: unknown) {
+    super(phaserScene);
     this._input = input;
     this._system = system;
     this._party = party;
@@ -81,7 +83,11 @@ export class Scene_Create extends Scene {
     actor.name = window.name;
     this._party.addActor(1);
     this._system.bgmPlay(null);
-    this._registry.$scene = null;
+    const sys = systemJson as Record<string, unknown>;
+    const startMapId = (sys.start_map_id as number) ?? 1;
+    const startX = (sys.start_x as number) ?? 0;
+    const startY = (sys.start_y as number) ?? 0;
+    this._registry.$scene = new Scene_Map(this._registry.graphics, startMapId, startX, startY, this.phaserScene);
   }
 
   dispose(): void {

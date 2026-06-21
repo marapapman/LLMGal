@@ -1,6 +1,6 @@
 import { Scene } from './Scene';
 import { Graphics } from '../rgss/Graphics';
-import { Spriteset_Map } from '../rgss/Spriteset_Map';
+import { Spriteset_Map } from '../systems/Spriteset_Map';
 import { Interpreter } from '../systems/Interpreter';
 import {
   $game_map,
@@ -14,13 +14,17 @@ import {
 export class Scene_Map extends Scene {
   private readonly _graphics: Graphics;
   private readonly _mapId: number;
+  private readonly _startX: number;
+  private readonly _startY: number;
   private _spriteset?: Spriteset_Map;
   private _interpreter?: Interpreter;
 
-  constructor(graphics: Graphics, mapId: number) {
-    super();
+  constructor(graphics: Graphics, mapId: number, startX = 0, startY = 0, phaserScene?: unknown) {
+    super(phaserScene);
     this._graphics = graphics;
     this._mapId = mapId;
+    this._startX = startX;
+    this._startY = startY;
   }
 
   get spriteset(): Spriteset_Map {
@@ -32,8 +36,8 @@ export class Scene_Map extends Scene {
 
   start(): void {
     $game_map.setup(this._mapId);
-    $game_player.moveto(0, 0);
-    this._spriteset = new Spriteset_Map();
+    $game_player.moveto(this._startX, this._startY);
+    this._spriteset = new Spriteset_Map(this.phaserScene, $game_map);
     this._interpreter = new Interpreter();
     $game_system.mapInterpreter = this._interpreter;
   }
@@ -81,7 +85,7 @@ export class Scene_Map extends Scene {
     }
     $game_player.performTransfer();
     this._spriteset?.dispose();
-    this._spriteset = new Spriteset_Map();
+    this._spriteset = new Spriteset_Map(this.phaserScene, $game_map);
   }
 
   private _handleMenu(): void {

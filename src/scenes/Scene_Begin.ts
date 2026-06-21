@@ -15,8 +15,8 @@ export class Scene_Begin extends Scene {
   private _backgroundVisible = false;
   private _storyText = '';
 
-  constructor(input: Input, system: Game_System, registry: SceneRegistry, party: Game_Party, actors: Game_Actors) {
-    super();
+  constructor(input: Input, system: Game_System, registry: SceneRegistry, party: Game_Party, actors: Game_Actors, phaserScene?: unknown) {
+    super(phaserScene);
     this._input = input;
     this._system = system;
     this._registry = registry;
@@ -39,7 +39,7 @@ export class Scene_Begin extends Scene {
 
   update(): void {
     if (this._input.trigger('C')) {
-      this._registry.$scene = new Scene_Create(this._input, this._system, this._party, this._actors, this._registry);
+      this._registry.$scene = new Scene_Create(this._input, this._system, this._party, this._actors, this._registry, this.phaserScene);
     }
   }
 

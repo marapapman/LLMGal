@@ -13,6 +13,10 @@ export class SceneRegistry {
     this._input = input;
   }
 
+  get graphics(): Graphics {
+    return this._graphics;
+  }
+
   get $scene(): Scene | null {
     return this._current;
   }

@@ -59,7 +59,7 @@ export class Scene_Title extends Scene {
     if (this._input.trigger('C')) {
       switch (this._commandWindow?.index) {
         case 0:
-          this._registry.$scene = new Scene_Begin(this._input, this._system, this._registry, this._party, this._actors);
+          this._registry.$scene = new Scene_Begin(this._input, this._system, this._registry, this._party, this._actors, this.phaserScene);
           break;
         case 2:
           this._registry.$scene = null;

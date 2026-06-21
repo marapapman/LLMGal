@@ -135,4 +135,14 @@ describe('Sprite_Character', () => {
 
     expect(spriteChar.sprite.visible).toBe(false);
   });
+
+  it('does not crash when scene is undefined', () => {
+    const character = new Game_Character();
+    character.moveto(5, 5);
+
+    expect(() => new Sprite_Character(undefined, character)).not.toThrow();
+    const spriteChar = new Sprite_Character(undefined, character);
+    expect(() => spriteChar.update()).not.toThrow();
+    expect(() => spriteChar.dispose()).not.toThrow();
+  });
 });

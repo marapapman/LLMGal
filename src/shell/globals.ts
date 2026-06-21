@@ -118,3 +118,16 @@ export function initGlobals(
   $game_screen = new Game_Screen();
   $data_common_events = [];
 }
+
+/**
+ * 延迟初始化 $game_map / $game_player，避免与 data/map 模块的循环依赖。
+ * 在进入 Scene_Map 前调用。
+ */
+export async function ensureMapGlobals(): Promise<void> {
+  if (!$game_map) {
+    const { Game_Map } = await import('../data/map/Game_Map');
+    const { Game_Player } = await import('../data/map/Game_Player');
+    $game_map = new Game_Map();
+    $game_player = new Game_Player();
+  }
+}

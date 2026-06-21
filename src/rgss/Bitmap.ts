@@ -115,12 +115,17 @@ export class Bitmap {
   constructor(a: number | string, b?: unknown) {
     if (typeof a === 'string') {
       this._scene = b;
-      const texture = (this._scene as { textures: { get: (k: string) => { getSourceImage: () => { width: number; height: number } } } }).textures.get(a);
-      const source = texture.getSourceImage();
-      this.width = source.width;
-      this.height = source.height;
-      if (isRealPhaserScene(this._scene)) {
-        this.textureKey = a;
+      if (b == null) {
+        this.width = 1;
+        this.height = 1;
+      } else {
+        const texture = (this._scene as { textures: { get: (k: string) => { getSourceImage: () => { width: number; height: number } } } }).textures.get(a);
+        const source = texture.getSourceImage();
+        this.width = source.width;
+        this.height = source.height;
+        if (isRealPhaserScene(this._scene)) {
+          this.textureKey = a;
+        }
       }
     } else {
       this.width = a;

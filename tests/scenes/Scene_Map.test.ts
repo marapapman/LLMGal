@@ -12,7 +12,7 @@ import { Game_Actors } from '../../src/data/Game_Actors';
 import { Game_Party } from '../../src/data/Game_Party';
 import { Input } from '../../src/rgss/Input';
 import { Graphics } from '../../src/rgss/Graphics';
-import { Spriteset_Map } from '../../src/rgss/Spriteset_Map';
+import { Spriteset_Map } from '../../src/systems/Spriteset_Map';
 import actorsJson from '../../public/data/Actors.json';
 import {
   $game_map,

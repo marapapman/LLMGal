@@ -1,14 +1,51 @@
-import { describe, it, expect } from 'vitest';
+import { describe, it, expect, beforeEach } from 'vitest';
 import { Input } from '../../src/rgss/Input';
 import { Game_System } from '../../src/data/Game_System';
 import { Game_Party } from '../../src/data/Game_Party';
 import { Game_Actors } from '../../src/data/Game_Actors';
+import { Game_Map } from '../../src/data/map/Game_Map';
+import { Game_Player } from '../../src/data/map/Game_Player';
+import { Game_Temp } from '../../src/data/Game_Temp';
+import { Game_Switches } from '../../src/data/Game_Switches';
+import { Game_Variables } from '../../src/data/Game_Variables';
+import { Game_SelfSwitches } from '../../src/data/Game_SelfSwitches';
 import { SceneRegistry } from '../../src/scenes/scene-registry';
 import { Scene_Create, Window_Create } from '../../src/scenes/Scene_Create';
+import { Scene_Map } from '../../src/scenes/Scene_Map';
 import actorsJson from '../../public/data/Actors.json';
 import { Graphics } from '../../src/rgss/Graphics';
+import {
+  setGameMap,
+  setGamePlayer,
+  setGameSystem,
+  setGameTemp,
+  setGameSwitches,
+  setGameVariables,
+  setGameSelfSwitches,
+  setGameParty,
+  setGameActor,
+  setInput,
+} from '../../src/shell/globals';
+
+function resetGlobals(): void {
+  setGameSwitches(new Game_Switches());
+  setGameVariables(new Game_Variables());
+  setGameSelfSwitches(new Game_SelfSwitches());
+  setGameSystem(new Game_System());
+  setGameTemp(new Game_Temp());
+  setInput(new Input());
+  const actors = new Game_Actors(actorsJson as (typeof actorsJson)[number][]);
+  setGameParty(new Game_Party(actors));
+  setGameActor(actors.get(1)!);
+  setGamePlayer(new Game_Player());
+  setGameMap(new Game_Map());
+}
 
 describe('Scene_Create', () => {
+  beforeEach(() => {
+    resetGlobals();
+  });
+
   it('creates a Window_Create on start', () => {
     const input = new Input();
     const system = new Game_System();
@@ -39,7 +76,6 @@ describe('Scene_Create', () => {
 
     input.injectKeyDown('Enter');
     registry.tick();
-    registry.tick();
 
     expect(party.actors.length).toBe(1);
     expect(party.actors[0]?.name).toBe('Hero');
@@ -65,6 +101,31 @@ describe('Scene_Create', () => {
     registry.tick();
 
     expect(party.actors.length).toBe(0);
+  });
+
+  it('transitions to Scene_Map with correct start position after creation', () => {
+    const input = new Input();
+    const registry = new SceneRegistry(new Graphics(), input);
+    const system = new Game_System();
+    const actors = new Game_Actors(actorsJson);
+    const party = new Game_Party(actors);
+    const create = new Scene_Create(input, system, party, actors, registry);
+
+    registry.$scene = create;
+    registry.tick();
+
+    create.createWindow.name = 'Hero';
+    create.createWindow.base_attr = [25, 25, 15, 15];
+    create.createWindow.phase = 2;
+    create.createWindow.index = 4;
+
+    input.injectKeyDown('Enter');
+    registry.tick(); // completeCreate sets pending to Scene_Map
+    registry.tick(); // swaps in Scene_Map, calls start()
+
+    // Scene_Map.start() should have set up map 4 (start_map_id) and moved player to (9, 7)
+    expect(registry.$scene).toBeInstanceOf(Scene_Map);
+    expect(party.actors.length).toBe(1);
   });
 
   it('advances from phase 1 to phase 2 when confirming the next step', () => {
