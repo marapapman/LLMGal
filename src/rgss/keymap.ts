@@ -27,6 +27,9 @@ export const keymap: Record<string, string> = {
   ControlRight: 'CTRL',
   AltLeft: 'ALT',
   AltRight: 'ALT',
+
+  // Editing keys
+  Backspace: 'BACKSPACE',
 };
 
 export const rmxpKeys = Array.from(new Set(Object.values(keymap)));

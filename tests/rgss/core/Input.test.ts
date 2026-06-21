@@ -41,4 +41,28 @@ describe('Input', () => {
     input.update();
     expect(input.trigger(':C')).toBe(true);
   });
+
+  it('reports raw key triggers for letter keys without keymap symbol interference', () => {
+    const input = new Input();
+    input.injectKeyDown('KeyH');
+    input.update();
+    expect(input.triggerRaw('KeyH')).toBe(true);
+    expect(input.pressRaw('KeyH')).toBe(true);
+    expect(input.trigger('X')).toBe(false);
+
+    input.update();
+    expect(input.triggerRaw('KeyH')).toBe(false);
+    expect(input.pressRaw('KeyH')).toBe(true);
+
+    input.injectKeyUp('KeyH');
+    input.update();
+    expect(input.pressRaw('KeyH')).toBe(false);
+  });
+
+  it('reports raw triggers for keys not in keymap', () => {
+    const input = new Input();
+    input.injectKeyDown('KeyB');
+    input.update();
+    expect(input.triggerRaw('KeyB')).toBe(true);
+  });
 });

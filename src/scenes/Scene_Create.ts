@@ -10,6 +10,10 @@ import { Sprite } from '../rgss/Sprite';
 import systemJson from '../../public/data/System.json';
 
 const REQUIRED_ATTR_SUM = 80;
+const MAX_NAME_LENGTH = 8;
+const ITEM_COUNT = 6;
+const ITEM_START_Y = 100;
+const ITEM_SPACING = 40;
 
 interface PhaserText {
   destroy(): void;
@@ -18,8 +22,6 @@ interface PhaserText {
 
 export class Window_Create {
   index = 0;
-  phase = 1;
-  gender = 0;
   base_attr = [20, 20, 20, 20];
   name = '';
 
@@ -40,10 +42,7 @@ export class Scene_Create extends Scene {
   private readonly _registry: SceneRegistry;
   private _createWindow?: Window_Create;
   private _bgSprite?: Sprite;
-  private _phaseText?: PhaserText;
-  private _nameText?: PhaserText;
-  private _attrTexts: PhaserText[] = [];
-  private _confirmText?: PhaserText;
+  private _itemTexts: PhaserText[] = [];
   private _indexIndicators: PhaserText[] = [];
 
   constructor(input: Input, system: Game_System, party: Game_Party, actors: Game_Actors, registry: SceneRegistry, phaserScene?: unknown) {
@@ -71,36 +70,16 @@ export class Scene_Create extends Scene {
       this._bgSprite = new Sprite(this.phaserScene, bgBitmap);
       this._bgSprite.x = 0;
       this._bgSprite.y = 0;
-      this._phaseText = scene.add.text(200, 30, '阶段1：输入名字', {
-        fontFamily: 'Arial',
-        fontSize: '28px',
-        color: '#FFFF00',
-      });
-      this._nameText = scene.add.text(200, 100, '名字：', {
-        fontFamily: 'Arial',
-        fontSize: '24px',
-        color: '#FFFFFF',
-      });
-      const attrNames = ['攻', '防', '精', '敏'];
-      for (let i = 0; i < 4; i++) {
-        const txt = scene.add.text(200, 150 + i * 40, `${attrNames[i]}：20`, {
+      const labels = this._buildLabels();
+      for (let i = 0; i < ITEM_COUNT; i++) {
+        const y = ITEM_START_Y + i * ITEM_SPACING;
+        const txt = scene.add.text(200, y, labels[i], {
           fontFamily: 'Arial',
           fontSize: '24px',
           color: '#FFFFFF',
         });
-        this._attrTexts.push(txt);
-      }
-      this._confirmText = scene.add.text(200, 350, '[确认]', {
-        fontFamily: 'Arial',
-        fontSize: '24px',
-        color: '#CCCCCC',
-      });
-      for (let i = 0; i < 5; i++) {
-        let y: number;
-        if (i === 0) y = 100;
-        else if (i < 4) y = 150 + (i - 1) * 40;
-        else y = 350;
-        const ind = scene.add.text(170, y, '▶', {
+        this._itemTexts.push(txt);
+        const ind = scene.add.text(170, y, i === 0 ? '▶' : '', {
           fontFamily: 'Arial',
           fontSize: '20px',
           color: '#FFFF00',
@@ -115,57 +94,79 @@ export class Scene_Create extends Scene {
     if (!this._createWindow) return;
 
     const w = this._createWindow;
-    const itemMax = w.phase === 1 ? 4 : 5;
 
     if (this._input.trigger('DOWN')) {
-      w.index = (w.index + 1) % itemMax;
+      w.index = (w.index + 1) % ITEM_COUNT;
     } else if (this._input.trigger('UP')) {
-      w.index = (w.index - 1 + itemMax) % itemMax;
+      w.index = (w.index - 1 + ITEM_COUNT) % ITEM_COUNT;
+    }
+
+    if (w.index === 0) {
+      this._updateNameInput(w);
+    } else if (w.index >= 1 && w.index <= 4) {
+      this._updateAttributeInput(w);
     }
 
     this._syncPhaserUi();
 
-    if (!this._input.trigger('C')) {
-      return;
-    }
-
-    if (w.phase === 1 && w.index === 3) {
-      w.phase = 2;
-      w.index = 0;
-      this._syncPhaserUi();
-      return;
-    }
-
-    if (w.phase === 2 && w.index === 4) {
+    if (w.index === 5 && this._input.trigger('C')) {
       this.completeCreate();
+    }
+  }
+
+  private _buildLabels(): [string, string, string, string, string, string] {
+    const w = this._createWindow;
+    const name = w?.name ? w.name : '（未输入）';
+    return [
+      `名字：${name}`,
+      `攻：${w?.base_attr[0] ?? 20}`,
+      `防：${w?.base_attr[1] ?? 20}`,
+      `精：${w?.base_attr[2] ?? 20}`,
+      `敏：${w?.base_attr[3] ?? 20}`,
+      '[确认]',
+    ];
+  }
+
+  private _updateNameInput(w: Window_Create): void {
+    for (let i = 0; i < 26; i++) {
+      const code = `Key${String.fromCharCode(65 + i)}`;
+      if (this._input.triggerRaw(code) && w.name.length < MAX_NAME_LENGTH) {
+        w.name += String.fromCharCode(65 + i);
+      }
+    }
+    if (this._input.trigger('BACKSPACE')) {
+      w.name = w.name.slice(0, -1);
+    }
+  }
+
+  private _updateAttributeInput(w: Window_Create): void {
+    const attrIndex = w.index - 1;
+    if (this._input.trigger('LEFT')) {
+      w.base_attr[attrIndex] = Math.max(0, w.base_attr[attrIndex] - 1);
+    } else if (this._input.trigger('RIGHT')) {
+      w.base_attr[attrIndex] = w.base_attr[attrIndex] + 1;
     }
   }
 
   private _syncPhaserUi(): void {
     if (!this._createWindow || !isRealPhaserScene(this.phaserScene)) return;
     const w = this._createWindow;
-    if (this._phaseText) {
-      this._phaseText.setText(w.phase === 1 ? '阶段1：输入名字' : '阶段2：分配属性');
-    }
-    if (this._nameText) {
-      this._nameText.setText(`名字：${w.name || '（未输入）'}`);
-    }
-    const attrNames = ['攻', '防', '精', '敏'];
-    for (let i = 0; i < 4; i++) {
-      if (this._attrTexts[i]) {
-        this._attrTexts[i].setText(`${attrNames[i]}：${w.base_attr[i]}`);
+    const labels = this._buildLabels();
+    for (let i = 0; i < ITEM_COUNT; i++) {
+      if (this._itemTexts[i]) {
+        this._itemTexts[i].setText(labels[i]);
       }
-    }
-    const itemMax = w.phase === 1 ? 4 : 5;
-    for (let i = 0; i < 5; i++) {
       if (this._indexIndicators[i]) {
-        this._indexIndicators[i].setText(i === w.index && i < itemMax ? '▶' : '');
+        this._indexIndicators[i].setText(i === w.index ? '▶' : '');
       }
     }
   }
 
   private completeCreate(): void {
     const window = this._createWindow!;
+    if (window.name.length === 0) {
+      return;
+    }
     if (window.attr_sum !== REQUIRED_ATTR_SUM) {
       return;
     }
@@ -187,14 +188,8 @@ export class Scene_Create extends Scene {
     this._createWindow = undefined;
     this._bgSprite?.dispose();
     this._bgSprite = undefined;
-    this._phaseText?.destroy();
-    this._phaseText = undefined;
-    this._nameText?.destroy();
-    this._nameText = undefined;
-    this._attrTexts.forEach(t => t.destroy());
-    this._attrTexts = [];
-    this._confirmText?.destroy();
-    this._confirmText = undefined;
+    this._itemTexts.forEach(t => t.destroy());
+    this._itemTexts = [];
     this._indexIndicators.forEach(t => t.destroy());
     this._indexIndicators = [];
   }

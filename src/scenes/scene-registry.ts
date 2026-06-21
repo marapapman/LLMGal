@@ -33,7 +33,6 @@ export class SceneRegistry {
       this._pending = undefined;
       this._current?.start();
       this._graphics.transition(10);
-      this._input.clear();
     }
     this._graphics.update();
     this._input.update();

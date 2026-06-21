@@ -14,6 +14,10 @@ describe('keymap', () => {
     expect(keymap['ArrowDown']).toBe('DOWN');
   });
 
+  it('maps Backspace to BACKSPACE', () => {
+    expect(keymap['Backspace']).toBe('BACKSPACE');
+  });
+
   it('covers the required RMXP symbols', () => {
     const required = [
       'A', 'B', 'C', 'X', 'Y', 'Z',
