@@ -47,6 +47,9 @@ export class Scene_Title extends Scene {
       this._sprite = new Sprite(this.phaserScene, titleBitmap);
     }
     this._commandWindow = new WindowCommand(224, 288, 192, 128, TITLE_COMMANDS);
+    if (this.phaserScene) {
+      this._commandWindow.bindScene(this.phaserScene);
+    }
     this._commandWindow.disable_item(1);
     this._system.bgmPlay(this._titleBgm);
   }

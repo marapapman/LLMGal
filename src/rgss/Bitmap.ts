@@ -1,5 +1,11 @@
 export type Color = string;
 
+export function isRealPhaserScene(scene: unknown): boolean {
+  if (scene === null || typeof scene !== 'object') return false;
+  const s = scene as Record<string, unknown>;
+  return typeof s.add === 'object' && s.add !== null && typeof (s.add as Record<string, unknown>).image === 'function' && s.sys !== undefined;
+}
+
 export interface TextOp {
   x: number;
   y: number;
@@ -97,6 +103,7 @@ function hslToRgb(h: number, s: number, l: number): [number, number, number] {
 export class Bitmap {
   width: number;
   height: number;
+  textureKey?: string;
   textOps: TextOp[] = [];
   private _pixels: Uint8ClampedArray;
   private _disposed = false;
@@ -112,6 +119,9 @@ export class Bitmap {
       const source = texture.getSourceImage();
       this.width = source.width;
       this.height = source.height;
+      if (isRealPhaserScene(this._scene)) {
+        this.textureKey = a;
+      }
     } else {
       this.width = a;
       this.height = (b as number | undefined) ?? a;

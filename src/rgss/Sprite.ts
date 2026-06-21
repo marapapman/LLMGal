@@ -1,4 +1,4 @@
-import { Bitmap } from './Bitmap';
+import { Bitmap, isRealPhaserScene } from './Bitmap';
 import { Viewport } from './Viewport';
 
 export interface ColorFilter {
@@ -18,20 +18,20 @@ export interface ToneFilter {
 export class Sprite {
   bitmap: Bitmap;
   viewport?: Viewport;
-  x = 0;
-  y = 0;
+  private _x = 0;
+  private _y = 0;
   private _z = 0;
   ox = 0;
   oy = 0;
-  zoom_x = 1;
-  zoom_y = 1;
+  private _zoom_x = 1;
+  private _zoom_y = 1;
   angle = 0;
   mirror = false;
-  opacity = 255;
+  private _opacity = 255;
   bush_depth = 0;
   color: ColorFilter = { r: 0, g: 0, b: 0, a: 0 };
   tone: ToneFilter = { r: 0, g: 0, b: 0, gray: 0 };
-  visible = true;
+  private _visible = true;
   flashDuration = 0;
   flashColor = '#FFFFFF';
   private _image: unknown;
@@ -39,9 +39,31 @@ export class Sprite {
   constructor(scene: unknown, bitmap: Bitmap, viewport?: Viewport) {
     this.bitmap = bitmap;
     this.viewport = viewport;
-    this._image = (scene as { add: { image: (x: number, y: number, key?: string) => unknown } }).add.image(0, 0);
+    if (isRealPhaserScene(scene) && bitmap.textureKey !== undefined) {
+      this._image = (scene as { add: { image: (x: number, y: number, key: string) => unknown } }).add.image(0, 0, bitmap.textureKey);
+    } else {
+      this._image = (scene as { add: { image: (x: number, y: number, key?: string) => unknown } }).add.image(0, 0);
+    }
     if (viewport) viewport.add(this);
     this.applyAll();
+  }
+
+  get x(): number {
+    return this._x;
+  }
+
+  set x(value: number) {
+    this._x = value;
+    this.applyPosition();
+  }
+
+  get y(): number {
+    return this._y;
+  }
+
+  set y(value: number) {
+    this._y = value;
+    this.applyPosition();
   }
 
   get z(): number {
@@ -51,6 +73,42 @@ export class Sprite {
   set z(value: number) {
     this._z = value;
     this.applyDepth();
+  }
+
+  get zoom_x(): number {
+    return this._zoom_x;
+  }
+
+  set zoom_x(value: number) {
+    this._zoom_x = value;
+    this.applyScale();
+  }
+
+  get zoom_y(): number {
+    return this._zoom_y;
+  }
+
+  set zoom_y(value: number) {
+    this._zoom_y = value;
+    this.applyScale();
+  }
+
+  get opacity(): number {
+    return this._opacity;
+  }
+
+  set opacity(value: number) {
+    this._opacity = value;
+    this.applyVisibility();
+  }
+
+  get visible(): boolean {
+    return this._visible;
+  }
+
+  set visible(value: boolean) {
+    this._visible = value;
+    this.applyVisibility();
   }
 
   applyAll(): void {

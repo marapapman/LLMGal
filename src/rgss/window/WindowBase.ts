@@ -1,4 +1,4 @@
-import { Bitmap } from '../Bitmap';
+import { Bitmap, isRealPhaserScene } from '../Bitmap';
 import { Sprite } from '../Sprite';
 
 const BACKGROUND_CENTER = '#000000';
@@ -6,6 +6,37 @@ const BACKGROUND_EDGE = '#1a1a1a';
 const BACKGROUND_CORNER = '#333333';
 const BORDER_COLOR = '#FFFFFF';
 const CURSOR_FILL = '#FFFFFF';
+
+interface PhaserContainer {
+  add: (child: unknown) => void;
+  removeAll: (destroy?: boolean) => void;
+  destroy: () => void;
+}
+
+interface PhaserGraphics {
+  fillStyle: (color: number, alpha?: number) => unknown;
+  fillRect: (x: number, y: number, width: number, height: number) => unknown;
+  clear: () => unknown;
+  destroy: () => void;
+}
+
+interface PhaserText {
+  destroy: () => void;
+}
+
+function parseHexColor(color: string): number {
+  const normalized = color.startsWith('#') ? color.slice(1) : color;
+  if (normalized.length === 3) {
+    const r = parseInt(normalized[0] + normalized[0], 16);
+    const g = parseInt(normalized[1] + normalized[1], 16);
+    const b = parseInt(normalized[2] + normalized[2], 16);
+    return (r << 16) | (g << 8) | b;
+  }
+  if (normalized.length === 6) {
+    return parseInt(normalized, 16);
+  }
+  return 0;
+}
 
 export class WindowBase {
   x: number;
@@ -16,6 +47,10 @@ export class WindowBase {
   cursor_rect = { x: 0, y: 0, width: 0, height: 0 };
   private _disposed = false;
   private _sprites: Sprite[] = [];
+  private _scene?: unknown;
+  private _container?: PhaserContainer;
+  private _graphics?: PhaserGraphics;
+  private _textObjects: PhaserText[] = [];
 
   constructor(x: number, y: number, width: number, height: number) {
     this.x = x;
@@ -29,21 +64,76 @@ export class WindowBase {
     return this._disposed;
   }
 
+  bindScene(scene: unknown): void {
+    if (!isRealPhaserScene(scene) || this._container) return;
+    this._scene = scene;
+    this._container = (scene as { add: { container: (x: number, y: number) => PhaserContainer } }).add.container(this.x, this.y);
+    this._graphics = (scene as { add: { graphics: () => PhaserGraphics } }).add.graphics();
+    this._container.add(this._graphics);
+    this.refresh();
+  }
+
   dispose(): void {
     this._disposed = true;
     this.contents.dispose();
     this._sprites.forEach(sprite => sprite.dispose());
     this._sprites = [];
+    this._textObjects.forEach(text => text.destroy());
+    this._textObjects = [];
+    this._graphics?.destroy();
+    this._graphics = undefined;
+    this._container?.destroy();
+    this._container = undefined;
+    this._scene = undefined;
   }
 
   update(): void {
-    // Update cursor animation, etc.
+    this._syncPhaserBackground();
   }
 
   refresh(): void {
     this.contents.clear();
     this.draw_background();
     this.draw_border();
+    this._syncPhaserBackground();
+    this._syncPhaserText();
+  }
+
+  private _syncPhaserBackground(): void {
+    if (!this._graphics) return;
+    this._graphics.clear();
+
+    // Solid background.
+    this._graphics.fillStyle(parseHexColor(BACKGROUND_CENTER), 0.9);
+    this._graphics.fillRect(0, 0, this.width, this.height);
+
+    // Border.
+    this._graphics.fillStyle(parseHexColor(BORDER_COLOR), 1);
+    this._graphics.fillRect(0, 0, this.width, 2);
+    this._graphics.fillRect(0, this.height - 2, this.width, 2);
+    this._graphics.fillRect(0, 0, 2, this.height);
+    this._graphics.fillRect(this.width - 2, 0, 2, this.height);
+
+    // Cursor rect.
+    if (this.cursor_rect.width > 0 && this.cursor_rect.height > 0) {
+      this._graphics.fillStyle(parseHexColor(CURSOR_FILL), 0.5);
+      this._graphics.fillRect(this.cursor_rect.x + 16, this.cursor_rect.y + 16, this.cursor_rect.width, this.cursor_rect.height);
+    }
+  }
+
+  private _syncPhaserText(): void {
+    if (!this._container || !this._scene) return;
+    this._textObjects.forEach(text => text.destroy());
+    this._textObjects = [];
+    for (const op of this.contents.textOps) {
+      const text = (this._scene as { add: { text: (x: number, y: number, content: string, style?: unknown) => PhaserText } }).add.text(op.x + 16, op.y + 16, op.text, {
+        fontFamily: 'Arial',
+        fontSize: '24px',
+        color: '#FFFFFF',
+      });
+      this._textObjects.push(text);
+      this._container.add(text);
+    }
   }
 
   protected draw_background(): void {
@@ -90,6 +180,7 @@ export class WindowBase {
 
   draw_text(x: number, y: number, width: number, height: number, text: string, options?: Record<string, unknown>): void {
     this.contents.draw_text(x, y, width, height, text, options);
+    this._syncPhaserText();
   }
 
   draw_icon(_x: number, _y: number, _icon_index: number): void {
