@@ -40,4 +40,33 @@ describe('Scene_Begin', () => {
 
     expect(registry.$scene).toBeInstanceOf(Scene_Create);
   });
+
+  it('dispose cleans up without error', () => {
+    const input = new Input();
+    const system = new Game_System();
+    const registry = new SceneRegistry(new Graphics(), input);
+    const actors = new Game_Actors(actorsJson);
+    const party = new Game_Party(actors);
+    const begin = new Scene_Begin(input, system, registry, party, actors);
+
+    begin.start();
+    expect(() => begin.dispose()).not.toThrow();
+    expect(begin.backgroundVisible).toBe(false);
+    expect(begin.storyText).toBe('');
+  });
+
+  it('works without phaserScene (no rendering, pure logic)', () => {
+    const input = new Input();
+    const system = new Game_System();
+    const registry = new SceneRegistry(new Graphics(), input);
+    const actors = new Game_Actors(actorsJson);
+    const party = new Game_Party(actors);
+    const begin = new Scene_Begin(input, system, registry, party, actors);
+
+    begin.start();
+    expect(begin.backgroundVisible).toBe(true);
+    expect(begin.storyText).toBe('很久很久以前……');
+    begin.dispose();
+    expect(begin.backgroundVisible).toBe(false);
+  });
 });

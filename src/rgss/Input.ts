@@ -22,6 +22,13 @@ export class Input {
     this.pendingUp.push(code);
   }
 
+  clear(): void {
+    this.pendingDown = [];
+    this.pendingUp = [];
+    this.previous = new Set();
+    this.current = new Set();
+  }
+
   bindPhaser(keyboard: PhaserKeyboardLike): void {
     keyboard.on('keydown', (event: KeyboardEvent) => this.injectKeyDown(event.code));
     keyboard.on('keyup', (event: KeyboardEvent) => this.injectKeyUp(event.code));

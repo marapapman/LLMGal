@@ -146,4 +146,77 @@ describe('Scene_Create', () => {
     expect(create.createWindow.phase).toBe(2);
     expect(create.createWindow.index).toBe(0);
   });
+
+  it('moves index down with DOWN key', () => {
+    const input = new Input();
+    const registry = new SceneRegistry(new Graphics(), input);
+    const system = new Game_System();
+    const actors = new Game_Actors(actorsJson);
+    const party = new Game_Party(actors);
+    const create = new Scene_Create(input, system, party, actors, registry);
+
+    registry.$scene = create;
+    registry.tick();
+
+    expect(create.createWindow.index).toBe(0);
+
+    input.injectKeyDown('ArrowDown');
+    registry.tick();
+    input.injectKeyUp('ArrowDown');
+    registry.tick();
+    expect(create.createWindow.index).toBe(1);
+
+    input.injectKeyDown('ArrowDown');
+    registry.tick();
+    input.injectKeyUp('ArrowDown');
+    registry.tick();
+    expect(create.createWindow.index).toBe(2);
+  });
+
+  it('moves index up with UP key', () => {
+    const input = new Input();
+    const registry = new SceneRegistry(new Graphics(), input);
+    const system = new Game_System();
+    const actors = new Game_Actors(actorsJson);
+    const party = new Game_Party(actors);
+    const create = new Scene_Create(input, system, party, actors, registry);
+
+    registry.$scene = create;
+    registry.tick();
+
+    create.createWindow.index = 2;
+    input.injectKeyDown('ArrowUp');
+    registry.tick();
+    expect(create.createWindow.index).toBe(1);
+  });
+
+  it('wraps index from 0 to last item with UP key', () => {
+    const input = new Input();
+    const registry = new SceneRegistry(new Graphics(), input);
+    const system = new Game_System();
+    const actors = new Game_Actors(actorsJson);
+    const party = new Game_Party(actors);
+    const create = new Scene_Create(input, system, party, actors, registry);
+
+    registry.$scene = create;
+    registry.tick();
+
+    // Phase 1 has 4 items (0-3)
+    expect(create.createWindow.index).toBe(0);
+    input.injectKeyDown('ArrowUp');
+    registry.tick();
+    expect(create.createWindow.index).toBe(3);
+  });
+
+  it('dispose cleans up without error', () => {
+    const input = new Input();
+    const registry = new SceneRegistry(new Graphics(), input);
+    const system = new Game_System();
+    const actors = new Game_Actors(actorsJson);
+    const party = new Game_Party(actors);
+    const create = new Scene_Create(input, system, party, actors, registry);
+
+    create.start();
+    expect(() => create.dispose()).not.toThrow();
+  });
 });
