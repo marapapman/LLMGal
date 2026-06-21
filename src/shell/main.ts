@@ -1,14 +1,21 @@
 import Phaser from 'phaser';
+import { BootScene } from './BootScene';
 
-const config: Phaser.Types.Core.GameConfig = {
-  type: Phaser.AUTO,
-  width: 640,
-  height: 480,
-  parent: 'game',
-  scale: {
-    mode: Phaser.Scale.FIT,
-  },
-  scene: [],
-};
+export function createGameConfig(): Phaser.Types.Core.GameConfig {
+  return {
+    type: Phaser.AUTO,
+    width: 640,
+    height: 480,
+    parent: 'game',
+    scale: {
+      mode: Phaser.Scale.FIT,
+    },
+    scene: [BootScene],
+  };
+}
 
-new Phaser.Game(config);
+export function startGame(): Phaser.Game {
+  return new Phaser.Game(createGameConfig());
+}
+
+startGame();
