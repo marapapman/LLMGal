@@ -151,22 +151,30 @@ export class Sprite {
 
   applyCrop(): void {
     if (!this._image) return;
+    const sr = this.src_rect;
+    const bw = this.bitmap.width;
+    const bh = this.bitmap.height;
+    if (bw === 0 || bh === 0) return;
+    // 全图显示时不裁切
+    if (sr.width >= bw && sr.height >= bh) return;
+    // 用Phaser texture frame裁切
     const img = this._image as {
-      setCrop?: (x: number, y: number, width: number, height: number) => void;
+      texture?: { get?: (key: string) => unknown; add?: (key: string, sourceIndex: number, x: number, y: number, w: number, h: number) => unknown; has?: (key: string) => boolean };
+      setFrame?: (key: string | unknown) => void;
       setDisplaySize?: (w: number, h: number) => void;
     };
-    if (typeof img.setCrop === 'function' && this.bitmap.width > 0 && this.bitmap.height > 0) {
-      const bw = this.bitmap.width;
-      const bh = this.bitmap.height;
-      img.setCrop(
-        this.src_rect.x / bw,
-        this.src_rect.y / bh,
-        this.src_rect.width / bw,
-        this.src_rect.height / bh,
-      );
-      if (typeof img.setDisplaySize === 'function') {
-        img.setDisplaySize(this.src_rect.width, this.src_rect.height);
+    if (img.texture && typeof (img.texture as { has?: (k: string) => boolean }).has === 'function' && typeof img.setFrame === 'function') {
+      const frameKey = `f_${sr.x}_${sr.y}_${sr.width}_${sr.height}`;
+      const tex = img.texture as { has: (k: string) => boolean; add: (k: string, s: number, x: number, y: number, w: number, h: number) => unknown };
+      if (!tex.has(frameKey)) {
+        try { tex.add(frameKey, 0, sr.x, sr.y, sr.width, sr.height); } catch { /* exists */ }
       }
+      try { img.setFrame(frameKey); } catch { /* skip */ }
+      return;
+    }
+    // fallback
+    if (typeof (img as { setDisplaySize?: (w: number, h: number) => void }).setDisplaySize === 'function') {
+      (img as { setDisplaySize: (w: number, h: number) => void }).setDisplaySize(sr.width, sr.height);
     }
   }
 
