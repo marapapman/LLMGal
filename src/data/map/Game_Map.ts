@@ -181,6 +181,14 @@ export class Game_Map {
     return this._mapData?.encounter_step ?? 30;
   }
 
+  get encounterList(): unknown[] {
+    return this._mapData?.encounter_list ?? [];
+  }
+
+  toJSON(): unknown {
+    return { mapId: this._mapId };
+  }
+
   update(): void {
     if (this.needRefresh) {
       this._buildEvents();

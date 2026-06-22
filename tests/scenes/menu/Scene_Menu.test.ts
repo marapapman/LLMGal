@@ -14,6 +14,7 @@ import { Game_Player } from '../../../src/data/map/Game_Player';
 import { SceneRegistry } from '../../../src/scenes/scene-registry';
 import { Scene_Map } from '../../../src/scenes/Scene_Map';
 import { Scene_Menu } from '../../../src/scenes/menu/Scene_Menu';
+import { Scene_Save } from '../../../src/scenes/menu/Scene_Save';
 import actorsJson from '../../../public/data/Actors.json';
 import {
   $game_temp,
@@ -58,7 +59,7 @@ describe('Scene_Menu', () => {
 
   it('opens from Scene_Map when B is pressed and clears menuCalling when B is pressed again', () => {
     const registry = new SceneRegistry(new Graphics(), $input);
-    const mapScene = new Scene_Map(registry.graphics, 1, 0, 0);
+    const mapScene = new Scene_Map(registry.graphics, 1, 0, 0, undefined, registry);
     registry.$scene = mapScene;
     registry.tick();
 
@@ -87,5 +88,18 @@ describe('Scene_Menu', () => {
     expect(menu.commandWindow.get_command_name(3)).toBe('状态');
     expect(menu.commandWindow.get_command_name(4)).toBe('存档');
     expect(menu.commandWindow.get_command_name(5)).toBe('退出');
+  });
+
+  it('opens the save scene when selecting 存档 and pressing C', () => {
+    const registry = new SceneRegistry(new Graphics(), $input);
+    const menu = new Scene_Menu($input, registry, $game_party, $game_actors);
+    registry.$scene = menu;
+    registry.tick();
+
+    menu.commandWindow.index = 4;
+    $input.injectKeyDown('Enter');
+    registry.tick();
+
+    expect(registry.$scene).toBeInstanceOf(Scene_Save);
   });
 });

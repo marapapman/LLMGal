@@ -177,6 +177,7 @@ export class Game_Event extends Game_Character {
   }
 
   checkEventTriggerAuto(): void {
+    if (!$game_player) return;
     if (
       (this._trigger === 1 || this._trigger === 2) &&
       this._x === $game_player.x &&

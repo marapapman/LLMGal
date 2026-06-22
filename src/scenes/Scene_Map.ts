@@ -2,11 +2,16 @@ import { Scene } from './Scene';
 import { Graphics } from '../rgss/Graphics';
 import { Spriteset_Map } from '../systems/Spriteset_Map';
 import { Interpreter } from '../systems/Interpreter';
+import { SceneRegistry } from './scene-registry';
+import { Scene_Menu } from './menu/Scene_Menu';
+import { Scene_Battle } from './battle/Scene_Battle';
 import {
   $game_map,
   $game_player,
   $game_system,
   $game_temp,
+  $game_party,
+  $game_actors,
   $input,
   type EventCommand,
 } from '../shell/globals';
@@ -18,13 +23,15 @@ export class Scene_Map extends Scene {
   private readonly _startY: number;
   private _spriteset?: Spriteset_Map;
   private _interpreter?: Interpreter;
+  private readonly _registry?: SceneRegistry;
 
-  constructor(graphics: Graphics, mapId: number, startX = 0, startY = 0, phaserScene?: unknown) {
+  constructor(graphics: Graphics, mapId: number, startX = 0, startY = 0, phaserScene?: unknown, registry?: SceneRegistry) {
     super(phaserScene);
     this._graphics = graphics;
     this._mapId = mapId;
     this._startX = startX;
     this._startY = startY;
+    this._registry = registry;
   }
 
   get spriteset(): Spriteset_Map {
@@ -53,6 +60,23 @@ export class Scene_Map extends Scene {
     this._spriteset?.update();
     this._handleTransfer();
     this._handleMenu();
+    this._handleSceneCalls();
+  }
+
+  private _handleSceneCalls(): void {
+    if (this._registry == null) {
+      return;
+    }
+
+    if ($game_temp?.menuCalling && !(this._registry.$scene instanceof Scene_Menu)) {
+      $game_temp.menuCalling = false;
+      this._registry.$scene = new Scene_Menu($input, this._registry, $game_party, $game_actors, this.phaserScene);
+    }
+
+    if ($game_temp?.battleCalling && !(this._registry.$scene instanceof Scene_Battle)) {
+      $game_temp.battleCalling = false;
+      this._registry.$scene = new Scene_Battle(this._graphics, $input, this._registry, $game_temp.battleTroopId, this.phaserScene);
+    }
   }
 
   dispose(): void {

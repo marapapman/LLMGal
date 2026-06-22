@@ -182,7 +182,7 @@ export class Scene_Create extends Scene {
     const startMapId = (sys.start_map_id as number) ?? 1;
     const startX = (sys.start_x as number) ?? 0;
     const startY = (sys.start_y as number) ?? 0;
-    this._registry.$scene = new Scene_Map(this._registry.graphics, startMapId, startX, startY, this.phaserScene);
+    this._registry.$scene = new Scene_Map(this._registry.graphics, startMapId, startX, startY, this.phaserScene, this._registry);
   }
 
   dispose(): void {

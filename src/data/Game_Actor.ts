@@ -1,4 +1,4 @@
-import { Game_Battler, type BattlerInit } from './battle/Game_Battler';
+import { Game_Battler, type BattlerInit, type BattlerState } from './battle/Game_Battler';
 
 export interface EquipItem {
   id: number;
@@ -192,6 +192,35 @@ export class Game_Actor extends Game_Battler {
 
   unequip(slotIndex: number): void {
     this.equip(slotIndex, null);
+  }
+
+  toJSON(): unknown {
+    return {
+      id: this.id,
+      level: this._level,
+      exp: this._exp,
+      hp: this._hp,
+      sp: this._sp,
+      equips: this._equips,
+      skills: [...this._skills],
+      states: this._states.map((s) => ({ ...s })),
+    };
+  }
+
+  restore(data: unknown): void {
+    const record = data as Record<string, unknown>;
+    this._level = (record.level as number) ?? this._level;
+    this._exp = (record.exp as number) ?? this._exp;
+    this._equips.splice(
+      0,
+      this._equips.length,
+      ...((record.equips as (EquipItem | null)[] | undefined) ?? []),
+    );
+    this._skills.splice(0, this._skills.length, ...((record.skills as number[] | undefined) ?? []));
+    this._states = ((record.states as BattlerState[] | undefined) ?? []).map((s) => ({ ...s }));
+    this.refreshParams();
+    this._hp = (record.hp as number) ?? this._maxhp;
+    this._sp = (record.sp as number) ?? this._maxsp;
   }
 
   private refreshParams(): void {

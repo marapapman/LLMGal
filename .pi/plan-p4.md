@@ -99,5 +99,5 @@ npm run build
 - [x] battle-result RED/GREEN
 - [x] battle-ai RED/GREEN
 - [x] battle-flow + battle-ui RED/GREEN
-- [ ] npm test 全绿（需 manager 执行）
-- [ ] npm run build 成功（需 manager 执行）
+- [x] npm test 全绿（329/329 通过）
+- [x] npm run build 成功（strict + noUnusedLocals）

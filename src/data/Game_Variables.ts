@@ -30,4 +30,19 @@ export class Game_Variables {
   mul(variableId: number, value: number): void {
     this.set(variableId, this.get(variableId) * value);
   }
+
+  toJSON(): unknown {
+    return { data: this._data };
+  }
+
+  restore(data: unknown): void {
+    const record = data as Record<string, unknown>;
+    const saved = record.data as number[] | undefined;
+    if (!saved) {
+      return;
+    }
+    for (let i = 0; i < saved.length && i < this._data.length; i++) {
+      this._data[i] = saved[i] ?? 0;
+    }
+  }
 }

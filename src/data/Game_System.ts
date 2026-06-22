@@ -53,6 +53,41 @@ export class Game_System {
     return this.timerWorking && this.timer > 0;
   }
 
+  toJSON(): unknown {
+    return {
+      timer: this.timer,
+      timerWorking: this.timerWorking,
+      saveDisabled: this.saveDisabled,
+      menuDisabled: this.menuDisabled,
+      encounterDisabled: this.encounterDisabled,
+      messagePosition: this.messagePosition,
+      messageFrame: this.messageFrame,
+      saveCount: this.saveCount,
+      magicNumber: this.magicNumber,
+      outputText: this.outputText,
+      playingBgm: this._playingBgm,
+      memorizedBgm: this._memorizedBgm,
+      frameCount: this.frameCount,
+    };
+  }
+
+  restore(data: unknown): void {
+    const record = data as Record<string, unknown>;
+    this.timer = (record.timer as number) ?? this.timer;
+    this.timerWorking = (record.timerWorking as boolean) ?? this.timerWorking;
+    this.saveDisabled = (record.saveDisabled as boolean) ?? this.saveDisabled;
+    this.menuDisabled = (record.menuDisabled as boolean) ?? this.menuDisabled;
+    this.encounterDisabled = (record.encounterDisabled as boolean) ?? this.encounterDisabled;
+    this.messagePosition = (record.messagePosition as number) ?? this.messagePosition;
+    this.messageFrame = (record.messageFrame as number) ?? this.messageFrame;
+    this.saveCount = (record.saveCount as number) ?? this.saveCount;
+    this.magicNumber = (record.magicNumber as number) ?? this.magicNumber;
+    this.outputText = (record.outputText as string) ?? this.outputText;
+    this._playingBgm = (record.playingBgm as AudioFile | null) ?? this._playingBgm;
+    this._memorizedBgm = (record.memorizedBgm as AudioFile | null) ?? this._memorizedBgm;
+    this.frameCount = (record.frameCount as number) ?? this.frameCount;
+  }
+
   update(): void {
     if (this.timerWorking && this.timer > 0) {
       this.timer -= 1;

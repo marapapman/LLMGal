@@ -11,11 +11,11 @@ import { Window_BattleCommand } from './Window_BattleCommand';
 import { Window_BattleStatus } from './Window_BattleStatus';
 import { Spriteset_Battle } from './Spriteset_Battle';
 
-import { Scene_BattleResult } from './Scene_BattleResult';
-import { Scene_Map } from '../Scene_Map';
 import { Scene_Gameover } from './Scene_Gameover';
-import { $game_party } from '../../shell/globals';
+import { Scene_Map } from '../Scene_Map';
+import { $game_map, $game_party, $game_player } from '../../shell/globals';
 import { RPG_Enemy } from '../../data/rpg/RPG_Enemy';
+import { applyResult } from '../../systems/battle/result';
 import troopsJson from '../../../public/data/Troops.json';
 import enemiesJson from '../../../public/data/Enemies.json';
 
@@ -231,12 +231,14 @@ export class Scene_Battle extends Scene {
   }
 
   private _startVictory(): void {
-    this._registry.$scene = new Scene_BattleResult(
+    applyResult(this._troop, $game_party);
+    this._registry.$scene = new Scene_Map(
       this._graphics,
-      this._troop,
-      $game_party,
-      new Scene_Map(this._graphics, 1, 0, 0, this.scene),
+      $game_map.mapId,
+      $game_player.x,
+      $game_player.y,
       this.scene,
+      this._registry,
     );
   }
 
@@ -247,10 +249,11 @@ export class Scene_Battle extends Scene {
   private _startEscape(): void {
     this._registry.$scene = new Scene_Map(
       this._graphics,
-      1,
-      0,
-      0,
+      $game_map.mapId,
+      $game_player.x,
+      $game_player.y,
       this.scene,
+      this._registry,
     );
   }
 }

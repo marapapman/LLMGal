@@ -15,6 +15,7 @@ import {
   $game_player,
   $game_temp,
   $input,
+  setDebug,
   setGameActor,
   setGameMap,
   setGameParty,
@@ -28,6 +29,7 @@ import {
 } from '../../../src/shell/globals';
 
 function resetGlobals(): void {
+  setDebug(false);
   setGameSwitches(new Game_Switches());
   setGameVariables(new Game_Variables());
   setGameSelfSwitches(new Game_SelfSwitches());
@@ -228,5 +230,47 @@ describe('Game_Player', () => {
     $game_player.makeEncounterCount();
 
     expect($game_player.encounterCount).toBeGreaterThan(0);
+  });
+
+  it('sets battle calling flag when encounter count reaches zero after moving', () => {
+    const coord = findPassableDown($game_map);
+    $game_player.moveto(coord.x, coord.y);
+    ($game_player as unknown as { _encounterCount: number })._encounterCount = 1;
+
+    $input.injectKeyDown('ArrowDown');
+    $input.update();
+    $game_player.update();
+    $input.injectKeyUp('ArrowDown');
+    $input.update();
+
+    while ($game_player.moving()) {
+      $game_player.update();
+    }
+
+    expect($game_temp.battleCalling).toBe(true);
+    expect($game_temp.battleTroopId).toBeGreaterThan(0);
+    expect($game_temp.battleCanEscape).toBe(true);
+  });
+
+  it('does not trigger battle in debug mode while holding CTRL', () => {
+    const coord = findPassableDown($game_map);
+    $game_player.moveto(coord.x, coord.y);
+    ($game_player as unknown as { _encounterCount: number })._encounterCount = 1;
+
+    setDebug(true);
+    $input.injectKeyDown('ControlLeft');
+    $input.update();
+    $input.injectKeyDown('ArrowDown');
+    $input.update();
+    $game_player.update();
+    $input.injectKeyUp('ArrowDown');
+    $input.update();
+
+    while ($game_player.moving()) {
+      $game_player.update();
+    }
+
+    expect($game_temp.battleCalling).toBe(false);
+    setDebug(false);
   });
 });

@@ -8,6 +8,7 @@ import {
   $game_temp,
   $input,
 } from '../../shell/globals';
+import systemJson from '../../../public/data/System.json';
 
 const CENTER_X = (320 - 16) * 4;
 const CENTER_Y = (240 - 16) * 4;
@@ -210,6 +211,9 @@ export class Game_Player extends Game_Character {
           if (this._encounterCount > 0) {
             this._encounterCount -= 1;
           }
+          if (this._encounterCount <= 0) {
+            this._setupEncounter();
+          }
         }
       }
       if ($input.trigger('C')) {
@@ -228,5 +232,23 @@ export class Game_Player extends Game_Character {
       }
       $game_temp.playerTransferring = false;
     }
+  }
+
+  private _setupEncounter(): void {
+    $game_temp.battleCalling = true;
+    $game_temp.battleTroopId = this._chooseEncounterTroop();
+    $game_temp.battleCanEscape = true;
+    this.makeEncounterCount();
+  }
+
+  private _chooseEncounterTroop(): number {
+    const encounterList = $game_map.encounterList;
+    if (encounterList.length > 0) {
+      const entry = encounterList[
+        Math.floor(Math.random() * encounterList.length)
+      ] as { troop_id?: number };
+      return entry.troop_id ?? 0;
+    }
+    return (systemJson as { test_troop_id?: number }).test_troop_id ?? 3;
   }
 }

@@ -25,4 +25,31 @@ export class Game_Actors {
     }
     return this._cache[id];
   }
+
+  toJSON(): unknown {
+    const states: Record<number, unknown> = {};
+    for (let i = 1; i < this._cache.length; i++) {
+      const actor = this._cache[i];
+      if (actor) {
+        states[i] = actor.toJSON();
+      }
+    }
+    return { states };
+  }
+
+  restore(data: unknown): void {
+    const record = data as Record<string, unknown>;
+    const states = record.states as Record<number, Record<string, unknown>> | undefined;
+    if (!states) {
+      return;
+    }
+    for (const [idStr, state] of Object.entries(states)) {
+      const id = Number(idStr);
+      const actor = this.get(id);
+      if (actor) {
+        actor.restore(state);
+        this._cache[id] = actor;
+      }
+    }
+  }
 }

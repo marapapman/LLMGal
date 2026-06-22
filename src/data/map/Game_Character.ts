@@ -166,8 +166,10 @@ export class Game_Character {
   }
 
   moveto(x: number, y: number): void {
-    this._x = x % $game_map.width;
-    this._y = y % $game_map.height;
+    const mapWidth = $game_map?.width ?? 1;
+    const mapHeight = $game_map?.height ?? 1;
+    this._x = x % mapWidth;
+    this._y = y % mapHeight;
     this._realX = this._x * 128;
     this._realY = this._y * 128;
     this._prelockDirection = 0;

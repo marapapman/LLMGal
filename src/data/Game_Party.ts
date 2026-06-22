@@ -154,4 +154,35 @@ export class Game_Party {
       actor.gainExp(amount);
     }
   }
+
+  toJSON(): unknown {
+    return {
+      actorIds: this._actors.map((a) => a.id),
+      gold: this._gold,
+      items: Array.from(this._items.entries()),
+      weapons: Array.from(this._weapons.entries()),
+      armors: Array.from(this._armors.entries()),
+    };
+  }
+
+  restore(data: unknown): void {
+    const record = data as Record<string, unknown>;
+    this._actors.length = 0;
+    for (const id of (record.actorIds as number[] | undefined) ?? []) {
+      this.addActor(id);
+    }
+    this._gold = (record.gold as number) ?? 0;
+    this._items.clear();
+    for (const [id, count] of (record.items as [number, number][] | undefined) ?? []) {
+      this._items.set(id, count);
+    }
+    this._weapons.clear();
+    for (const [id, count] of (record.weapons as [number, number][] | undefined) ?? []) {
+      this._weapons.set(id, count);
+    }
+    this._armors.clear();
+    for (const [id, count] of (record.armors as [number, number][] | undefined) ?? []) {
+      this._armors.set(id, count);
+    }
+  }
 }

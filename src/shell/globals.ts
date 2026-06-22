@@ -77,14 +77,17 @@ export function setGameScreen(value: Game_Screen): void {
 
 export function setGameMap(value: Game_Map): void {
   $game_map = value;
+  (globalThis as Record<string, unknown>).__game_map = value;
 }
 
 export function setGamePlayer(value: Game_Player): void {
   $game_player = value;
+  (globalThis as Record<string, unknown>).__game_player = value;
 }
 
 export function setGameActor(value: Game_Actor): void {
   $game_actor = value;
+  (globalThis as Record<string, unknown>).__game_actor = value;
 }
 
 export function setInput(value: Input): void {
@@ -118,6 +121,16 @@ export function initGlobals(
   $game_screen = new Game_Screen();
   $game_actor = $game_actors.get(1) ?? $game_actor;
   $data_common_events = [];
+  syncToGlobalThis();
+}
+
+function syncToGlobalThis(): void {
+  (globalThis as Record<string, unknown>).__game_system = $game_system;
+  (globalThis as Record<string, unknown>).__game_switches = $game_switches;
+  (globalThis as Record<string, unknown>).__game_variables = $game_variables;
+  (globalThis as Record<string, unknown>).__game_self_switches = $game_self_switches;
+  (globalThis as Record<string, unknown>).__game_party = $game_party;
+  (globalThis as Record<string, unknown>).__game_actors = $game_actors;
 }
 
 /**
@@ -130,5 +143,7 @@ export async function ensureMapGlobals(): Promise<void> {
     const { Game_Player } = await import('../data/map/Game_Player');
     $game_map = new Game_Map();
     $game_player = new Game_Player();
+    (globalThis as Record<string, unknown>).__game_map = $game_map;
+    (globalThis as Record<string, unknown>).__game_player = $game_player;
   }
 }

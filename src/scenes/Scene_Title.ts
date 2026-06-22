@@ -9,6 +9,8 @@ import { Game_Actors } from '../data/Game_Actors';
 import systemJson from '../../public/data/System.json';
 import { Scene_Begin } from './Scene_Begin';
 import { SceneRegistry } from './scene-registry';
+import { Scene_Map } from './Scene_Map';
+import * as save from '../shell/save';
 
 const TITLE_COMMANDS = ['新游戏', '继续', '退出'];
 
@@ -50,7 +52,9 @@ export class Scene_Title extends Scene {
     if (this.phaserScene) {
       this._commandWindow.bindScene(this.phaserScene);
     }
-    this._commandWindow.disable_item(1);
+    if (!save.hasSave(1)) {
+      this._commandWindow.disable_item(1);
+    }
     this._system.bgmPlay(this._titleBgm);
   }
 
@@ -61,6 +65,20 @@ export class Scene_Title extends Scene {
       switch (this._commandWindow?.index) {
         case 0:
           this._registry.$scene = new Scene_Begin(this._input, this._system, this._registry, this._party, this._actors, this.phaserScene);
+          break;
+        case 1:
+          if (save.hasSave(1)) {
+            save.loadGame(1);
+            const g = globalThis as unknown as Record<string, { mapId: number; x: number; y: number; direction: number }>;
+            this._registry.$scene = new Scene_Map(
+              this._registry.graphics,
+              g.__game_map.mapId,
+              g.__game_player.x,
+              g.__game_player.y,
+              this.phaserScene,
+              this._registry,
+            );
+          }
           break;
         case 2:
           this._registry.$scene = null;

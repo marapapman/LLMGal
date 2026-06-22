@@ -3,10 +3,11 @@ import { Input } from '../../rgss/Input';
 import type { Game_Party } from '../../data/Game_Party';
 import type { Game_Actors } from '../../data/Game_Actors';
 import type { SceneRegistry } from '../scene-registry';
-import { Scene_Map } from '../Scene_Map';
 import { Window_MenuCommand } from '../../rgss/window/Window_MenuCommand';
 import { $game_temp, $game_map, $game_player, $game_system, $game_party, $game_actors } from '../../shell/globals';
 import { Scene_Title } from '../Scene_Title';
+import { Scene_Save } from './Scene_Save';
+import { Scene_Map } from '../Scene_Map';
 
 export class Scene_Menu extends Scene {
   private readonly _input: Input;
@@ -49,6 +50,7 @@ export class Scene_Menu extends Scene {
         $game_player.x,
         $game_player.y,
         this.phaserScene,
+        this._registry,
       );
       return;
     }
@@ -87,7 +89,7 @@ export class Scene_Menu extends Scene {
         });
         break;
       case 4:
-        // 存档系统待实现
+        this._registry.$scene = new Scene_Save(this._input, this._registry, this._party, this._actors, this.phaserScene);
         break;
       case 5:
         // 退出:回到标题

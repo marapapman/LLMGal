@@ -22,4 +22,19 @@ export class Game_Switches {
   isOn(switchId: number): boolean {
     return this.get(switchId);
   }
+
+  toJSON(): unknown {
+    return { data: this._data };
+  }
+
+  restore(data: unknown): void {
+    const record = data as Record<string, unknown>;
+    const saved = record.data as boolean[] | undefined;
+    if (!saved) {
+      return;
+    }
+    for (let i = 0; i < saved.length && i < this._data.length; i++) {
+      this._data[i] = saved[i] ?? false;
+    }
+  }
 }

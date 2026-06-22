@@ -1,8 +1,6 @@
 import { Scene } from './Scene';
 import { Graphics } from '../rgss/Graphics';
 import { Input } from '../rgss/Input';
-import { Scene_Menu } from './menu/Scene_Menu';
-import { $game_temp, $game_party, $game_actors } from '../shell/globals';
 
 export class SceneRegistry {
   private readonly _graphics: Graphics;
@@ -42,10 +40,6 @@ export class SceneRegistry {
       this._pending = undefined;
     }
 
-    if ($game_temp?.menuCalling && !(this._current instanceof Scene_Menu)) {
-      $game_temp.menuCalling = false;
-      this._switchTo(new Scene_Menu(this._input, this, $game_party, $game_actors, this._current?.scene));
-    }
   }
 
   private _switchTo(scene: Scene | null): void {
