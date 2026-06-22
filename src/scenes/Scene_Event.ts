@@ -88,6 +88,9 @@ const HAVE_SCHOOL_TEXT = [
 	"你已另有名师，还想到我这儿来偷学师艺吗？",
 ] as const;
 const BAISHI_SUCCESS_TEXT = "你跪了下来，向name恭恭敬敬地磕了四个响头，叫道：「师父」！";
+const COUPLE_NET_CANCEL_TEXT = "取消连接！";
+const COUPLE_NET_IP_TEXT = "请输入对方IP地址";
+const COUPLE_NET_WAIT_TEXT = "等待对方操作……";
 const TEACHER_TEXT: Record<number, readonly string[]> = {
 	39: [
 		"我八卦门功夫一向传男不传女，你还是另择名师吧。",
@@ -112,6 +115,7 @@ export class Scene_Event extends Scene {
 	private _statusWindow?: WindowNpcStatus;
 	private _statusLines: string[] = [];
 	private _mode: "npc" | "couple" = "npc";
+	private _marryStep = 1;
 
 	constructor(options: SceneEventOptions = {}) {
 		super(options.phaserScene);
@@ -161,6 +165,10 @@ export class Scene_Event extends Scene {
 		return this._statusLines;
 	}
 
+	get marryStep(): number {
+		return this._marryStep;
+	}
+
 	start(): void {
 		this._helpWindow = new WindowHelp(0, 0, 640, 64);
 		this._statusWindow = new WindowNpcStatus(64, 80, 512, 320);
@@ -192,6 +200,10 @@ export class Scene_Event extends Scene {
 			}
 			return;
 		}
+		if (this._mode === "couple" && this._marryStep !== 1) {
+			this._updateCoupleConnection(input);
+			return;
+		}
 		if (input.trigger("B")) {
 			this._returnToMap();
 			return;
@@ -213,6 +225,7 @@ export class Scene_Event extends Scene {
 	private _menuCommands(): string[] {
 		if (this._npcId === COUPLE_EVENT_ID) {
 			this._mode = "couple";
+			this._marryStep = 1;
 			return ["请教", "传授", "接受"];
 		}
 		this._mode = "npc";
@@ -263,19 +276,58 @@ export class Scene_Event extends Scene {
 	}
 
 	private _confirmCoupleMenu(): void {
-		if (this._npcMenu?.index !== 0) {
-			this._helpWindow?.set_text("这个选项还没有接入");
-			return;
-		}
 		const actor = this._actor ?? $game_actor;
 		if (!actor) {
 			return;
 		}
-		if (actor.coupleKungfuList.length === 0) {
-			this._helpWindow?.set_text("没有可请教的武功");
+		switch (this._npcMenu?.index ?? 0) {
+			case 0:
+				if (actor.coupleKungfuList.length === 0) {
+					this._startCoupleAccept();
+					return;
+				}
+				this._switchToStudy(actor.coupleKungfuList);
+				return;
+			case 1:
+				this._startCoupleTeach();
+				return;
+			case 2:
+				this._startCoupleAccept();
+				return;
+			default:
+				this._helpWindow?.set_text("这个选项还没有接入");
+				return;
+		}
+	}
+
+	private _startCoupleTeach(): void {
+		this._marryStep = 2;
+		this._hideCoupleMenu();
+		this._helpWindow?.set_text(COUPLE_NET_IP_TEXT);
+	}
+
+	private _startCoupleAccept(): void {
+		this._marryStep = 5;
+		this._hideCoupleMenu();
+		this._helpWindow?.set_text(COUPLE_NET_WAIT_TEXT);
+	}
+
+	private _hideCoupleMenu(): void {
+		if (this._npcMenu) {
+			this._npcMenu.active = false;
+			this._npcMenu.visible = false;
+		}
+	}
+
+	private _updateCoupleConnection(input: Input): void {
+		if (input.trigger("B")) {
+			this._marryStep = 3;
+			this._helpWindow?.set_text(COUPLE_NET_CANCEL_TEXT);
 			return;
 		}
-		this._switchToStudy(actor.coupleKungfuList);
+		if (this._marryStep === 3 && input.trigger("C")) {
+			this._returnToMap();
+		}
 	}
 
 	private _startNpcStudy(): void {

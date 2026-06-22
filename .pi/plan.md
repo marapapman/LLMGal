@@ -29,9 +29,10 @@
 | P18 | Scene_Event 交易入口（NPC 菜单 → Scene_Shop） | ✅ 第一阶段完成 | 4178bed |
 | P19 | Scene_Event 战斗入口（NPC 菜单 → Scene_Battle） | ✅ 第一阶段完成 | 361a77e |
 | P20 | Scene_Event 查看入口（NPC 菜单 → 状态窗口） | ✅ 第一阶段完成 | 4aae8eb |
-| P21 | Scene_Event 拜师入口（NPC 菜单 → teacher/class） | ✅ 第一阶段完成 | 本轮提交 |
+| P21 | Scene_Event 拜师入口（NPC 菜单 → teacher/class） | ✅ 第一阶段完成 | b949f09 |
+| P22 | Scene_Event 夫妻传授/接受状态机（菜单 → marryStep） | ✅ 第一阶段完成 | 本轮提交 |
 
-验收现状：`npm test` 429/429 通过；`npm run build` 干净；`npm run export` 产出 84 rxdata + 69 地图 + manifest；`npm run verify:browser-smoke -- <url>` 已在 dev server 与 production preview 各跑通（新游戏/创建/地图/商店购买/菜单/装备/任务状态/武功潜能状态存档/继续）；`npx c8 --reporter=text --reporter=lcov npm test` 全量覆盖率约 90.42% statements / 77.28% branches。
+验收现状：`npm test` 432/432 通过；`npm run build` 干净；`npm run export` 产出 84 rxdata + 69 地图 + manifest；`npm run verify:browser-smoke -- <url>` 已在 dev server 与 production preview 各跑通（新游戏/创建/地图/商店购买/菜单/装备/任务状态/武功潜能状态存档/继续）；`npx c8 --reporter=text --reporter=lcov npm test` 全量覆盖率约 90.42% statements / 77.34% branches。
 
 ---
 
@@ -501,8 +502,8 @@ project-scaffold (无依赖，最先)
 **后续范围**：
 
 - [x] `Scene_Event` 夫妻 NPC 菜单“请教”链路接入 `Scene_Study`
-- [ ] `Scene_Event` 夫妻 NPC 菜单完整链路与空列表接受流程
-- [ ] 联机传授/接受协议相关文本和状态机（当前只接本地数据源）
+- [x] `Scene_Event` 夫妻 NPC 菜单传授/接受与空列表接受第一阶段状态机
+- [ ] 联机传授/接受协议实际网络收发（当前只接本地状态机与文本）
 
 ---
 
@@ -565,7 +566,7 @@ project-scaffold (无依赖，最先)
 - [x] 交易链路接入
 - [x] 战斗链路接入
 - [x] 查看链路接入
-- [ ] 夫妻菜单“传授/接受”与空列表接受流程
+- [x] 夫妻菜单“传授/接受”与空列表接受第一阶段状态机
 
 ---
 
@@ -597,7 +598,7 @@ project-scaffold (无依赖，最先)
 - [x] 交易链路接入
 - [x] 战斗链路接入
 - [x] 查看链路接入
-- [ ] 夫妻菜单“传授/接受”与空列表接受流程
+- [x] 夫妻菜单“传授/接受”与空列表接受第一阶段状态机
 
 ---
 
@@ -710,6 +711,35 @@ project-scaffold (无依赖，最先)
 
 ---
 
+# P22：Scene_Event 夫妻传授/接受状态机 ✅
+
+参考：`RMXP-Hero/Script/086 - Scene_Event 6.rb`、`106 - New_Data.rb`。
+
+**已实现**：
+
+- [x] 夫妻菜单“传授”隐藏菜单并进入 `marryStep=2` 客户端连接准备状态
+- [x] 夫妻菜单“接受”隐藏菜单并进入 `marryStep=5` 服务端等待状态
+- [x] 夫妻菜单“请教”在 `actor.coupleKungfuList` 为空时按 Ruby 语义跳到接受状态
+- [x] 使用 Ruby 文本“请输入对方IP地址”“等待对方操作……”“取消连接！”
+- [x] 联机准备状态下按 B 进入 `marryStep=3` 取消状态
+
+**验收**：
+
+- [x] `npm test -- Scene_Event` 通过（13/13）
+- [x] `npm run build` 通过
+- [x] `npm test` 通过（432/432）
+- [x] `npx c8 --reporter=text --reporter=lcov npm test` 通过（90.42% statements / 77.34% branches）
+- [x] `npm run verify:browser-smoke -- http://127.0.0.1:5174/` 通过
+- [x] `npm run verify:browser-smoke -- http://127.0.0.1:4173/` 通过
+
+**后续范围**：
+
+- [ ] 实现 `request_player_crc` / `kf_list` / `success` 的联机消息收发
+- [ ] 收到 `kf_list` 后写入 `actor.coupleKungfuList` 并显示“接受成功！”
+- [ ] 夫妻传授/接受真实浏览器交互 smoke
+
+---
+
 # 待办与遗留
 
 - [x] 同步 P5 提交
@@ -735,6 +765,7 @@ project-scaffold (无依赖，最先)
 - [x] Scene_Event 战斗入口（NPC 菜单 → Scene_Battle）
 - [x] Scene_Event 查看入口（NPC 菜单 → 状态窗口）
 - [x] Scene_Event 拜师入口（NPC 菜单 → teacher/class）
+- [x] Scene_Event 夫妻传授/接受第一阶段状态机
 - [ ] 任务系统后续（通缉犯动态事件、NPC 对话事件链路、坛任务/铸剑奖励 UI）
-- [ ] 武功/学艺后续（Scene_Event 拜师/夫妻完整链路、技能装备/战斗联动、学艺地图背景/帧率对齐）
+- [ ] 武功/学艺后续（Scene_Event 夫妻联机完整协议、技能装备/战斗联动、学艺地图背景/帧率对齐）
 - [ ] 覆盖率继续补强（优先：Game_Character 剩余移动路线分支、Game_Event、Scene_Skill、Scene_Item）

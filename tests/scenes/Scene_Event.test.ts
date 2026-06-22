@@ -130,6 +130,89 @@ describe("Scene_Event", () => {
 		expect(study.selectedStudyEntry).toEqual({ kungfuId: 12, maxLevel: 80 });
 	});
 
+	it("starts couple accept mode when study list is empty", () => {
+		const actor = $game_actors.get(1);
+		if (!actor) throw new Error("actor 1 not found");
+		$game_party.addActor(1);
+
+		const registry = new SceneRegistry(new Graphics(), $input);
+		const scene = new Scene_Event({
+			npcId: 100000,
+			input: $input,
+			registry,
+			actor,
+			party: $game_party,
+		});
+		registry.$scene = scene;
+		registry.tick();
+
+		expect(scene.npcMenu.get_command_name(0)).toBe("请教");
+
+		$input.injectKeyDown("Enter");
+		registry.tick();
+
+		expect(registry.$scene).toBe(scene);
+		expect(scene.marryStep).toBe(5);
+		expect(scene.npcMenu.visible).toBe(false);
+		expect(scene.helpWindow.text).toContain("等待对方操作");
+	});
+
+	it("starts and cancels couple teach mode", () => {
+		const actor = $game_actors.get(1);
+		if (!actor) throw new Error("actor 1 not found");
+		$game_party.addActor(1);
+
+		const registry = new SceneRegistry(new Graphics(), $input);
+		const scene = new Scene_Event({
+			npcId: 100000,
+			input: $input,
+			registry,
+			actor,
+			party: $game_party,
+		});
+		registry.$scene = scene;
+		registry.tick();
+		scene.npcMenu.index = 1;
+
+		$input.injectKeyDown("Enter");
+		registry.tick();
+
+		expect(scene.marryStep).toBe(2);
+		expect(scene.npcMenu.visible).toBe(false);
+		expect(scene.helpWindow.text).toContain("请输入对方IP地址");
+
+		$input.injectKeyDown("Escape");
+		registry.tick();
+
+		expect(scene.marryStep).toBe(3);
+		expect(scene.helpWindow.text).toContain("取消连接");
+	});
+
+	it("starts couple accept mode from the accept command", () => {
+		const actor = $game_actors.get(1);
+		if (!actor) throw new Error("actor 1 not found");
+		$game_party.addActor(1);
+
+		const registry = new SceneRegistry(new Graphics(), $input);
+		const scene = new Scene_Event({
+			npcId: 100000,
+			input: $input,
+			registry,
+			actor,
+			party: $game_party,
+		});
+		registry.$scene = scene;
+		registry.tick();
+		scene.npcMenu.index = 2;
+
+		$input.injectKeyDown("Enter");
+		registry.tick();
+
+		expect(scene.marryStep).toBe(5);
+		expect(scene.npcMenu.visible).toBe(false);
+		expect(scene.helpWindow.text).toContain("等待对方操作");
+	});
+
 	it("opens Scene_Shop from a merchant trade command", async () => {
 		const actor = $game_actors.get(1);
 		if (!actor) throw new Error("actor 1 not found");
