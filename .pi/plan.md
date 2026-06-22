@@ -13,9 +13,9 @@
 | P2 | 地图系统（渲染 + 探索 + 事件交互） | ✅ 完成 | e152179 / 8f791c6 |
 | P3 | 菜单系统 | ✅ 完成 | f6404e1 |
 | P4 | 战斗系统（9 个模块） | ✅ 完成 | 8890444 |
-| P5 | 存档系统 + 循环依赖修复 | 🚧 未提交 | 工作区中 |
+| P5 | 存档系统 + 循环依赖修复 | ✅ 完成 | 37c353f |
 
-验收现状：`npm test` 329/329 通过；`npm run build` 干净；`npm run export` 产出 84 rxdata + 69 地图 + manifest。
+验收现状：`npm test` 347/347 通过；`npm run build` 干净；`npm run export` 产出 84 rxdata + 69 地图 + manifest；`npm run verify:browser-smoke -- <url>` 已在 dev server 与 production preview 各跑通一次；`npx c8 --reporter=text --reporter=lcov npm test` 全量覆盖率约 85.98% statements / 79.69% branches。
 
 ---
 
@@ -196,9 +196,9 @@ project-scaffold (无依赖，最先)
 
 ---
 
-# P5：存档系统 + 循环依赖修复 🚧 未提交
+# P5：存档系统 + 循环依赖修复 ✅
 
-**当前工作区改动**（23 文件，+433/-27，5 个新文件）：
+提交：37c353f
 
 ## 存档系统（新增）
 
@@ -218,14 +218,17 @@ project-scaffold (无依赖，最先)
 
 ## 待办
 
-- [ ] 提交 P5 改动
-- [ ] Scene_Menu 子菜单占位补全（物品/技能/装备/状态当前为 void import().then() 占位）
+- [x] 提交 P5 改动
+- [x] Scene_Menu 子菜单补全：物品/技能/状态已接入，装备入口已接到 Scene_Item 装备交互
 
 ---
 
 # 待办与遗留
 
-- [ ] 同步 P5 提交
-- [ ] 装备系统（Scene_Menu case 2）
-- [ ] 顶层 README
-- [ ] 覆盖率统计（当前以测试通过为准，未跑 c8/coverage 工具）
+- [x] 同步 P5 提交
+- [x] Scene_Item 扩展装备交互（weapon/armor 穿脱）— 347/347 测试通过
+- [x] 装备系统（Scene_Menu case 2 → Scene_Item）
+- [x] 顶层 README
+- [x] 浏览器 smoke test（dev + production preview：新游戏/创建/地图/菜单/装备/存档/继续）
+- [x] 覆盖率统计（c8：85.98% statements / 79.69% branches；报告在本地 `coverage/`）
+- [ ] 覆盖率补强（优先：data/map/Game_Character、Window_Message、Scene_Menu、Scene_BattleResult）

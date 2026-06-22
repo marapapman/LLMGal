@@ -1,127 +1,159 @@
-import { Scene } from './Scene';
-import { Graphics } from '../rgss/Graphics';
-import { Spriteset_Map } from '../systems/Spriteset_Map';
-import { Interpreter } from '../systems/Interpreter';
-import { SceneRegistry } from './scene-registry';
-import { Scene_Menu } from './menu/Scene_Menu';
-import { Scene_Battle } from './battle/Scene_Battle';
+import { Scene } from "./Scene";
+import type { Graphics } from "../rgss/Graphics";
+import { Spriteset_Map } from "../systems/Spriteset_Map";
+import { Interpreter } from "../systems/Interpreter";
+import type { SceneRegistry } from "./scene-registry";
+import { Scene_Menu } from "./menu/Scene_Menu";
+import { Scene_Battle } from "./battle/Scene_Battle";
+import { Window_Message } from "../rgss/window/Window_Message";
 import {
-  $game_map,
-  $game_player,
-  $game_system,
-  $game_temp,
-  $game_party,
-  $game_actors,
-  $input,
-  type EventCommand,
-} from '../shell/globals';
+	$game_map,
+	$game_player,
+	$game_system,
+	$game_temp,
+	$game_party,
+	$game_actors,
+	$input,
+	type EventCommand,
+} from "../shell/globals";
 
 export class Scene_Map extends Scene {
-  private readonly _graphics: Graphics;
-  private readonly _mapId: number;
-  private readonly _startX: number;
-  private readonly _startY: number;
-  private _spriteset?: Spriteset_Map;
-  private _interpreter?: Interpreter;
-  private readonly _registry?: SceneRegistry;
+	private readonly _graphics: Graphics;
+	private readonly _mapId: number;
+	private readonly _startX: number;
+	private readonly _startY: number;
+	private _spriteset?: Spriteset_Map;
+	private _interpreter?: Interpreter;
+	private _messageWindow?: Window_Message;
+	private readonly _registry?: SceneRegistry;
 
-  constructor(graphics: Graphics, mapId: number, startX = 0, startY = 0, phaserScene?: unknown, registry?: SceneRegistry) {
-    super(phaserScene);
-    this._graphics = graphics;
-    this._mapId = mapId;
-    this._startX = startX;
-    this._startY = startY;
-    this._registry = registry;
-  }
+	constructor(
+		graphics: Graphics,
+		mapId: number,
+		startX = 0,
+		startY = 0,
+		phaserScene?: unknown,
+		registry?: SceneRegistry,
+	) {
+		super(phaserScene);
+		this._graphics = graphics;
+		this._mapId = mapId;
+		this._startX = startX;
+		this._startY = startY;
+		this._registry = registry;
+	}
 
-  get spriteset(): Spriteset_Map {
-    if (this._spriteset == null) {
-      throw new Error('spriteset has not been created');
-    }
-    return this._spriteset;
-  }
+	get spriteset(): Spriteset_Map {
+		if (this._spriteset == null) {
+			throw new Error("spriteset has not been created");
+		}
+		return this._spriteset;
+	}
 
-  start(): void {
-    $game_map.setup(this._mapId);
-    $game_player.moveto(this._startX, this._startY);
-    $game_player.refresh();
-    this._spriteset = new Spriteset_Map(this.phaserScene, $game_map);
-    this._interpreter = new Interpreter();
-    $game_system.mapInterpreter = this._interpreter;
-  }
+	start(): void {
+		$game_map.setup(this._mapId);
+		$game_player.moveto(this._startX, this._startY);
+		$game_player.refresh();
+		this._spriteset = new Spriteset_Map(this.phaserScene, $game_map);
+		this._interpreter = new Interpreter();
+		$game_system.mapInterpreter = this._interpreter;
+		this._messageWindow = new Window_Message();
+		if (this.phaserScene) {
+			this._messageWindow.bindScene(this.phaserScene);
+		}
+	}
 
-  update(): void {
-    this._graphics.update();
-    $input.update();
-    $game_map.update();
-    $game_player.update();
-    this._setupStartingEvent();
-    this._interpreter?.update();
-    this._spriteset?.update();
-    this._handleTransfer();
-    this._handleMenu();
-    this._handleSceneCalls();
-  }
+	update(): void {
+		this._graphics.update();
+		$input.update();
+		$game_map.update();
+		$game_player.update();
+		this._setupStartingEvent();
+		this._interpreter?.update();
+		this._spriteset?.update();
 
-  private _handleSceneCalls(): void {
-    if (this._registry == null) {
-      return;
-    }
+		this._handleTransfer();
+		this._handleMenu();
+		this._handleSceneCalls();
+		this._messageWindow?.update();
+	}
 
-    if ($game_temp?.menuCalling && !(this._registry.$scene instanceof Scene_Menu)) {
-      $game_temp.menuCalling = false;
-      this._registry.$scene = new Scene_Menu($input, this._registry, $game_party, $game_actors, this.phaserScene);
-    }
+	private _handleSceneCalls(): void {
+		if (this._registry == null) {
+			return;
+		}
 
-    if ($game_temp?.battleCalling && !(this._registry.$scene instanceof Scene_Battle)) {
-      $game_temp.battleCalling = false;
-      this._registry.$scene = new Scene_Battle(this._graphics, $input, this._registry, $game_temp.battleTroopId, this.phaserScene);
-    }
-  }
+		if (
+			$game_temp?.menuCalling &&
+			!(this._registry.$scene instanceof Scene_Menu)
+		) {
+			$game_temp.menuCalling = false;
+			this._registry.$scene = new Scene_Menu(
+				$input,
+				this._registry,
+				$game_party,
+				$game_actors,
+				this.phaserScene,
+			);
+		}
 
-  dispose(): void {
-    this._spriteset?.dispose();
-    this._spriteset = undefined;
-    this._interpreter = undefined;
-  }
+		if (
+			$game_temp?.battleCalling &&
+			!(this._registry.$scene instanceof Scene_Battle)
+		) {
+			$game_temp.battleCalling = false;
+			this._registry.$scene = new Scene_Battle(
+				this._graphics,
+				$input,
+				this._registry,
+				$game_temp.battleTroopId,
+				this.phaserScene,
+			);
+		}
+	}
 
-  private _setupStartingEvent(): void {
-    if (this._interpreter == null || this._interpreter.running()) {
-      return;
-    }
-    for (const event of $game_map.events.values()) {
-      if (event.starting) {
-        if (event.trigger < 3) {
-          event.clearStarting();
-          event.lock();
-        }
-        this._interpreter.setup(
-          event.list as EventCommand[],
-          event.id,
-        );
-        return;
-      }
-    }
-  }
+	dispose(): void {
+		this._spriteset?.dispose();
+		this._spriteset = undefined;
+		this._interpreter = undefined;
+		this._messageWindow?.dispose();
+		this._messageWindow = undefined;
+	}
 
-  private _handleTransfer(): void {
-    if (!$game_temp.playerTransferring) {
-      return;
-    }
-    $game_player.performTransfer();
-    this._spriteset?.dispose();
-    this._spriteset = new Spriteset_Map(this.phaserScene, $game_map);
-  }
+	private _setupStartingEvent(): void {
+		if (this._interpreter == null || this._interpreter.running()) {
+			return;
+		}
+		for (const event of $game_map.events.values()) {
+			if (event.starting) {
+				if (event.trigger < 3) {
+					event.clearStarting();
+					event.lock();
+				}
+				this._interpreter.setup(event.list as EventCommand[], event.id);
+				return;
+			}
+		}
+	}
 
-  private _handleMenu(): void {
-    const interpreter = $game_system.mapInterpreter;
-    if (
-      $input.trigger('B') &&
-      (interpreter == null || !interpreter.running()) &&
-      !$game_system.menuDisabled
-    ) {
-      $game_temp.menuCalling = true;
-      $game_temp.menuBeep = true;
-    }
-  }
+	private _handleTransfer(): void {
+		if (!$game_temp.playerTransferring) {
+			return;
+		}
+		$game_player.performTransfer();
+		this._spriteset?.dispose();
+		this._spriteset = new Spriteset_Map(this.phaserScene, $game_map);
+	}
+
+	private _handleMenu(): void {
+		const interpreter = $game_system.mapInterpreter;
+		if (
+			$input.trigger("B") &&
+			(interpreter == null || !interpreter.running()) &&
+			!$game_system.menuDisabled
+		) {
+			$game_temp.menuCalling = true;
+			$game_temp.menuBeep = true;
+		}
+	}
 }

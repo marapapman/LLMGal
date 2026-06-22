@@ -1,97 +1,175 @@
-import { describe, it, expect, beforeEach } from 'vitest';
-import { Input } from '../../../src/rgss/Input';
-import { Graphics } from '../../../src/rgss/Graphics';
-import { Game_System } from '../../../src/data/Game_System';
-import { Game_Temp } from '../../../src/data/Game_Temp';
-import { Game_Switches } from '../../../src/data/Game_Switches';
-import { Game_Variables } from '../../../src/data/Game_Variables';
-import { Game_SelfSwitches } from '../../../src/data/Game_SelfSwitches';
-import { Game_Screen } from '../../../src/data/Game_Screen';
-import { Game_Actors } from '../../../src/data/Game_Actors';
-import { Game_Party } from '../../../src/data/Game_Party';
-import { Game_Map } from '../../../src/data/map/Game_Map';
-import { Game_Player } from '../../../src/data/map/Game_Player';
-import { SceneRegistry } from '../../../src/scenes/scene-registry';
-import { Scene_Item } from '../../../src/scenes/menu/Scene_Item';
-import actorsJson from '../../../public/data/Actors.json';
-import itemsJson from '../../../public/data/Items.json';
+import { describe, it, expect, beforeEach } from "vitest";
+import { Input } from "../../../src/rgss/Input";
+import { Graphics } from "../../../src/rgss/Graphics";
+import { Game_System } from "../../../src/data/Game_System";
+import { Game_Temp } from "../../../src/data/Game_Temp";
+import { Game_Switches } from "../../../src/data/Game_Switches";
+import { Game_Variables } from "../../../src/data/Game_Variables";
+import { Game_SelfSwitches } from "../../../src/data/Game_SelfSwitches";
+import { Game_Screen } from "../../../src/data/Game_Screen";
+import { Game_Actors } from "../../../src/data/Game_Actors";
+import { Game_Party } from "../../../src/data/Game_Party";
+import { Game_Map } from "../../../src/data/map/Game_Map";
+import { Game_Player } from "../../../src/data/map/Game_Player";
+import { SceneRegistry } from "../../../src/scenes/scene-registry";
+import { Scene_Item } from "../../../src/scenes/menu/Scene_Item";
+import actorsJson from "../../../public/data/Actors.json";
+import itemsJson from "../../../public/data/Items.json";
+import weaponsJson from "../../../public/data/Weapons.json";
+import armorsJson from "../../../public/data/Armors.json";
 import {
-  $game_actors,
-  $game_party,
-  $input,
-  setGameSystem,
-  setGameTemp,
-  setGameSwitches,
-  setGameVariables,
-  setGameSelfSwitches,
-  setGameScreen,
-  setGameActors,
-  setGameParty,
-  setGameMap,
-  setGamePlayer,
-  setInput,
-} from '../../../src/shell/globals';
+	$game_actors,
+	$game_party,
+	$input,
+	setGameSystem,
+	setGameTemp,
+	setGameSwitches,
+	setGameVariables,
+	setGameSelfSwitches,
+	setGameScreen,
+	setGameActors,
+	setGameParty,
+	setGameMap,
+	setGamePlayer,
+	setInput,
+} from "../../../src/shell/globals";
 
 function resetGlobals(): void {
-  setGameSwitches(new Game_Switches());
-  setGameVariables(new Game_Variables());
-  setGameSelfSwitches(new Game_SelfSwitches());
-  setGameSystem(new Game_System());
-  setGameTemp(new Game_Temp());
-  setGameScreen(new Game_Screen());
-  setInput(new Input());
-  const actors = new Game_Actors(actorsJson as (typeof actorsJson)[number][]);
-  setGameActors(actors);
-  setGameParty(new Game_Party(actors));
-  setGamePlayer(new Game_Player());
-  const map = new Game_Map();
-  setGameMap(map);
+	setGameSwitches(new Game_Switches());
+	setGameVariables(new Game_Variables());
+	setGameSelfSwitches(new Game_SelfSwitches());
+	setGameSystem(new Game_System());
+	setGameTemp(new Game_Temp());
+	setGameScreen(new Game_Screen());
+	setInput(new Input());
+	const actors = new Game_Actors(actorsJson as (typeof actorsJson)[number][]);
+	setGameActors(actors);
+	setGameParty(new Game_Party(actors));
+	setGamePlayer(new Game_Player());
+	const map = new Game_Map();
+	setGameMap(map);
 }
 
-describe('Scene_Item', () => {
-  beforeEach(() => {
-    resetGlobals();
-  });
+describe("Scene_Item", () => {
+	beforeEach(() => {
+		resetGlobals();
+	});
 
-  it('displays inventory items and heals HP when a recover item is used', () => {
-    const actor = $game_actors.get(1);
-    if (!actor) throw new Error('actor 1 not found');
-    actor.gainHp(-actor.hp + 10);
-    $game_party.addActor(1);
+	it("displays inventory items and heals HP when a recover item is used", () => {
+		const actor = $game_actors.get(1);
+		if (!actor) throw new Error("actor 1 not found");
+		actor.gainHp(-actor.hp + 10);
+		$game_party.addActor(1);
 
-    const itemData = itemsJson[1] as NonNullable<typeof itemsJson[1]>;
-    expect(itemData.recover_hp_rate).toBeGreaterThan(0);
+		const itemData = itemsJson[1] as NonNullable<(typeof itemsJson)[1]>;
+		expect(itemData.recover_hp_rate).toBeGreaterThan(0);
 
-    $game_party.gainItem(1, 3);
+		$game_party.gainItem(1, 3);
 
-    const registry = new SceneRegistry(new Graphics(), $input);
-    const scene = new Scene_Item($input, registry, $game_party, $game_actors);
-    scene.start();
+		const registry = new SceneRegistry(new Graphics(), $input);
+		const scene = new Scene_Item($input, registry, $game_party, $game_actors);
+		scene.start();
 
-    expect(scene.itemWindow.entries.length).toBeGreaterThan(0);
-    expect(scene.itemWindow.entries[0]?.name).toBe(itemData.name);
-    expect(scene.helpWindow.text2).toContain(itemData.description);
+		expect(scene.itemWindow.entries.length).toBeGreaterThan(0);
+		expect(scene.itemWindow.entries[0]?.name).toBe(itemData.name);
+		expect(scene.helpWindow.text2).toContain(itemData.description);
 
-    const beforeHp = actor.hp;
-    const beforeCount = $game_party.itemNumber(1);
+		const beforeHp = actor.hp;
+		const beforeCount = $game_party.itemNumber(1);
 
-    $input.injectKeyDown('Enter');
-    scene.update();
+		$input.injectKeyDown("Enter");
+		scene.update();
 
-    expect(actor.hp).toBeGreaterThan(beforeHp);
-    expect($game_party.itemNumber(1)).toBe(beforeCount - 1);
-  });
+		expect(actor.hp).toBeGreaterThan(beforeHp);
+		expect($game_party.itemNumber(1)).toBe(beforeCount - 1);
+	});
 
-  it('returns to Scene_Menu when B is pressed', () => {
-    const input = new Input();
-    const registry = new SceneRegistry(new Graphics(), input);
-    const scene = new Scene_Item(input, registry, $game_party, $game_actors);
-    scene.start();
+	it("returns to Scene_Menu when B is pressed", () => {
+		const input = new Input();
+		const registry = new SceneRegistry(new Graphics(), input);
+		const scene = new Scene_Item(input, registry, $game_party, $game_actors);
+		scene.start();
 
-    input.injectKeyDown('Escape');
-    scene.update();
-    registry.tick();
+		input.injectKeyDown("Escape");
+		scene.update();
+		registry.tick();
 
-    expect(registry.$scene?.constructor.name).toBe('Scene_Menu');
-  });
+		expect(registry.$scene?.constructor.name).toBe("Scene_Menu");
+	});
+
+	it("equips the selected weapon when C is pressed", () => {
+		const actor = $game_actors.get(1);
+		if (!actor) throw new Error("actor 1 not found");
+		$game_party.addActor(1);
+		$game_party.gainWeapon(1, 1);
+
+		const weaponData = weaponsJson[1] as NonNullable<(typeof weaponsJson)[1]>;
+
+		const registry = new SceneRegistry(new Graphics(), $input);
+		const scene = new Scene_Item($input, registry, $game_party, $game_actors);
+		registry.$scene = scene;
+		registry.tick();
+
+		expect(scene.itemWindow.entries.length).toBe(1);
+		expect(scene.itemWindow.entries[0]?.name).toBe(weaponData.name);
+
+		$input.injectKeyDown("Enter");
+		registry.tick();
+
+		expect(actor.equips[0]?.id).toBe(1);
+		expect($game_party.weaponNumber(1)).toBe(1);
+	});
+
+	it("unequips the selected weapon when C is pressed again", () => {
+		const actor = $game_actors.get(1);
+		if (!actor) throw new Error("actor 1 not found");
+		$game_party.addActor(1);
+		$game_party.gainWeapon(1, 1);
+
+		const registry = new SceneRegistry(new Graphics(), $input);
+		const scene = new Scene_Item($input, registry, $game_party, $game_actors);
+		registry.$scene = scene;
+		registry.tick();
+
+		$input.injectKeyDown("Enter");
+		registry.tick();
+		expect(actor.equips[0]?.id).toBe(1);
+
+		$input.injectKeyUp("Enter");
+		$input.update();
+		$input.injectKeyDown("Enter");
+		registry.tick();
+
+		expect(actor.equips[0]).toBeNull();
+		expect($game_party.weaponNumber(1)).toBe(1);
+	});
+
+	it("equips and unequips the selected armor when C is pressed", () => {
+		const actor = $game_actors.get(1);
+		if (!actor) throw new Error("actor 1 not found");
+		$game_party.addActor(1);
+		$game_party.gainArmor(1, 1);
+
+		const armorData = armorsJson[1] as NonNullable<(typeof armorsJson)[1]>;
+
+		const registry = new SceneRegistry(new Graphics(), $input);
+		const scene = new Scene_Item($input, registry, $game_party, $game_actors);
+		registry.$scene = scene;
+		registry.tick();
+
+		expect(scene.itemWindow.entries.length).toBe(1);
+		expect(scene.itemWindow.entries[0]?.name).toBe(armorData.name);
+
+		$input.injectKeyDown("Enter");
+		registry.tick();
+		expect(actor.equips[1]?.id).toBe(1);
+		expect($game_party.armorNumber(1)).toBe(1);
+
+		$input.injectKeyUp("Enter");
+		$input.update();
+		$input.injectKeyDown("Enter");
+		registry.tick();
+		expect(actor.equips[1]).toBeNull();
+		expect($game_party.armorNumber(1)).toBe(1);
+	});
 });

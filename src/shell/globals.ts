@@ -92,6 +92,7 @@ export function setGameActor(value: Game_Actor): void {
 
 export function setInput(value: Input): void {
   $input = value;
+  (globalThis as Record<string, unknown>).__input = value;
 }
 
 export function setDebug(value: boolean): void {

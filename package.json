@@ -9,7 +9,8 @@
     "preview": "vite preview",
     "test": "vitest run",
     "export": "node tools/export-data.mjs",
-    "verify:title-cursor": "node tools/verify-title-cursor.mjs"
+    "verify:title-cursor": "node tools/verify-title-cursor.mjs",
+    "verify:browser-smoke": "node tools/browser-smoke.mjs"
   },
   "dependencies": {
     "phaser": "^3.80.0"
