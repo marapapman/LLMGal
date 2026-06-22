@@ -22,9 +22,10 @@
 | P11 | 学艺事件入口（Interpreter script → Game_Temp → Scene_Map → Scene_Study） | ✅ 第一阶段完成 | 3a30832 |
 | P12 | 秘籍学艺入口（GmudItem skill_list + Scene_Item → Scene_Study） | ✅ 第一阶段完成 | bcdb296 |
 | P13 | 秘籍门派限制（运行态 class/gender + 读书入逍遥） | ✅ 第一阶段完成 | 61c4a90 |
-| P14 | 夫妻传授学艺入口（actor couple_kf_list + studyType=2） | ✅ 第一阶段完成 | 本轮提交 |
+| P14 | 夫妻传授学艺入口（actor couple_kf_list + studyType=2） | ✅ 第一阶段完成 | 6294e7a |
+| P15 | 菜花宝典确认分支（男性二次确认 + gender=2） | ✅ 第一阶段完成 | 本轮提交 |
 
-验收现状：`npm test` 414/414 通过；`npm run build` 干净；`npm run export` 产出 84 rxdata + 69 地图 + manifest；`npm run verify:browser-smoke -- <url>` 已在 dev server 与 production preview 各跑通（新游戏/创建/地图/商店购买/菜单/装备/任务状态/武功潜能状态存档/继续）；`npx c8 --reporter=text --reporter=lcov npm test` 全量覆盖率约 90.39% statements / 78.52% branches。
+验收现状：`npm test` 417/417 通过；`npm run build` 干净；`npm run export` 产出 84 rxdata + 69 地图 + manifest；`npm run verify:browser-smoke -- <url>` 已在 dev server 与 production preview 各跑通（新游戏/创建/地图/商店购买/菜单/装备/任务状态/武功潜能状态存档/继续）；`npx c8 --reporter=text --reporter=lcov npm test` 全量覆盖率约 90.45% statements / 78.51% branches。
 
 ---
 
@@ -434,7 +435,7 @@ project-scaffold (无依赖，最先)
 
 **后续范围**：
 
-- [ ] `菜花宝典` 性别/确认分支与 Ruby 文本进一步对齐
+- [x] `菜花宝典` 性别/确认分支与 Ruby 文本进一步对齐
 - [x] 读书门派限制、逍遥派 class 切换与 actor class mutation 接入
 - [x] 夫妻传授 `studyType=2` 与 actor couple skill list 接入
 
@@ -463,7 +464,7 @@ project-scaffold (无依赖，最先)
 
 **后续范围**：
 
-- [ ] `菜花宝典` 男性二次确认、自宫后 `gender=2` 与女性拒绝分支
+- [x] `菜花宝典` 男性二次确认、自宫后 `gender=2` 与女性拒绝分支
 - [ ] `Scene_Item` 的秘籍错误提示切换到 Ruby 对话窗口形态
 - [x] 夫妻传授 `studyType=2` 与 actor couple skill list 接入
 
@@ -497,6 +498,35 @@ project-scaffold (无依赖，最先)
 
 ---
 
+# P15：菜花宝典确认分支 ✅
+
+参考：`RMXP-Hero/Script/088 - Scene_Item.rb`、`106 - New_Data.rb`。
+
+**已实现**：
+
+- [x] `Scene_Item` 增加内部确认窗口，复用 `WindowCommand`
+- [x] 男性 `gender=0` 第一次读 `菜花宝典` 显示“真的要修炼吗？”
+- [x] 第一次确认后显示“不后悔吗？”，第二次确认后设置 `gender=2`
+- [x] 自宫确认完成后不立即进入学艺，需再次阅读才进入 `Scene_Study`，对齐 Ruby
+- [x] 女性 `gender=1` 阅读 `菜花宝典` 不弹确认、不进入学艺、不改物品
+- [x] 放弃确认或 B 取消时不改变 `gender` / `classId`
+
+**验收**：
+
+- [x] `npm test -- Scene_Item Game_Actor` 通过（25/25）
+- [x] `npm run build` 通过
+- [x] `npm test` 通过（417/417）
+- [x] `npx c8 --reporter=text --reporter=lcov npm test` 通过（90.45% statements / 78.51% branches）
+- [x] `npm run verify:browser-smoke -- http://127.0.0.1:5174/` 通过
+- [x] `npm run verify:browser-smoke -- http://127.0.0.1:4173/` 通过
+
+**后续范围**：
+
+- [ ] `Scene_Item` 的秘籍错误提示切换到 Ruby 对话窗口形态
+- [ ] `菜花宝典` 分支补音效与更完整的 UI 层次
+
+---
+
 # 待办与遗留
 
 - [x] 同步 P5 提交
@@ -515,6 +545,7 @@ project-scaffold (无依赖，最先)
 - [x] 秘籍学艺入口（GmudItem skill_list + Scene_Item → Scene_Study）
 - [x] 秘籍门派限制（运行态 class/gender + 读书入逍遥）
 - [x] 夫妻传授学艺入口（actor couple_kf_list + studyType=2）
+- [x] 菜花宝典确认分支（男性二次确认 + gender=2）
 - [ ] 任务系统后续（通缉犯动态事件、NPC 对话事件链路、坛任务/铸剑奖励 UI）
-- [ ] 武功/学艺后续（Scene_Event NPC 菜单/夫妻菜单完整链路、菜花宝典确认、技能装备/战斗联动、学艺地图背景/帧率对齐）
+- [ ] 武功/学艺后续（Scene_Event NPC 菜单/夫妻菜单完整链路、技能装备/战斗联动、学艺地图背景/帧率对齐）
 - [ ] 覆盖率继续补强（优先：Game_Character 剩余移动路线分支、Game_Event、Scene_Skill、Scene_Item）

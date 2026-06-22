@@ -7,6 +7,7 @@ import type { SceneRegistry } from "../scene-registry";
 import { Scene_Menu } from "./Scene_Menu";
 import { Scene_Study } from "../Scene_Study";
 import { Window_Item } from "../../rgss/window/Window_Item";
+import { WindowCommand } from "../../rgss/window/WindowCommand";
 import { WindowHelp } from "../../rgss/window/WindowHelp";
 import itemsJson from "../../../public/data/Items.json";
 import gmudItemsJson from "../../../public/data/GmudItem.json";
@@ -28,6 +29,10 @@ interface BookItemData {
 }
 
 const XIAOYAO_CLASS_ID = 9;
+const CAIHUA_BOOK_ID = 20;
+const GENDER_MALE = 0;
+const GENDER_FEMALE = 1;
+const GENDER_EUNUCH = 2;
 
 export class Scene_Item extends Scene {
 	private readonly _input: Input;
@@ -36,6 +41,8 @@ export class Scene_Item extends Scene {
 	private readonly _actors: Game_Actors;
 	private _itemWindow?: Window_Item;
 	private _helpWindow?: WindowHelp;
+	private _confirmWindow?: WindowCommand;
+	private _caihuaAskStep = 0;
 
 	constructor(
 		input: Input,
@@ -65,6 +72,13 @@ export class Scene_Item extends Scene {
 		return this._helpWindow;
 	}
 
+	get confirmWindow(): WindowCommand {
+		if (!this._confirmWindow) {
+			throw new Error("confirm window has not been created");
+		}
+		return this._confirmWindow;
+	}
+
 	start(): void {
 		this._helpWindow = new WindowHelp(0, 0, 640, 64);
 		this._itemWindow = new Window_Item(
@@ -78,15 +92,29 @@ export class Scene_Item extends Scene {
 			},
 		);
 		this._itemWindow.setActor(this._party.actors[0]);
+		this._confirmWindow = new WindowCommand(200, 416, 240, 64, [
+			"确定",
+			"放弃",
+		]);
+		this._confirmWindow.column_max = 2;
+		this._confirmWindow.visible = false;
+		this._confirmWindow.active = false;
+		this._confirmWindow.z = 800;
 		if (this.phaserScene) {
 			this._helpWindow.bindScene(this.phaserScene);
 			this._itemWindow.bindScene(this.phaserScene);
+			this._confirmWindow.bindScene(this.phaserScene);
 		}
 	}
 
 	update(): void {
 		this._input.update();
 		this._helpWindow?.update();
+		if (this._confirmWindow?.visible) {
+			this._confirmWindow.update();
+			this._handleCaihuaConfirm();
+			return;
+		}
 		this._itemWindow?.update();
 
 		if (this._input.trigger("B")) {
@@ -110,6 +138,8 @@ export class Scene_Item extends Scene {
 		this._helpWindow = undefined;
 		this._itemWindow?.dispose();
 		this._itemWindow = undefined;
+		this._confirmWindow?.dispose();
+		this._confirmWindow = undefined;
 	}
 
 	private _useItem(): void {
@@ -189,6 +219,15 @@ export class Scene_Item extends Scene {
 		if (!actor) {
 			return;
 		}
+		if (book.id === CAIHUA_BOOK_ID) {
+			if (actor.gender === GENDER_FEMALE) {
+				return;
+			}
+			if (actor.gender === GENDER_MALE) {
+				this._startCaihuaConfirm();
+				return;
+			}
+		}
 		if (actor.getKungfuLevel(11) === 0) {
 			this._helpWindow?.set_text("你还是文盲！", "先学会读书识字后才能研读秘籍");
 			return;
@@ -206,6 +245,56 @@ export class Scene_Item extends Scene {
 			this._bookSkillList(book),
 			this.phaserScene,
 		);
+	}
+
+	private _startCaihuaConfirm(): void {
+		if (!this._confirmWindow) {
+			return;
+		}
+		if (this._itemWindow) {
+			this._itemWindow.active = false;
+		}
+		this._caihuaAskStep = 1;
+		this._helpWindow?.set_text("真的要修炼吗？");
+		this._confirmWindow.index = 0;
+		this._confirmWindow.visible = true;
+		this._confirmWindow.active = true;
+		this._confirmWindow.refresh();
+	}
+
+	private _handleCaihuaConfirm(): void {
+		if (this._input.trigger("B")) {
+			this._closeCaihuaConfirm();
+			return;
+		}
+		if (!this._input.trigger("C")) {
+			return;
+		}
+		if (this._confirmWindow?.index !== 0) {
+			this._closeCaihuaConfirm();
+			return;
+		}
+		if (this._caihuaAskStep === 1) {
+			this._caihuaAskStep = 2;
+			this._helpWindow?.set_text("不后悔吗？");
+			return;
+		}
+		const actor = this._party.actors[0];
+		if (actor) {
+			actor.gender = GENDER_EUNUCH;
+		}
+		this._closeCaihuaConfirm();
+	}
+
+	private _closeCaihuaConfirm(): void {
+		this._caihuaAskStep = 0;
+		if (this._confirmWindow) {
+			this._confirmWindow.visible = false;
+			this._confirmWindow.active = false;
+		}
+		if (this._itemWindow) {
+			this._itemWindow.active = true;
+		}
 	}
 
 	private _toggleEquip(

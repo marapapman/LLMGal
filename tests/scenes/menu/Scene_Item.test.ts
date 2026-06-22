@@ -161,6 +161,112 @@ describe("Scene_Item", () => {
 		expect($game_party.itemNumber(11)).toBe(1);
 	});
 
+	it("asks twice before changing gender for Caihua Baodian", () => {
+		const actor = $game_actors.get(1);
+		if (!actor) throw new Error("actor 1 not found");
+		actor.learnKungfu(11, 1);
+		actor.gender = 0;
+		$game_party.addActor(1);
+		$game_party.gainItem(20, 1);
+
+		const registry = new SceneRegistry(new Graphics(), $input);
+		const scene = new Scene_Item($input, registry, $game_party, $game_actors);
+		registry.$scene = scene;
+		registry.tick();
+
+		expect(scene.itemWindow.selectedItem?.name).toBe("菜花宝典");
+
+		$input.injectKeyDown("Enter");
+		registry.tick();
+
+		expect(registry.$scene).toBe(scene);
+		expect(scene.helpWindow.text).toBe("真的要修炼吗？");
+		expect(scene.confirmWindow.visible).toBe(true);
+		expect(scene.confirmWindow.active).toBe(true);
+		expect(actor.gender).toBe(0);
+
+		$input.injectKeyUp("Enter");
+		$input.update();
+		$input.injectKeyDown("Enter");
+		registry.tick();
+
+		expect(scene.helpWindow.text).toBe("不后悔吗？");
+		expect(actor.gender).toBe(0);
+
+		$input.injectKeyUp("Enter");
+		$input.update();
+		$input.injectKeyDown("Enter");
+		registry.tick();
+
+		expect(registry.$scene).toBe(scene);
+		expect(scene.confirmWindow.visible).toBe(false);
+		expect(scene.confirmWindow.active).toBe(false);
+		expect(actor.gender).toBe(2);
+		expect(actor.classId).toBe(0);
+		expect($game_party.itemNumber(20)).toBe(1);
+
+		$input.injectKeyUp("Enter");
+		$input.update();
+		$input.injectKeyDown("Enter");
+		registry.tick();
+
+		expect(registry.$scene).toBeInstanceOf(Scene_Study);
+		const study = registry.$scene as Scene_Study;
+		expect(study.selectedStudyEntry).toEqual({ kungfuId: 22, maxLevel: 250 });
+		expect(actor.classId).toBe(9);
+	});
+
+	it("cancels Caihua Baodian confirmation without changing gender", () => {
+		const actor = $game_actors.get(1);
+		if (!actor) throw new Error("actor 1 not found");
+		actor.learnKungfu(11, 1);
+		actor.gender = 0;
+		$game_party.addActor(1);
+		$game_party.gainItem(20, 1);
+
+		const registry = new SceneRegistry(new Graphics(), $input);
+		const scene = new Scene_Item($input, registry, $game_party, $game_actors);
+		registry.$scene = scene;
+		registry.tick();
+
+		$input.injectKeyDown("Enter");
+		registry.tick();
+		scene.confirmWindow.index = 1;
+
+		$input.injectKeyUp("Enter");
+		$input.update();
+		$input.injectKeyDown("Enter");
+		registry.tick();
+
+		expect(registry.$scene).toBe(scene);
+		expect(scene.confirmWindow.visible).toBe(false);
+		expect(actor.gender).toBe(0);
+		expect(actor.classId).toBe(0);
+	});
+
+	it("does not confirm or study Caihua Baodian for a female actor", () => {
+		const actor = $game_actors.get(1);
+		if (!actor) throw new Error("actor 1 not found");
+		actor.learnKungfu(11, 1);
+		actor.gender = 1;
+		$game_party.addActor(1);
+		$game_party.gainItem(20, 1);
+
+		const registry = new SceneRegistry(new Graphics(), $input);
+		const scene = new Scene_Item($input, registry, $game_party, $game_actors);
+		registry.$scene = scene;
+		registry.tick();
+
+		$input.injectKeyDown("Enter");
+		registry.tick();
+
+		expect(registry.$scene).toBe(scene);
+		expect(scene.confirmWindow.visible).toBe(false);
+		expect(actor.gender).toBe(1);
+		expect(actor.classId).toBe(0);
+		expect($game_party.itemNumber(20)).toBe(1);
+	});
+
 	it("equips the selected weapon when C is pressed", () => {
 		const actor = $game_actors.get(1);
 		if (!actor) throw new Error("actor 1 not found");
