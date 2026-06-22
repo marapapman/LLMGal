@@ -56,6 +56,7 @@ export class Game_Actor extends Game_Battler {
 
 	private _level: number;
 	private _exp: number;
+	private _pot = 0;
 
 	constructor(actorData: ActorData, coreData?: unknown) {
 		const init: BattlerInit = {};
@@ -95,6 +96,10 @@ export class Game_Actor extends Game_Battler {
 
 	get exp(): number {
 		return this._exp;
+	}
+
+	get pot(): number {
+		return this._pot;
 	}
 
 	get maxhp(): number {
@@ -147,6 +152,10 @@ export class Game_Actor extends Game_Battler {
 
 	gainSp(amount: number): void {
 		this.sp += amount;
+	}
+
+	gainPot(amount: number): void {
+		this._pot = Math.max(0, this._pot + amount);
 	}
 
 	learnSkill(skillId: number): void {
@@ -228,6 +237,7 @@ export class Game_Actor extends Game_Battler {
 			id: this.id,
 			level: this._level,
 			exp: this._exp,
+			pot: this._pot,
 			hp: this._hp,
 			sp: this._sp,
 			equips: this._equips,
@@ -240,6 +250,7 @@ export class Game_Actor extends Game_Battler {
 		const record = data as Record<string, unknown>;
 		this._level = (record.level as number) ?? this._level;
 		this._exp = (record.exp as number) ?? this._exp;
+		this._pot = (record.pot as number) ?? this._pot;
 		this._equips.splice(
 			0,
 			this._equips.length,

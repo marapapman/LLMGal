@@ -49,6 +49,7 @@ export interface SaveData {
   selfSwitches: unknown;
   party: unknown;
   actors: unknown;
+  task: unknown;
   mapId: number;
   playerX: number;
   playerY: number;
@@ -70,6 +71,7 @@ export function saveGame(slot: number): boolean {
       selfSwitches: g.selfSwitches.toJSON(),
       party: g.party.toJSON(),
       actors: g.actors.toJSON(),
+      task: g.task?.toJSON() ?? null,
       mapId: g.map?.mapId ?? 0,
       playerX: g.player?.x ?? 0,
       playerY: g.player?.y ?? 0,
@@ -94,6 +96,7 @@ export function loadGame(slot: number): boolean {
     g.selfSwitches.restore(data.selfSwitches);
     g.party.restore(data.party);
     g.actors.restore(data.actors);
+    g.task?.restore(data.task);
     if (g.map) g.map.setup(data.mapId);
     if (g.player) {
       g.player.moveto(data.playerX, data.playerY);
@@ -120,6 +123,7 @@ function getGlobals() {
     selfSwitches: ns.__game_self_switches,
     party: ns.__game_party,
     actors: ns.__game_actors,
+    task: ns.__game_task,
     map: ns.__game_map,
     player: ns.__game_player,
   } as {
@@ -129,6 +133,7 @@ function getGlobals() {
     selfSwitches: { toJSON(): unknown; restore(d: unknown): void };
     party: { toJSON(): unknown; restore(d: unknown): void };
     actors: { toJSON(): unknown; restore(d: unknown): void };
+    task: { toJSON(): unknown; restore(d: unknown): void } | undefined;
     map: { mapId: number; setup(id: number): void } | undefined;
     player: { x: number; y: number; direction: number; moveto(x: number, y: number): void } | undefined;
   };

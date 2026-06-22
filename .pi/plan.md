@@ -14,9 +14,10 @@
 | P3 | 菜单系统 | ✅ 完成 | f6404e1 |
 | P4 | 战斗系统（9 个模块） | ✅ 完成 | 8890444 |
 | P5 | 存档系统 + 循环依赖修复 | ✅ 完成 | 37c353f |
-| P6 | 商店系统（事件 302 + Scene_Shop + Window_Shop*） | ✅ 完成 | 本轮提交 |
+| P6 | 商店系统（事件 302 + Scene_Shop + Window_Shop*） | ✅ 完成 | d5a028f |
+| P7 | 任务系统基础（RPG_Task + Game_Task + 存档接入） | ✅ 第一阶段完成 | 本轮提交 |
 
-验收现状：`npm test` 373/373 通过；`npm run build` 干净；`npm run export` 产出 84 rxdata + 69 地图 + manifest；`npm run verify:browser-smoke -- <url>` 已在 dev server 与 production preview 各跑通（新游戏/创建/地图/商店购买/菜单/装备/存档/继续）；`npx c8 --reporter=text --reporter=lcov npm test` 全量覆盖率约 89.57% statements / 79.36% branches。
+验收现状：`npm test` 384/384 通过；`npm run build` 干净；`npm run export` 产出 84 rxdata + 69 地图 + manifest；`npm run verify:browser-smoke -- <url>` 已在 dev server 与 production preview 各跑通（新游戏/创建/地图/商店购买/菜单/装备/任务状态存档/继续）；`npx c8 --reporter=text --reporter=lcov npm test` 全量覆盖率约 89.80% statements / 78.24% branches。
 
 ---
 
@@ -239,12 +240,42 @@ project-scaffold (无依赖，最先)
 
 **验收**：
 
-- [x] `npm test -- WindowShop Scene_Shop Interpreter Scene_Map globals` 通过（53/53）
+- [x] `npm test -- WindowShop Scene_Shop Interpreter Scene_Map globals` 通过（54/54）
 - [x] `npm run build` 通过
 - [x] `npm test` 通过（373/373）
 - [x] `npx c8 --reporter=text --reporter=lcov npm test` 通过（89.57% statements / 79.36% branches）
 - [x] `npm run verify:browser-smoke -- http://127.0.0.1:5173/` 通过
 - [x] `npm run verify:browser-smoke -- http://127.0.0.1:4173/` 通过
+
+---
+
+# P7：任务系统基础 ✅
+
+参考：`RMXP-Hero/Script/010 - RPGTask.rb`、`028 - Game_Task.rb`。
+
+**已实现**：
+
+- [x] `RPG_Task`：加载并规范化 `GmudTask.json` 的 `npc_list`、`find_list`、`quest_list`、`bad_map`、`bad_area`、`tan_reward` 等任务静态表
+- [x] `Game_Task`：义工任务、石料任务、三大任务候选过滤/生成、奖励发放、隐藏任务可完成判定、任务状态序列化
+- [x] `Game_Actor` 增加 `pot` / `gainPot()`，用于任务潜能奖励
+- [x] `$game_task` 接入 `globals.ts`、`globalThis.__game_task` 和 `save.ts`
+- [x] `tools/browser-smoke.mjs` 增加任务状态保存/读档断言
+
+**验收**：
+
+- [x] `npm test -- RPG_Task Game_Task globals save` 通过（23/23）
+- [x] `npm run build` 通过
+- [x] `npm test` 通过（384/384）
+- [x] `npx c8 --reporter=text --reporter=lcov npm test` 通过（89.80% statements / 78.24% branches）
+- [x] `npm run verify:browser-smoke -- http://127.0.0.1:5173/` 通过
+- [x] `npm run verify:browser-smoke -- http://127.0.0.1:4173/` 通过
+
+**后续范围**：
+
+- [ ] 通缉犯 `set_badman` 动态 NPC/敌人克隆与地图事件接入
+- [ ] 三大任务 NPC 对话事件链路接入 Scene_Event
+- [ ] 坛任务奖励、铸剑挑战与相关 battle result 分支完整接入
+- [ ] 任务 UI / 状态追踪展示
 
 ---
 
@@ -254,8 +285,10 @@ project-scaffold (无依赖，最先)
 - [x] Scene_Item 扩展装备交互（weapon/armor 穿脱）— 362/362 测试通过
 - [x] 装备系统（Scene_Menu case 2 → Scene_Item）
 - [x] 顶层 README
-- [x] 浏览器 smoke test（dev + production preview：新游戏/创建/地图/商店购买/菜单/装备/存档/继续）
-- [x] 覆盖率统计（c8：89.57% statements / 79.36% branches；报告在本地 `coverage/`）
+- [x] 浏览器 smoke test（dev + production preview：新游戏/创建/地图/商店购买/菜单/装备/任务状态存档/继续）
+- [x] 覆盖率统计（c8：89.80% statements / 78.24% branches；报告在本地 `coverage/`）
 - [x] 覆盖率补强第一轮：Window_Message、Scene_BattleResult 达到 100%，Scene_Menu 提升至 96.05%，Game_Character 提升至 67.56%
 - [x] 商店系统（事件 302 + Scene_Shop + Window_Shop*）
+- [x] 任务系统基础（RPG_Task + Game_Task + 存档接入）
+- [ ] 任务系统后续（通缉犯动态事件、NPC 对话事件链路、坛任务/铸剑奖励 UI）
 - [ ] 覆盖率继续补强（优先：Game_Character 剩余移动路线分支、Game_Event、Scene_Skill、Scene_Item）

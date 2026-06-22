@@ -184,6 +184,7 @@ async function appState(cdp) {
 		cdp,
 		`(() => {
 			const party = globalThis.__game_party;
+			const task = globalThis.__game_task;
 			const map = globalThis.__game_map;
 			const player = globalThis.__game_player;
 			const actor = party?.actors?.[0] ?? null;
@@ -196,6 +197,8 @@ async function appState(cdp) {
 					? { x: player.x, y: player.y }
 					: null,
 				gold: party?.gold ?? 0,
+				taskFreeWork: task?.freeWork ?? null,
+				taskFindId: task?.findId ?? null,
 				item1Count: party?.itemNumber?.(1) ?? 0,
 				weaponCount: party?.weaponNumber?.(1) ?? 0,
 				armorCount: party?.armorNumber?.(1) ?? 0,
@@ -353,6 +356,15 @@ async function run() {
 		}, "Weapon was not equipped from the browser item scene");
 		await screenshot(cdp, "09-equipped");
 
+		await evaluate(
+			cdp,
+			`(() => {
+				globalThis.__game_task.freeWork = 2;
+				globalThis.__game_task.findId = 6;
+				return true;
+			})()`,
+		);
+
 		await press(cdp, "Escape");
 		await delay(500);
 		for (let i = 0; i < 4; i++) {
@@ -380,7 +392,12 @@ async function run() {
 		await press(cdp, "Enter");
 		state = await waitFor(async () => {
 			const next = await appState(cdp);
-			return next.actorCount === 1 && next.mapId > 0 ? next : null;
+			return next.actorCount === 1 &&
+				next.mapId > 0 &&
+				next.taskFreeWork === 2 &&
+				next.taskFindId === 6
+				? next
+				: null;
 		}, "Continue did not load saved game");
 		await screenshot(cdp, "13-continue-loaded");
 

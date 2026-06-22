@@ -4,22 +4,30 @@ import {
   $game_actors,
   $game_party,
   $game_temp,
+  $game_task,
   setGameSystem,
   setGameActors,
   setGameParty,
   setGameTemp,
+  setGameTask,
   initGlobals,
 } from '../../src/shell/globals';
 import { Game_System } from '../../src/data/Game_System';
 import { Game_Actors } from '../../src/data/Game_Actors';
 import { Game_Party } from '../../src/data/Game_Party';
 import { Game_Temp } from '../../src/data/Game_Temp';
+import { Game_Task } from '../../src/data/Game_Task';
+import { RPG_Task } from '../../src/data/rpg/RPG_Task';
 
 function resetGlobals(): void {
   setGameSystem(new Game_System());
   setGameActors(new Game_Actors([null]));
   setGameParty(new Game_Party());
   setGameTemp(new Game_Temp());
+  const actor = new Game_Actors(mockActors).get(1);
+  if (actor) {
+    setGameTask(new Game_Task(actor, new Game_Party(), new RPG_Task()));
+  }
 }
 
 const mockSystem = { magic_number: 12345 };
@@ -49,6 +57,7 @@ describe('globals', () => {
     expect($game_actors).toBeInstanceOf(Game_Actors);
     expect($game_party).toBeInstanceOf(Game_Party);
     expect($game_temp).toBeInstanceOf(Game_Temp);
+    expect($game_task).toBeInstanceOf(Game_Task);
   });
 
   it('setters reassign the singleton variables', () => {
@@ -56,17 +65,23 @@ describe('globals', () => {
     const nextActors = new Game_Actors([null]);
     const nextParty = new Game_Party();
     const nextTemp = new Game_Temp();
+    const actor = new Game_Actors(mockActors).get(1);
+    if (!actor) throw new Error('actor 1 not found');
+    const nextTask = new Game_Task(actor, nextParty, new RPG_Task());
 
     setGameSystem(nextSystem);
     setGameActors(nextActors);
     setGameParty(nextParty);
     setGameTemp(nextTemp);
+    setGameTask(nextTask);
 
     expect($game_system).toBe(nextSystem);
     expect($game_actors).toBe(nextActors);
     expect($game_party).toBe(nextParty);
     expect($game_temp).toBe(nextTemp);
+    expect($game_task).toBe(nextTask);
     expect((globalThis as Record<string, unknown>).__game_temp).toBe(nextTemp);
+    expect((globalThis as Record<string, unknown>).__game_task).toBe(nextTask);
   });
 
   it('initGlobals initializes all singletons from provided data', () => {
@@ -78,7 +93,9 @@ describe('globals', () => {
     expect($game_party).toBeInstanceOf(Game_Party);
     expect($game_actors.get(1)?.name).toBe('Test');
     expect($game_temp).toBeInstanceOf(Game_Temp);
+    expect($game_task).toBeInstanceOf(Game_Task);
     expect((globalThis as Record<string, unknown>).__game_temp).toBe($game_temp);
+    expect((globalThis as Record<string, unknown>).__game_task).toBe($game_task);
   });
 
   it('initGlobals falls back to defaults when system data lacks magic_number', () => {
@@ -95,5 +112,6 @@ describe('globals', () => {
     expect($game_actors).toBeInstanceOf(Game_Actors);
     expect($game_party).toBeInstanceOf(Game_Party);
     expect($game_temp).toBeInstanceOf(Game_Temp);
+    expect($game_task).toBeInstanceOf(Game_Task);
   });
 });

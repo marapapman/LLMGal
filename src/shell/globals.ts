@@ -2,6 +2,7 @@ import { Game_System } from '../data/Game_System';
 import { Game_Actors } from '../data/Game_Actors';
 import { Game_Party } from '../data/Game_Party';
 import { Game_Temp } from '../data/Game_Temp';
+import { Game_Task } from '../data/Game_Task';
 import { Game_Switches } from '../data/Game_Switches';
 import { Game_Variables } from '../data/Game_Variables';
 import { Game_SelfSwitches } from '../data/Game_SelfSwitches';
@@ -13,6 +14,8 @@ import type { Input } from '../rgss/Input';
 import systemJson from '../../public/data/System.json';
 import actorsJson from '../../public/data/Actors.json';
 import coreJson from '../../public/data/GmudCore.json';
+import taskJson from '../../public/data/GmudTask.json';
+import { RPG_Task } from '../data/rpg/RPG_Task';
 
 export interface EventCommand {
   code: number;
@@ -32,6 +35,7 @@ export let $game_system!: Game_System;
 export let $game_actors!: Game_Actors;
 export let $game_party!: Game_Party;
 export let $game_temp!: Game_Temp;
+export let $game_task!: Game_Task;
 export let $game_switches!: Game_Switches;
 export let $game_variables!: Game_Variables;
 export let $game_self_switches!: Game_SelfSwitches;
@@ -58,6 +62,11 @@ export function setGameParty(value: Game_Party): void {
 export function setGameTemp(value: Game_Temp): void {
   $game_temp = value;
   (globalThis as Record<string, unknown>).__game_temp = value;
+}
+
+export function setGameTask(value: Game_Task): void {
+  $game_task = value;
+  (globalThis as Record<string, unknown>).__game_task = value;
 }
 
 export function setGameSwitches(value: Game_Switches): void {
@@ -122,6 +131,11 @@ export function initGlobals(
   $game_self_switches = new Game_SelfSwitches();
   $game_screen = new Game_Screen();
   $game_actor = $game_actors.get(1) ?? $game_actor;
+  $game_task = new Game_Task(
+    $game_actor,
+    $game_party,
+    new RPG_Task(taskJson as Record<string, unknown>),
+  );
   $data_common_events = [];
   syncToGlobalThis();
 }
@@ -134,6 +148,7 @@ function syncToGlobalThis(): void {
   (globalThis as Record<string, unknown>).__game_party = $game_party;
   (globalThis as Record<string, unknown>).__game_actors = $game_actors;
   (globalThis as Record<string, unknown>).__game_temp = $game_temp;
+  (globalThis as Record<string, unknown>).__game_task = $game_task;
 }
 
 /**

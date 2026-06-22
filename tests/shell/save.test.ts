@@ -6,9 +6,12 @@ import { Game_SelfSwitches } from '../../src/data/Game_SelfSwitches';
 import { Game_System } from '../../src/data/Game_System';
 import { Game_Actors } from '../../src/data/Game_Actors';
 import { Game_Party } from '../../src/data/Game_Party';
+import { Game_Task } from '../../src/data/Game_Task';
 import { Game_Map } from '../../src/data/map/Game_Map';
 import { Game_Player } from '../../src/data/map/Game_Player';
+import { RPG_Task, type RPG_TaskData } from '../../src/data/rpg/RPG_Task';
 import actorsJson from '../../public/data/Actors.json';
+import taskJson from '../../public/data/GmudTask.json';
 import {
   $game_actors,
   $game_map,
@@ -16,11 +19,13 @@ import {
   $game_player,
   $game_self_switches,
   $game_switches,
+  $game_task,
   $game_variables,
   $game_system,
   setGameSystem,
   setGameActors,
   setGameParty,
+  setGameTask,
   setGameSwitches,
   setGameVariables,
   setGameSelfSwitches,
@@ -38,6 +43,7 @@ function resetGlobals(): void {
   setGameActors(actors);
   setGameActor(actors.get(1)!);
   setGameParty(new Game_Party(actors));
+  setGameTask(new Game_Task(actors.get(1)!, $game_party, new RPG_Task(taskJson as RPG_TaskData)));
   setGamePlayer(new Game_Player());
   const map = new Game_Map();
   setGameMap(map);
@@ -48,6 +54,7 @@ function resetGlobals(): void {
   (globalThis as Record<string, unknown>).__game_self_switches = $game_self_switches;
   (globalThis as Record<string, unknown>).__game_party = $game_party;
   (globalThis as Record<string, unknown>).__game_actors = $game_actors;
+  (globalThis as Record<string, unknown>).__game_task = $game_task;
   (globalThis as Record<string, unknown>).__game_map = $game_map;
   (globalThis as Record<string, unknown>).__game_player = $game_player;
 }
@@ -64,6 +71,8 @@ describe('save system', () => {
     $game_switches.set(10, true);
     $game_variables.set(5, 42);
     $game_self_switches.set('1_2_A', true);
+    $game_task.freeWork = 2;
+    $game_task.findId = 6;
     $game_map.setup(1);
     $game_player.moveto(7, 8);
     $game_player.direction = 6;
@@ -79,6 +88,8 @@ describe('save system', () => {
     expect($game_switches.isOn(10)).toBe(true);
     expect($game_variables.get(5)).toBe(42);
     expect($game_self_switches.get('1_2_A')).toBe(true);
+    expect($game_task.freeWork).toBe(2);
+    expect($game_task.findId).toBe(6);
   });
 
   it('returns false when loading an empty slot', () => {
