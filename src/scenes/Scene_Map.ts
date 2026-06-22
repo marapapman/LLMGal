@@ -161,6 +161,9 @@ export class Scene_Map extends Scene {
 		if ($game_temp.studySkillList.length > 0) {
 			return this._normalizeStudySkillList($game_temp.studySkillList);
 		}
+		if (type === 2) {
+			return this._normalizeStudySkillList($game_actor.coupleKungfuList);
+		}
 		const source = type === 1
 			? (gmudItemsJson as readonly (StudySourceData | null)[])[id]
 			: (enemiesJson as readonly (StudySourceData | null)[])[id];

@@ -24,6 +24,8 @@ export interface KungfuProgress {
 	equipped: boolean;
 }
 
+export type KungfuTeachingTuple = readonly [number, number];
+
 export interface ActorData {
 	id?: number;
 	name?: string;
@@ -44,6 +46,33 @@ const MAX_EXP = 4_294_967_295;
 const MAX_POT = 4_294_967_295;
 const MAX_KUNGFU_LEVEL = 255;
 const MAX_KUNGFU_COUNT = 20;
+
+function parseNonNegativeInteger(value: unknown): number | null {
+	const number = Number(value);
+	if (!Number.isFinite(number)) {
+		return null;
+	}
+	return Math.max(0, Math.floor(number));
+}
+
+function normalizeKungfuTeachingList(value: unknown): KungfuTeachingTuple[] {
+	if (!Array.isArray(value)) {
+		return [];
+	}
+	return value
+		.map((entry) => {
+			if (!Array.isArray(entry) || entry.length < 2) {
+				return null;
+			}
+			const kungfuId = parseNonNegativeInteger(entry[0]);
+			const maxLevel = parseNonNegativeInteger(entry[1]);
+			if (kungfuId == null || maxLevel == null) {
+				return null;
+			}
+			return [kungfuId, maxLevel] as const;
+		})
+		.filter((entry): entry is KungfuTeachingTuple => entry != null);
+}
 
 export class Game_Actor extends Game_Battler {
 	readonly id: number;
@@ -66,6 +95,7 @@ export class Game_Actor extends Game_Battler {
 	private readonly _className: string;
 	private readonly _skills: number[] = [];
 	private readonly _kungfuList: KungfuProgress[] = [];
+	private readonly _coupleKungfuList: KungfuTeachingTuple[] = [];
 
 	private _level: number;
 	private _exp: number;
@@ -174,6 +204,10 @@ export class Game_Actor extends Game_Battler {
 
 	get kungfuList(): readonly KungfuProgress[] {
 		return this._kungfuList;
+	}
+
+	get coupleKungfuList(): readonly KungfuTeachingTuple[] {
+		return this._coupleKungfuList;
 	}
 
 	gainHp(amount: number): void {
@@ -330,6 +364,14 @@ export class Game_Actor extends Game_Battler {
 		}
 	}
 
+	setCoupleKungfuList(value: unknown): void {
+		this._coupleKungfuList.splice(
+			0,
+			this._coupleKungfuList.length,
+			...normalizeKungfuTeachingList(value),
+		);
+	}
+
 	toJSON(): unknown {
 		return {
 			id: this.id,
@@ -343,6 +385,7 @@ export class Game_Actor extends Game_Battler {
 			equips: this._equips,
 			skills: [...this._skills],
 			kungfuList: this._kungfuList.map((entry) => ({ ...entry })),
+			coupleKungfuList: this._coupleKungfuList.map((entry) => [...entry]),
 			states: this._states.map((s) => ({ ...s })),
 		};
 	}
@@ -382,6 +425,7 @@ export class Game_Actor extends Game_Battler {
 				}),
 			),
 		);
+		this.setCoupleKungfuList(record.coupleKungfuList ?? record.couple_kf_list);
 		this._states = ((record.states as BattlerState[] | undefined) ?? []).map(
 			(s) => ({ ...s }),
 		);

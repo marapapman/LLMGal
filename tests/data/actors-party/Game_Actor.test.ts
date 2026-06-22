@@ -141,6 +141,7 @@ describe("Game_Actor", () => {
 		actor.gainPot(12);
 		actor.learnKungfu(11, 3, 4);
 		actor.setKungfuEquipped(11, true);
+		actor.setCoupleKungfuList([[12, 80], ["bad"], [43, 120]]);
 
 		const next = new Game_Actor(actorOne);
 		next.restore(actor.toJSON());
@@ -150,6 +151,10 @@ describe("Game_Actor", () => {
 		expect(next.pot).toBe(12);
 		expect(next.kungfuList).toEqual([
 			{ id: 11, level: 3, points: 4, equipped: true },
+		]);
+		expect(next.coupleKungfuList).toEqual([
+			[12, 80],
+			[43, 120],
 		]);
 	});
 });
