@@ -370,6 +370,34 @@ describe("Scene_Event", () => {
 		expect(scene.helpWindow.text).toContain("你完成了任务");
 	});
 
+	it("claims completed task rewards from Gu Yanwu talk", () => {
+		const actor = $game_actors.get(1);
+		if (!actor) throw new Error("actor 1 not found");
+		$game_party.addActor(1);
+		$game_task.finishFlag = true;
+		$game_task.guReward = 100;
+		const beforeExp = actor.exp;
+
+		const registry = new SceneRegistry(new Graphics(), $input);
+		const scene = new Scene_Event({
+			npcId: 31,
+			input: $input,
+			registry,
+			actor,
+			party: $game_party,
+		});
+		registry.$scene = scene;
+		registry.tick();
+
+		tap(registry);
+
+		expect($game_task.finishFlag).toBe(false);
+		expect(actor.exp).toBe(beforeExp + 100);
+		expect(scene.talkStep).toBe(3);
+		expect(scene.helpWindow.text).toContain("你被奖励了");
+		expect(scene.helpWindow.text).toContain("100 点实战经验");
+	});
+
 	it("opens Scene_Shop from a merchant trade command", async () => {
 		const actor = $game_actors.get(1);
 		if (!actor) throw new Error("actor 1 not found");

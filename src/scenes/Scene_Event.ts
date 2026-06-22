@@ -2,6 +2,7 @@ import { Scene } from "./Scene";
 import type { Input } from "../rgss/Input";
 import type { Game_Actor } from "../data/Game_Actor";
 import type { Game_Party } from "../data/Game_Party";
+import type { RewardResult } from "../data/Game_Task";
 import {
 	RPG_Task,
 	type QuestTuple,
@@ -70,6 +71,11 @@ interface GmudTextData {
 	no_npc_live?: string;
 	has_reward_text?: string;
 	woman_ask?: string;
+	gu_no_reward?: string;
+	reward_text?: string;
+	reward_exp_text?: string;
+	reward_pot_text?: string;
+	reward_money_text?: string;
 }
 
 class WindowNpcStatus extends WindowBase {
@@ -346,6 +352,11 @@ export class Scene_Event extends Scene {
 			this._helpWindow?.set_text(GMUD_TEXT.i_know_text ?? "我知道了，多谢来访！");
 			return;
 		}
+		if (this._npcId === GU_YANWU_NPC_ID) {
+			this._talkStep = 3;
+			this._helpWindow?.set_text(this._rewardTalk());
+			return;
+		}
 		const taskTalk = this._taskTalk();
 		if (taskTalk != null) {
 			if (this._talkStep === 0) {
@@ -494,6 +505,31 @@ export class Scene_Event extends Scene {
 	private _taskUnfinishedText(index: number, name: string, fallback: string): string {
 		return this._textArrayEntry(GMUD_TEXT.task_undo_text, index, fallback)
 			.replace("name", name);
+	}
+
+	private _rewardTalk(): string {
+		const task = $game_task;
+		if (!task?.finishFlag) {
+			return GMUD_TEXT.gu_no_reward ?? "努力吧，干活儿去吧！";
+		}
+		return this._rewardText(task.taskReward());
+	}
+
+	private _rewardText(reward: RewardResult): string {
+		let text = GMUD_TEXT.reward_text ?? "你被奖励了：";
+		if (reward.exp > 0) {
+			text += GMUD_TEXT.reward_exp_text ?? " exp 点实战经验";
+		}
+		if (reward.pot > 0) {
+			text += GMUD_TEXT.reward_pot_text ?? " pot 点潜能";
+		}
+		if (reward.money > 0) {
+			text += GMUD_TEXT.reward_money_text ?? " money 金钱";
+		}
+		return text
+			.replace("exp", String(reward.exp))
+			.replace("pot", String(reward.pot))
+			.replace("money", String(reward.money));
 	}
 
 	private _commonTalk(): string {
