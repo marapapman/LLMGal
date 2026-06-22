@@ -17,6 +17,13 @@ export interface EquipItem {
 	dex_plus?: number;
 }
 
+export interface KungfuProgress {
+	id: number;
+	level: number;
+	points: number;
+	equipped: boolean;
+}
+
 export interface ActorData {
 	id?: number;
 	name?: string;
@@ -33,6 +40,9 @@ export interface ActorData {
 }
 
 const MAX_EXP = 4_294_967_295;
+const MAX_POT = 4_294_967_295;
+const MAX_KUNGFU_LEVEL = 255;
+const MAX_KUNGFU_COUNT = 20;
 
 export class Game_Actor extends Game_Battler {
 	readonly id: number;
@@ -53,10 +63,13 @@ export class Game_Actor extends Game_Battler {
 	];
 	private readonly _className: string;
 	private readonly _skills: number[] = [];
+	private readonly _kungfuList: KungfuProgress[] = [];
 
 	private _level: number;
 	private _exp: number;
 	private _pot = 0;
+	private _baseInt = 20;
+	private _baseLuck = 20;
 
 	constructor(actorData: ActorData, coreData?: unknown) {
 		const init: BattlerInit = {};
@@ -100,6 +113,14 @@ export class Game_Actor extends Game_Battler {
 
 	get pot(): number {
 		return this._pot;
+	}
+
+	get intelligence(): number {
+		return this._baseInt + this.equipParam("int_plus");
+	}
+
+	get luck(): number {
+		return Math.min(this._baseLuck, 250);
 	}
 
 	get maxhp(): number {
@@ -146,6 +167,10 @@ export class Game_Actor extends Game_Battler {
 		return this._equips;
 	}
 
+	get kungfuList(): readonly KungfuProgress[] {
+		return this._kungfuList;
+	}
+
 	gainHp(amount: number): void {
 		this.hp += amount;
 	}
@@ -155,7 +180,7 @@ export class Game_Actor extends Game_Battler {
 	}
 
 	gainPot(amount: number): void {
-		this._pot = Math.max(0, this._pot + amount);
+		this._pot = Math.max(0, Math.min(this._pot + amount, MAX_POT));
 	}
 
 	learnSkill(skillId: number): void {
@@ -232,6 +257,74 @@ export class Game_Actor extends Game_Battler {
 		return this._equips.some((item) => item?.id === itemId);
 	}
 
+	getKungfuIndex(kungfuId: number): number {
+		return this._kungfuList.findIndex((entry) => entry.id === kungfuId);
+	}
+
+	getKungfuLevel(kungfuId: number): number {
+		return this._kungfuList.find((entry) => entry.id === kungfuId)?.level ?? 0;
+	}
+
+	fullKungfuList(): boolean {
+		return this._kungfuList.length >= MAX_KUNGFU_COUNT;
+	}
+
+	kungfuListSpace(): number {
+		return Math.max(0, MAX_KUNGFU_COUNT - this._kungfuList.length);
+	}
+
+	checkKungfuExp(kungfuId: number): boolean {
+		const level = this.getKungfuLevel(kungfuId);
+		return this._exp >= Math.floor(level ** 3 / 10);
+	}
+
+	learnKungfu(kungfuId: number, level = 0, points = 0): KungfuProgress | null {
+		if (kungfuId <= 0) {
+			return null;
+		}
+		const existing = this._kungfuList.find((entry) => entry.id === kungfuId);
+		if (existing) {
+			return existing;
+		}
+		if (this.fullKungfuList()) {
+			return null;
+		}
+		const entry: KungfuProgress = {
+			id: kungfuId,
+			level: Math.max(0, Math.min(Math.floor(level), MAX_KUNGFU_LEVEL)),
+			points: Math.max(0, Math.floor(points)),
+			equipped: false,
+		};
+		this._kungfuList.push(entry);
+		return entry;
+	}
+
+	addKungfuProgress(kungfuId: number, points: number): {
+		entry: KungfuProgress;
+		leveledUp: boolean;
+		required: number;
+	} | null {
+		const entry = this.learnKungfu(kungfuId);
+		if (!entry) {
+			return null;
+		}
+		const required = (entry.level + 1) ** 2;
+		entry.points = Math.max(0, entry.points + Math.max(0, Math.floor(points)));
+		if (entry.points >= required && entry.level < MAX_KUNGFU_LEVEL) {
+			entry.points = 0;
+			entry.level += 1;
+			return { entry, leveledUp: true, required };
+		}
+		return { entry, leveledUp: false, required };
+	}
+
+	setKungfuEquipped(kungfuId: number, equipped: boolean): void {
+		const entry = this._kungfuList.find((item) => item.id === kungfuId);
+		if (entry) {
+			entry.equipped = equipped;
+		}
+	}
+
 	toJSON(): unknown {
 		return {
 			id: this.id,
@@ -242,6 +335,7 @@ export class Game_Actor extends Game_Battler {
 			sp: this._sp,
 			equips: this._equips,
 			skills: [...this._skills],
+			kungfuList: this._kungfuList.map((entry) => ({ ...entry })),
 			states: this._states.map((s) => ({ ...s })),
 		};
 	}
@@ -260,6 +354,18 @@ export class Game_Actor extends Game_Battler {
 			0,
 			this._skills.length,
 			...((record.skills as number[] | undefined) ?? []),
+		);
+		this._kungfuList.splice(
+			0,
+			this._kungfuList.length,
+			...((record.kungfuList as KungfuProgress[] | undefined) ?? []).map(
+				(entry) => ({
+					id: entry.id,
+					level: Math.max(0, Math.min(entry.level, MAX_KUNGFU_LEVEL)),
+					points: Math.max(0, entry.points),
+					equipped: entry.equipped,
+				}),
+			),
 		);
 		this._states = ((record.states as BattlerState[] | undefined) ?? []).map(
 			(s) => ({ ...s }),

@@ -187,7 +187,7 @@ async function appState(cdp) {
 			const task = globalThis.__game_task;
 			const map = globalThis.__game_map;
 			const player = globalThis.__game_player;
-			const actor = party?.actors?.[0] ?? null;
+			const actor = globalThis.__game_actor ?? party?.actors?.[0] ?? null;
 			return {
 				canvasCount: document.querySelectorAll("canvas").length,
 				actorCount: party?.actors?.length ?? 0,
@@ -199,6 +199,8 @@ async function appState(cdp) {
 				gold: party?.gold ?? 0,
 				taskFreeWork: task?.freeWork ?? null,
 				taskFindId: task?.findId ?? null,
+				pot: actor?.pot ?? null,
+				kungfu11Level: actor?.getKungfuLevel?.(11) ?? null,
 				item1Count: party?.itemNumber?.(1) ?? 0,
 				weaponCount: party?.weaponNumber?.(1) ?? 0,
 				armorCount: party?.armorNumber?.(1) ?? 0,
@@ -361,6 +363,10 @@ async function run() {
 			`(() => {
 				globalThis.__game_task.freeWork = 2;
 				globalThis.__game_task.findId = 6;
+				const actor = globalThis.__game_actor ?? globalThis.__game_party?.actors?.[0];
+				if (!actor) throw new Error("game actor is not initialized");
+				actor.gainPot(12);
+				actor.learnKungfu(11, 3, 4);
 				return true;
 			})()`,
 		);
@@ -395,7 +401,9 @@ async function run() {
 			return next.actorCount === 1 &&
 				next.mapId > 0 &&
 				next.taskFreeWork === 2 &&
-				next.taskFindId === 6
+				next.taskFindId === 6 &&
+				next.pot === 12 &&
+				next.kungfu11Level === 3
 				? next
 				: null;
 		}, "Continue did not load saved game");

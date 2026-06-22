@@ -5,6 +5,12 @@ export { Game_Task, type GameTaskOptions, type GameTaskState, type RewardResult 
 export { RPG_Item, type RPG_ItemData } from './rpg/RPG_Item';
 export { RPG_Weapon, type RPG_WeaponData } from './rpg/RPG_Weapon';
 export { RPG_Armor, type RPG_ArmorData } from './rpg/RPG_Armor';
+export {
+	RPG_Kungfu,
+	type KungfuAttackWord,
+	type KungfuType,
+	type RPG_KungfuData,
+} from './rpg/RPG_Kungfu';
 export { RPG_Skill, type RPG_SkillData } from './rpg/RPG_Skill';
 export { RPG_Enemy, type RPG_EnemyData, type RPG_EnemyActionData } from './rpg/RPG_Enemy';
 export { RPG_Troop, type RPG_TroopData, type RPG_TroopMemberData, type RPG_TroopPageData, type RPG_TroopConditionData } from './rpg/RPG_Troop';

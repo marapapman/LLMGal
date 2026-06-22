@@ -15,9 +15,10 @@
 | P4 | 战斗系统（9 个模块） | ✅ 完成 | 8890444 |
 | P5 | 存档系统 + 循环依赖修复 | ✅ 完成 | 37c353f |
 | P6 | 商店系统（事件 302 + Scene_Shop + Window_Shop*） | ✅ 完成 | d5a028f |
-| P7 | 任务系统基础（RPG_Task + Game_Task + 存档接入） | ✅ 第一阶段完成 | 本轮提交 |
+| P7 | 任务系统基础（RPG_Task + Game_Task + 存档接入） | ✅ 第一阶段完成 | 0e3429e |
+| P8 | 武功/学艺基础（RPG_Kungfu + RPG_Skill 扩展 + study tick） | ✅ 第一阶段完成 | 本轮提交 |
 
-验收现状：`npm test` 384/384 通过；`npm run build` 干净；`npm run export` 产出 84 rxdata + 69 地图 + manifest；`npm run verify:browser-smoke -- <url>` 已在 dev server 与 production preview 各跑通（新游戏/创建/地图/商店购买/菜单/装备/任务状态存档/继续）；`npx c8 --reporter=text --reporter=lcov npm test` 全量覆盖率约 89.80% statements / 78.24% branches。
+验收现状：`npm test` 398/398 通过；`npm run build` 干净；`npm run export` 产出 84 rxdata + 69 地图 + manifest；`npm run verify:browser-smoke -- <url>` 已在 dev server 与 production preview 各跑通（新游戏/创建/地图/商店购买/菜单/装备/任务状态/武功潜能状态存档/继续）；`npx c8 --reporter=text --reporter=lcov npm test` 全量覆盖率约 90.06% statements / 78.71% branches。
 
 ---
 
@@ -279,6 +280,37 @@ project-scaffold (无依赖，最先)
 
 ---
 
+# P8：武功/学艺基础 ✅
+
+参考：`RMXP-Hero/Script/008 - RPGKungfu.rb`、`009 - RPGSkill.rb`、`087 - Scene_Study.rb`、`024 - Game_Actor 1.rb`、`025 - Game_Actor 2.rb`。
+
+**已实现**：
+
+- [x] `RPG_Kungfu`：加载并规范化 `GmudKungfu.json` 的 id、名称、类型、关联技能与攻防文本
+- [x] `RPG_Skill`：扩展 Gmud 技能字段（描述、hp/fp/mp 消耗、类型、目标、学习条件、文本、互破/法术数据），保持原战斗字段兼容
+- [x] `Game_Actor`：武功列表、等级、学艺点数、装备标记、20 项上限、潜能 clamp、经验门槛检查与序列化恢复
+- [x] `studyKungfuStep()`：按 Ruby `Scene_Study` 语义实现单步学艺，包含读书花费、潜能/金钱消耗、资质/福缘速度、升级阈值与失败原因
+- [x] `globals.syncToGlobalThis()` 同步 `__game_actor`，让存档系统、浏览器 smoke 与运行时观测共享同一 actor
+- [x] `tools/browser-smoke.mjs` 增加潜能与武功等级的保存/读档断言
+
+**验收**：
+
+- [x] `npm test -- RPG_Kungfu RPG_Skill Game_Actor study save globals` 通过（38/38）
+- [x] `npm run build` 通过
+- [x] `npm test` 通过（398/398）
+- [x] `npx c8 --reporter=text --reporter=lcov npm test` 通过（90.06% statements / 78.71% branches）
+- [x] `npm run verify:browser-smoke -- http://127.0.0.1:5173/` 通过
+- [x] `npm run verify:browser-smoke -- http://127.0.0.1:4173/` 通过
+
+**后续范围**：
+
+- [ ] `Scene_Study` / `Window_Study*` UI 与教师事件完整接入
+- [ ] 师徒/夫妻/帮派等可学武功列表来源与 Ruby 事件链路接入
+- [ ] 武功装备、特殊技能使用、练功与战斗公式完整联动
+- [ ] 武功列表/学艺状态在菜单或任务 UI 中展示
+
+---
+
 # 待办与遗留
 
 - [x] 同步 P5 提交
@@ -290,5 +322,7 @@ project-scaffold (无依赖，最先)
 - [x] 覆盖率补强第一轮：Window_Message、Scene_BattleResult 达到 100%，Scene_Menu 提升至 96.05%，Game_Character 提升至 67.56%
 - [x] 商店系统（事件 302 + Scene_Shop + Window_Shop*）
 - [x] 任务系统基础（RPG_Task + Game_Task + 存档接入）
+- [x] 武功/学艺基础（RPG_Kungfu + RPG_Skill 扩展 + study tick）
 - [ ] 任务系统后续（通缉犯动态事件、NPC 对话事件链路、坛任务/铸剑奖励 UI）
+- [ ] 武功/学艺后续（Scene_Study UI、教师事件链路、技能装备/战斗联动）
 - [ ] 覆盖率继续补强（优先：Game_Character 剩余移动路线分支、Game_Event、Scene_Skill、Scene_Item）

@@ -91,4 +91,59 @@ describe("Game_Actor", () => {
 
 		expect(actor.isEquipped(999)).toBe(false);
 	});
+
+	it("tracks kungfu progress and levels up at the Ruby threshold", () => {
+		const actor = new Game_Actor(actorOne);
+
+		expect(actor.kungfuListSpace()).toBe(20);
+		expect(actor.checkKungfuExp(11)).toBe(true);
+
+		const first = actor.learnKungfu(11);
+		expect(first).toMatchObject({ id: 11, level: 0, points: 0 });
+		expect(actor.getKungfuIndex(11)).toBe(0);
+		expect(actor.getKungfuLevel(11)).toBe(0);
+
+		const progress = actor.addKungfuProgress(11, 1);
+
+		expect(progress?.leveledUp).toBe(true);
+		expect(actor.getKungfuLevel(11)).toBe(1);
+		expect(actor.kungfuList[0].points).toBe(0);
+	});
+
+	it("checks kungfu exp requirements using level cubed over ten", () => {
+		const actor = new Game_Actor(actorOne);
+		actor.learnKungfu(11, 10);
+
+		expect(actor.checkKungfuExp(11)).toBe(false);
+
+		actor.gainExp(100);
+
+		expect(actor.checkKungfuExp(11)).toBe(true);
+	});
+
+	it("refuses new kungfu entries when the kungfu list is full", () => {
+		const actor = new Game_Actor(actorOne);
+		for (let id = 1; id <= 20; id += 1) {
+			expect(actor.learnKungfu(id)).not.toBeNull();
+		}
+
+		expect(actor.fullKungfuList()).toBe(true);
+		expect(actor.kungfuListSpace()).toBe(0);
+		expect(actor.learnKungfu(21)).toBeNull();
+	});
+
+	it("serializes and restores kungfu progress and potential", () => {
+		const actor = new Game_Actor(actorOne);
+		actor.gainPot(12);
+		actor.learnKungfu(11, 3, 4);
+		actor.setKungfuEquipped(11, true);
+
+		const next = new Game_Actor(actorOne);
+		next.restore(actor.toJSON());
+
+		expect(next.pot).toBe(12);
+		expect(next.kungfuList).toEqual([
+			{ id: 11, level: 3, points: 4, equipped: true },
+		]);
+	});
 });

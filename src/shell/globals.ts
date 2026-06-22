@@ -147,6 +147,7 @@ function syncToGlobalThis(): void {
   (globalThis as Record<string, unknown>).__game_self_switches = $game_self_switches;
   (globalThis as Record<string, unknown>).__game_party = $game_party;
   (globalThis as Record<string, unknown>).__game_actors = $game_actors;
+  (globalThis as Record<string, unknown>).__game_actor = $game_actor;
   (globalThis as Record<string, unknown>).__game_temp = $game_temp;
   (globalThis as Record<string, unknown>).__game_task = $game_task;
 }

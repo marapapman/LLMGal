@@ -5,11 +5,13 @@ import {
   $game_party,
   $game_temp,
   $game_task,
+  $game_actor,
   setGameSystem,
   setGameActors,
   setGameParty,
   setGameTemp,
   setGameTask,
+  setGameActor,
   initGlobals,
 } from '../../src/shell/globals';
 import { Game_System } from '../../src/data/Game_System';
@@ -26,6 +28,7 @@ function resetGlobals(): void {
   setGameTemp(new Game_Temp());
   const actor = new Game_Actors(mockActors).get(1);
   if (actor) {
+    setGameActor(actor);
     setGameTask(new Game_Task(actor, new Game_Party(), new RPG_Task()));
   }
 }
@@ -73,14 +76,17 @@ describe('globals', () => {
     setGameActors(nextActors);
     setGameParty(nextParty);
     setGameTemp(nextTemp);
+    setGameActor(actor);
     setGameTask(nextTask);
 
     expect($game_system).toBe(nextSystem);
     expect($game_actors).toBe(nextActors);
     expect($game_party).toBe(nextParty);
     expect($game_temp).toBe(nextTemp);
+    expect($game_actor).toBe(actor);
     expect($game_task).toBe(nextTask);
     expect((globalThis as Record<string, unknown>).__game_temp).toBe(nextTemp);
+    expect((globalThis as Record<string, unknown>).__game_actor).toBe(actor);
     expect((globalThis as Record<string, unknown>).__game_task).toBe(nextTask);
   });
 
@@ -95,6 +101,7 @@ describe('globals', () => {
     expect($game_temp).toBeInstanceOf(Game_Temp);
     expect($game_task).toBeInstanceOf(Game_Task);
     expect((globalThis as Record<string, unknown>).__game_temp).toBe($game_temp);
+    expect((globalThis as Record<string, unknown>).__game_actor).toBe($game_actor);
     expect((globalThis as Record<string, unknown>).__game_task).toBe($game_task);
   });
 

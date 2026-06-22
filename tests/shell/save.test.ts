@@ -73,6 +73,8 @@ describe('save system', () => {
     $game_self_switches.set('1_2_A', true);
     $game_task.freeWork = 2;
     $game_task.findId = 6;
+    $game_actors.get(1)?.gainPot(12);
+    $game_actors.get(1)?.learnKungfu(11, 3, 4);
     $game_map.setup(1);
     $game_player.moveto(7, 8);
     $game_player.direction = 6;
@@ -90,6 +92,8 @@ describe('save system', () => {
     expect($game_self_switches.get('1_2_A')).toBe(true);
     expect($game_task.freeWork).toBe(2);
     expect($game_task.findId).toBe(6);
+    expect($game_actors.get(1)?.pot).toBe(12);
+    expect($game_actors.get(1)?.getKungfuLevel(11)).toBe(3);
   });
 
   it('returns false when loading an empty slot', () => {
