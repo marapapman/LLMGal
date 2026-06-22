@@ -17,9 +17,10 @@
 | P6 | 商店系统（事件 302 + Scene_Shop + Window_Shop*） | ✅ 完成 | d5a028f |
 | P7 | 任务系统基础（RPG_Task + Game_Task + 存档接入） | ✅ 第一阶段完成 | 0e3429e |
 | P8 | 武功/学艺基础（RPG_Kungfu + RPG_Skill 扩展 + study tick） | ✅ 第一阶段完成 | bf34e4a |
-| P9 | 学艺场景壳（Scene_Study 学习列表 + study tick 接入） | ✅ 第一阶段完成 | 本轮提交 |
+| P9 | 学艺场景壳（Scene_Study 学习列表 + study tick 接入） | ✅ 第一阶段完成 | 77d5765 |
+| P10 | 学艺续学/进度条（Window_StudyProgress + 继续/取消确认） | ✅ 第一阶段完成 | 本轮提交 |
 
-验收现状：`npm test` 402/402 通过；`npm run build` 干净；`npm run export` 产出 84 rxdata + 69 地图 + manifest；`npm run verify:browser-smoke -- <url>` 已在 dev server 与 production preview 各跑通（新游戏/创建/地图/商店购买/菜单/装备/任务状态/武功潜能状态存档/继续）；`npx c8 --reporter=text --reporter=lcov npm test` 全量覆盖率约 90.10% statements / 78.36% branches。
+验收现状：`npm test` 406/406 通过；`npm run build` 干净；`npm run export` 产出 84 rxdata + 69 地图 + manifest；`npm run verify:browser-smoke -- <url>` 已在 dev server 与 production preview 各跑通（新游戏/创建/地图/商店购买/菜单/装备/任务状态/武功潜能状态存档/继续）；`npx c8 --reporter=text --reporter=lcov npm test` 全量覆盖率约 90.14% statements / 78.53% branches。
 
 ---
 
@@ -306,7 +307,8 @@ project-scaffold (无依赖，最先)
 **后续范围**：
 
 - [x] `Scene_Study` 第一阶段场景壳与学习列表
-- [ ] `Scene_Study` 续学确认/进度条与教师事件完整接入
+- [x] `Scene_Study` 续学确认/进度条
+- [ ] `Scene_Study` 教师事件完整接入
 - [ ] 师徒/夫妻/帮派等可学武功列表来源与 Ruby 事件链路接入
 - [ ] 武功装备、特殊技能使用、练功与战斗公式完整联动
 - [ ] 武功列表/学艺状态在菜单或任务 UI 中展示
@@ -337,8 +339,38 @@ project-scaffold (无依赖，最先)
 **后续范围**：
 
 - [ ] Interpreter/事件脚本接入教师、秘籍、夫妻传授入口
-- [ ] 按 Ruby 补齐续学确认窗口、学习进度条和学习期间帧率/地图背景行为
+- [x] 按 Ruby 补齐续学确认窗口和学习进度条
+- [ ] 学习期间帧率/地图背景行为补齐
 - [ ] 师徒/夫妻/帮派 skill list 数据源接入
+
+---
+
+# P10：学艺续学/进度条 ✅
+
+参考：`RMXP-Hero/Script/087 - Scene_Study.rb`。
+
+**已实现**：
+
+- [x] `Window_StudyProgress`：绘制学习进度条，公开 points/required/level/ratio 方便测试与场景观测
+- [x] `Scene_Study` 非升级学习显示进度条，升级后隐藏进度并打开“继续/取消”确认窗口
+- [x] 确认窗口“继续”会继续学习当前武功，“取消”/B 返回学习列表且不额外消耗潜能
+- [x] 确认期间学习列表 inactive，避免输入同时作用到列表和确认窗口
+- [x] `src/rgss/window/index.ts` 导出 `Window_StudyProgress`
+
+**验收**：
+
+- [x] `npm test -- Scene_Study WindowStudy tests/rgss/window/index.test.ts` 通过（9/9）
+- [x] `npm run build` 通过
+- [x] `npm test` 通过（406/406）
+- [x] `npx c8 --reporter=text --reporter=lcov npm test` 通过（90.14% statements / 78.53% branches）
+- [x] `npm run verify:browser-smoke -- http://127.0.0.1:5173/` 通过
+- [x] `npm run verify:browser-smoke -- http://127.0.0.1:4173/` 通过
+
+**后续范围**：
+
+- [ ] 学艺从事件解释器实际切入 `Scene_Study`
+- [ ] 学艺期间地图背景/帧率表现与 Ruby 进一步对齐
+- [ ] 使用导出的教师、秘籍、夫妻传授数据源替代测试构造列表
 
 ---
 
@@ -355,6 +387,7 @@ project-scaffold (无依赖，最先)
 - [x] 任务系统基础（RPG_Task + Game_Task + 存档接入）
 - [x] 武功/学艺基础（RPG_Kungfu + RPG_Skill 扩展 + study tick）
 - [x] 学艺场景壳（Scene_Study 学习列表 + study tick 接入）
+- [x] 学艺续学/进度条（Window_StudyProgress + 继续/取消确认）
 - [ ] 任务系统后续（通缉犯动态事件、NPC 对话事件链路、坛任务/铸剑奖励 UI）
-- [ ] 武功/学艺后续（Scene_Study 续学/进度条、教师事件链路、技能装备/战斗联动）
+- [ ] 武功/学艺后续（教师事件链路、技能装备/战斗联动、学艺地图背景/帧率对齐）
 - [ ] 覆盖率继续补强（优先：Game_Character 剩余移动路线分支、Game_Event、Scene_Skill、Scene_Item）

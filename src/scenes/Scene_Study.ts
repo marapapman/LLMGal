@@ -4,6 +4,7 @@ import { RPG_Kungfu, type RPG_KungfuData } from "../data/rpg/RPG_Kungfu";
 import type { Input } from "../rgss/Input";
 import { WindowCommand } from "../rgss/window/WindowCommand";
 import { WindowHelp } from "../rgss/window/WindowHelp";
+import { Window_StudyProgress } from "../rgss/window/Window_StudyProgress";
 import { $game_map, $game_player } from "../shell/globals";
 import { studyKungfuStep, type StudyFailureReason } from "../systems/study";
 import { Scene } from "./Scene";
@@ -33,6 +34,8 @@ export class Scene_Study extends Scene {
 	private readonly _kungfus: readonly (RPG_KungfuData | null)[];
 	private _skillWindow?: WindowCommand;
 	private _helpWindow?: WindowHelp;
+	private _confirmWindow?: WindowCommand;
+	private _progressWindow?: Window_StudyProgress;
 
 	constructor(
 		input: Input,
@@ -67,6 +70,20 @@ export class Scene_Study extends Scene {
 		return this._helpWindow;
 	}
 
+	get confirmWindow(): WindowCommand {
+		if (!this._confirmWindow) {
+			throw new Error("confirm window has not been created");
+		}
+		return this._confirmWindow;
+	}
+
+	get progressWindow(): Window_StudyProgress {
+		if (!this._progressWindow) {
+			throw new Error("progress window has not been created");
+		}
+		return this._progressWindow;
+	}
+
 	get selectedStudyEntry(): StudySkillEntry | null {
 		const index = this._skillWindow?.index ?? -1;
 		return index >= 0 ? this._skillList[index] ?? null : null;
@@ -74,6 +91,13 @@ export class Scene_Study extends Scene {
 
 	start(): void {
 		this._helpWindow = new WindowHelp(0, 0, 640, 64);
+		this._confirmWindow = new WindowCommand(200, 416, 240, 64, [
+			"继续",
+			"取消",
+		]);
+		this._confirmWindow.visible = false;
+		this._confirmWindow.active = false;
+		this._progressWindow = new Window_StudyProgress(160, 10, 352, 64);
 		this._skillWindow = new WindowCommand(
 			0,
 			64,
@@ -84,6 +108,8 @@ export class Scene_Study extends Scene {
 		);
 		if (this.phaserScene) {
 			this._helpWindow.bindScene(this.phaserScene);
+			this._confirmWindow.bindScene(this.phaserScene);
+			this._progressWindow.bindScene(this.phaserScene);
 			this._skillWindow.bindScene(this.phaserScene);
 		}
 		this._refreshHelp();
@@ -92,8 +118,14 @@ export class Scene_Study extends Scene {
 	update(): void {
 		this._input.update();
 		this._helpWindow?.update();
+		this._confirmWindow?.update();
+		this._progressWindow?.update();
 		this._skillWindow?.update();
 
+		if (this._confirmWindow?.active) {
+			this._updateConfirm();
+			return;
+		}
 		if (this._input.trigger("B")) {
 			this._returnToMap();
 			return;
@@ -106,6 +138,10 @@ export class Scene_Study extends Scene {
 	dispose(): void {
 		this._helpWindow?.dispose();
 		this._helpWindow = undefined;
+		this._confirmWindow?.dispose();
+		this._confirmWindow = undefined;
+		this._progressWindow?.dispose();
+		this._progressWindow = undefined;
 		this._skillWindow?.dispose();
 		this._skillWindow = undefined;
 	}
@@ -159,16 +195,68 @@ export class Scene_Study extends Scene {
 		);
 		const name = this._kungfuName(entry.kungfuId);
 		if (!result.ok) {
+			if (this._progressWindow) {
+				this._progressWindow.visible = false;
+			}
 			this._helpWindow?.set_text(
 				this._failureText(result.reason),
 				`${name}  等级:${result.level}`,
 			);
 			return;
 		}
+		this._progressWindow?.setProgress(result.points, result.required, result.level);
+		if (this._progressWindow) {
+			this._progressWindow.visible = !result.leveledUp;
+		}
 		this._helpWindow?.set_text(
 			result.leveledUp ? `${name} 进步了` : `学习了 ${name}`,
 			`等级:${result.level}  进度:${result.points}/${result.required}  潜能:${this._actor.pot}`,
 		);
+		if (result.leveledUp) {
+			this._openConfirm();
+		}
+	}
+
+	private _updateConfirm(): void {
+		if (this._input.trigger("B")) {
+			this._closeConfirm();
+			this._refreshHelp();
+			return;
+		}
+		if (!this._input.trigger("C")) {
+			return;
+		}
+		if (this._confirmWindow?.index === 0) {
+			this._closeConfirm();
+			this._studySelected();
+		} else {
+			this._closeConfirm();
+			this._refreshHelp();
+		}
+	}
+
+	private _openConfirm(): void {
+		if (!this._confirmWindow) {
+			return;
+		}
+		this._confirmWindow.index = 0;
+		this._confirmWindow.visible = true;
+		this._confirmWindow.active = true;
+		if (this._skillWindow) {
+			this._skillWindow.active = false;
+		}
+		this._helpWindow?.set_text("你的功夫进步了", "是否继续学习？");
+	}
+
+	private _closeConfirm(): void {
+		if (this._confirmWindow) {
+			this._confirmWindow.visible = false;
+			this._confirmWindow.active = false;
+			this._confirmWindow.index = 0;
+		}
+		if (this._skillWindow) {
+			this._skillWindow.active = true;
+		}
 	}
 
 	private _failureText(reason: StudyFailureReason | undefined): string {

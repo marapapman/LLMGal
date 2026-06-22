@@ -10,4 +10,5 @@ export { Window_ShopDialog, type ShopMode } from './Window_ShopDialog';
 export { Window_ShopBuy } from './Window_ShopBuy';
 export { Window_ShopSell } from './Window_ShopSell';
 export { Window_ShopNumber } from './Window_ShopNumber';
+export { Window_StudyProgress } from './Window_StudyProgress';
 export type { ShopEntry, ShopGoodTuple, ShopItemType } from './shop-data';

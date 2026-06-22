@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { WindowBase, WindowSelectable, WindowCommand, WindowHelp } from '../../../src/rgss/window';
+import { WindowBase, WindowSelectable, WindowCommand, WindowHelp, Window_StudyProgress } from '../../../src/rgss/window';
 
 describe('Window exports', () => {
   it('exports all window classes', () => {
@@ -7,5 +7,6 @@ describe('Window exports', () => {
     expect(WindowSelectable).toBeDefined();
     expect(WindowCommand).toBeDefined();
     expect(WindowHelp).toBeDefined();
+    expect(Window_StudyProgress).toBeDefined();
   });
 });

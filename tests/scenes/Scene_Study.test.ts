@@ -96,6 +96,56 @@ describe("Scene_Study", () => {
 		expect($game_party.gold).toBe(15);
 		expect($game_actor.getKungfuLevel(11)).toBe(1);
 		expect(scene.helpWindow.text).toContain("进步");
+		expect(scene.confirmWindow.visible).toBe(true);
+		expect(scene.confirmWindow.active).toBe(true);
+		expect(scene.skillWindow.active).toBe(false);
+		expect(scene.progressWindow.visible).toBe(false);
+	});
+
+	it("shows progress without opening confirm when a study step does not level up", () => {
+		$game_actor.gainExp(1000);
+		$game_actor.gainPot(1);
+		$game_actor.learnKungfu(2, 5, 0);
+		const { registry, scene } = startStudy([[2, 10]]);
+
+		tap("Enter", registry);
+
+		expect($game_actor.pot).toBe(0);
+		expect($game_actor.getKungfuLevel(2)).toBe(5);
+		expect(scene.progressWindow.visible).toBe(true);
+		expect(scene.progressWindow.points).toBe(5);
+		expect(scene.progressWindow.required).toBe(36);
+		expect(scene.confirmWindow.visible).toBe(false);
+		expect(scene.skillWindow.active).toBe(true);
+	});
+
+	it("continues learning from the confirm window", () => {
+		$game_actor.gainPot(2);
+		const { registry, scene } = startStudy([[2, 10]]);
+
+		tap("Enter", registry);
+		expect($game_actor.getKungfuLevel(2)).toBe(1);
+
+		tap("Enter", registry);
+
+		expect($game_actor.pot).toBe(0);
+		expect($game_actor.getKungfuLevel(2)).toBe(2);
+		expect(scene.confirmWindow.visible).toBe(true);
+		expect(scene.skillWindow.active).toBe(false);
+	});
+
+	it("closes the confirm window without studying again when canceled", () => {
+		$game_actor.gainPot(2);
+		const { registry, scene } = startStudy([[2, 10]]);
+
+		tap("Enter", registry);
+		tap("Escape", registry);
+
+		expect($game_actor.pot).toBe(1);
+		expect($game_actor.getKungfuLevel(2)).toBe(1);
+		expect(scene.confirmWindow.visible).toBe(false);
+		expect(scene.skillWindow.active).toBe(true);
+		expect(scene.helpWindow.text).toContain("请教");
 	});
 
 	it("does not consume pot when study gold is insufficient", () => {
