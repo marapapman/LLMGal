@@ -34,7 +34,7 @@ export class Game_Temp {
 	public forcingBattler: unknown = null;
 	public shopCalling = false;
 	public shopId = 0;
-	public shopGoods: unknown[] = [];
+	public shopGoods: unknown[][] = [];
 	public nameCalling = false;
 	public nameActorId = 0;
 	public nameMaxChar = 0;

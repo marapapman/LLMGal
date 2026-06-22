@@ -1,5 +1,6 @@
 import { describe, it, expect, beforeEach } from 'vitest';
 import { Scene_Map } from '../../src/scenes/Scene_Map';
+import { Scene_Shop } from '../../src/scenes/shop/Scene_Shop';
 import { Game_Map, type MapEventData } from '../../src/data/map/Game_Map';
 import { Game_Player } from '../../src/data/map/Game_Player';
 import { Game_Event } from '../../src/data/map/Game_Event';
@@ -279,5 +280,27 @@ describe('Scene_Map', () => {
 
     expect($game_temp.menuCalling).toBe(true);
     expect($game_temp.menuBeep).toBe(true);
+  });
+
+  it('switches to Scene_Shop when shopCalling is true', async () => {
+    const registry = new (await import('../../src/scenes/scene-registry')).SceneRegistry(new Graphics(), $input);
+    const scene = new Scene_Map(registry.graphics, 1, 0, 0, undefined, registry);
+    registry.$scene = scene;
+    registry.tick();
+
+    $game_temp.shopCalling = true;
+    $game_temp.shopGoods = [[1, 1]];
+    registry.tick();
+
+    for (let i = 0; i < 20; i += 1) {
+      await new Promise((resolve) => setTimeout(resolve, 0));
+      registry.tick();
+      if (registry.$scene instanceof Scene_Shop) {
+        break;
+      }
+    }
+
+    expect($game_temp.shopCalling).toBe(false);
+    expect(registry.$scene).toBeInstanceOf(Scene_Shop);
   });
 });

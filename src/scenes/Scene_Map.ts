@@ -110,6 +110,22 @@ export class Scene_Map extends Scene {
 				this.phaserScene,
 			);
 		}
+
+		if ($game_temp?.shopCalling) {
+			const goods = [...$game_temp.shopGoods];
+			$game_temp.shopCalling = false;
+			void import("./shop/Scene_Shop").then((module) => {
+				if (this._registry?.$scene === this) {
+					this._registry.$scene = new module.Scene_Shop(
+						$input,
+						this._registry,
+						$game_party,
+						goods,
+						this.phaserScene,
+					);
+				}
+			});
+		}
 	}
 
 	dispose(): void {

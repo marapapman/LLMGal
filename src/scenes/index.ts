@@ -11,6 +11,7 @@ export { Scene_Item } from './menu/Scene_Item';
 export { Scene_Skill } from './menu/Scene_Skill';
 export { Scene_Status } from './menu/Scene_Status';
 export { Scene_Save } from './menu/Scene_Save';
+export { Scene_Shop } from './shop/Scene_Shop';
 export { Scene_Battle } from './battle/Scene_Battle';
 export { Scene_BattleResult } from './battle/Scene_BattleResult';
 export { Scene_Gameover } from './battle/Scene_Gameover';

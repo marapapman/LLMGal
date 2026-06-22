@@ -6,3 +6,8 @@ export { Window_MenuCommand } from './Window_MenuCommand';
 export { Window_Item, type ItemEntry } from './Window_Item';
 export { Window_Skill, type SkillEntry } from './Window_Skill';
 export { Window_Status } from './Window_Status';
+export { Window_ShopDialog, type ShopMode } from './Window_ShopDialog';
+export { Window_ShopBuy } from './Window_ShopBuy';
+export { Window_ShopSell } from './Window_ShopSell';
+export { Window_ShopNumber } from './Window_ShopNumber';
+export type { ShopEntry, ShopGoodTuple, ShopItemType } from './shop-data';

@@ -141,6 +141,8 @@ export class Interpreter {
 				return this.command_230();
 			case 201:
 				return this.command_201();
+			case 302:
+				return this.command_302();
 			case 355:
 				return this.command_355();
 			default:
@@ -449,6 +451,21 @@ export class Interpreter {
 			? Number(params[3])
 			: $game_variables.get(Number(params[3]));
 		$game_temp.playerNewDirection = Number(params[4]);
+		this._index += 1;
+		return false;
+	}
+
+	private command_302(): boolean {
+		$game_temp.battleAbort = true;
+		$game_temp.shopCalling = true;
+		$game_temp.shopGoods = [this._list![this._index].parameters];
+		while (
+			this._index + 1 < this._list!.length - 1 &&
+			this._list![this._index + 1].code === 605
+		) {
+			this._index += 1;
+			$game_temp.shopGoods.push(this._list![this._index].parameters);
+		}
 		this._index += 1;
 		return false;
 	}

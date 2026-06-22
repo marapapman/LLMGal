@@ -195,6 +195,8 @@ async function appState(cdp) {
 				player: player
 					? { x: player.x, y: player.y }
 					: null,
+				gold: party?.gold ?? 0,
+				item1Count: party?.itemNumber?.(1) ?? 0,
 				weaponCount: party?.weaponNumber?.(1) ?? 0,
 				armorCount: party?.armorNumber?.(1) ?? 0,
 				equips: actor?.equips?.map((item) =>
@@ -304,6 +306,28 @@ async function run() {
 		await evaluate(
 			cdp,
 			`(() => {
+				globalThis.__game_party.gainGold(100);
+				globalThis.__game_temp.shopGoods = [[1, 1]];
+				globalThis.__game_temp.shopCalling = true;
+				return true;
+			})()`,
+		);
+		await delay(800);
+		await screenshot(cdp, "05-shop");
+		await press(cdp, "Enter");
+		await delay(300);
+		await press(cdp, "Enter");
+		state = await waitFor(async () => {
+			const next = await appState(cdp);
+			return next.item1Count === 1 && next.gold === 70 ? next : null;
+		}, "Shop flow did not buy item 1");
+		await screenshot(cdp, "06-shop-bought");
+		await press(cdp, "Escape");
+		await delay(500);
+
+		await evaluate(
+			cdp,
+			`(() => {
 				globalThis.__game_party.gainWeapon(1, 1);
 				globalThis.__game_party.gainArmor(1, 1);
 				return true;
@@ -315,18 +339,19 @@ async function run() {
 
 		await press(cdp, "Escape");
 		await delay(400);
-		await screenshot(cdp, "05-menu");
+		await screenshot(cdp, "07-menu");
 		await press(cdp, "ArrowDown");
 		await press(cdp, "ArrowDown");
 		await press(cdp, "Enter");
 		await delay(800);
-		await screenshot(cdp, "06-equip-menu");
+		await screenshot(cdp, "08-equip-menu");
+		await press(cdp, "ArrowDown");
 		await press(cdp, "Enter");
 		state = await waitFor(async () => {
 			const next = await appState(cdp);
 			return next.equips[0]?.id === 1 ? next : null;
 		}, "Weapon was not equipped from the browser item scene");
-		await screenshot(cdp, "07-equipped");
+		await screenshot(cdp, "09-equipped");
 
 		await press(cdp, "Escape");
 		await delay(500);
@@ -335,13 +360,13 @@ async function run() {
 		}
 		await press(cdp, "Enter");
 		await delay(500);
-		await screenshot(cdp, "08-save");
+		await screenshot(cdp, "10-save");
 		await press(cdp, "Enter");
 		state = await waitFor(async () => {
 			const next = await appState(cdp);
 			return next.hasSave1 ? next : null;
 		}, "Save slot 1 was not created");
-		await screenshot(cdp, "09-after-save");
+		await screenshot(cdp, "11-after-save");
 
 		await press(cdp, "Escape");
 		await delay(400);
@@ -350,14 +375,14 @@ async function run() {
 		}
 		await press(cdp, "Enter");
 		await delay(700);
-		await screenshot(cdp, "10-title-with-save");
+		await screenshot(cdp, "12-title-with-save");
 		await press(cdp, "ArrowDown");
 		await press(cdp, "Enter");
 		state = await waitFor(async () => {
 			const next = await appState(cdp);
 			return next.actorCount === 1 && next.mapId > 0 ? next : null;
 		}, "Continue did not load saved game");
-		await screenshot(cdp, "11-continue-loaded");
+		await screenshot(cdp, "13-continue-loaded");
 
 		assert(
 			errors.length === 0,

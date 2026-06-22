@@ -14,8 +14,9 @@
 | P3 | 菜单系统 | ✅ 完成 | f6404e1 |
 | P4 | 战斗系统（9 个模块） | ✅ 完成 | 8890444 |
 | P5 | 存档系统 + 循环依赖修复 | ✅ 完成 | 37c353f |
+| P6 | 商店系统（事件 302 + Scene_Shop + Window_Shop*） | ✅ 完成 | 本轮提交 |
 
-验收现状：`npm test` 362/362 通过；`npm run build` 干净；`npm run export` 产出 84 rxdata + 69 地图 + manifest；`npm run verify:browser-smoke -- <url>` 已在 dev server 与 production preview 各跑通；`npx c8 --reporter=text --reporter=lcov npm test` 全量覆盖率约 89.27% statements / 79.15% branches。
+验收现状：`npm test` 373/373 通过；`npm run build` 干净；`npm run export` 产出 84 rxdata + 69 地图 + manifest；`npm run verify:browser-smoke -- <url>` 已在 dev server 与 production preview 各跑通（新游戏/创建/地图/商店购买/菜单/装备/存档/继续）；`npx c8 --reporter=text --reporter=lcov npm test` 全量覆盖率约 89.57% statements / 79.36% branches。
 
 ---
 
@@ -223,13 +224,38 @@ project-scaffold (无依赖，最先)
 
 ---
 
+# P6：商店系统 ✅
+
+参考：`RMXP-Hero/Script/104 - Scene_Shop.rb`、`056 - Window_ShopDialog.rb`、`057 - Window_ShopBuy.rb`、`058 - Window_ShopSell.rb`、`059 - Window_ShopNumber.rb`、`072 - Interpreter 6.rb`。
+
+**已实现**：
+
+- [x] `Window_ShopDialog` / `Window_ShopBuy` / `Window_ShopSell` / `Window_ShopNumber`
+- [x] `shop-data.ts` 统一 RGSS 事件商品 tuple、库存条目与价格映射
+- [x] `Scene_Shop`：买入、卖出、数量确认、取消返回地图
+- [x] `Interpreter.command_302`：处理事件商店指令并合并后续 605 商品行
+- [x] `Scene_Map._handleSceneCalls()`：响应 `$game_temp.shopCalling`，动态切入 `Scene_Shop`，避免恢复 registry 静态场景 import
+- [x] `globals.setGameTemp()` / `syncToGlobalThis()` 同步 `__game_temp`，支持运行时、存档与浏览器 smoke 观测
+
+**验收**：
+
+- [x] `npm test -- WindowShop Scene_Shop Interpreter Scene_Map globals` 通过（53/53）
+- [x] `npm run build` 通过
+- [x] `npm test` 通过（373/373）
+- [x] `npx c8 --reporter=text --reporter=lcov npm test` 通过（89.57% statements / 79.36% branches）
+- [x] `npm run verify:browser-smoke -- http://127.0.0.1:5173/` 通过
+- [x] `npm run verify:browser-smoke -- http://127.0.0.1:4173/` 通过
+
+---
+
 # 待办与遗留
 
 - [x] 同步 P5 提交
 - [x] Scene_Item 扩展装备交互（weapon/armor 穿脱）— 362/362 测试通过
 - [x] 装备系统（Scene_Menu case 2 → Scene_Item）
 - [x] 顶层 README
-- [x] 浏览器 smoke test（dev + production preview：新游戏/创建/地图/菜单/装备/存档/继续）
-- [x] 覆盖率统计（c8：89.27% statements / 79.15% branches；报告在本地 `coverage/`）
+- [x] 浏览器 smoke test（dev + production preview：新游戏/创建/地图/商店购买/菜单/装备/存档/继续）
+- [x] 覆盖率统计（c8：89.57% statements / 79.36% branches；报告在本地 `coverage/`）
 - [x] 覆盖率补强第一轮：Window_Message、Scene_BattleResult 达到 100%，Scene_Menu 提升至 96.05%，Game_Character 提升至 67.56%
+- [x] 商店系统（事件 302 + Scene_Shop + Window_Shop*）
 - [ ] 覆盖率继续补强（优先：Game_Character 剩余移动路线分支、Game_Event、Scene_Skill、Scene_Item）

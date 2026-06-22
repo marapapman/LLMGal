@@ -66,6 +66,7 @@ describe('globals', () => {
     expect($game_actors).toBe(nextActors);
     expect($game_party).toBe(nextParty);
     expect($game_temp).toBe(nextTemp);
+    expect((globalThis as Record<string, unknown>).__game_temp).toBe(nextTemp);
   });
 
   it('initGlobals initializes all singletons from provided data', () => {
@@ -77,6 +78,7 @@ describe('globals', () => {
     expect($game_party).toBeInstanceOf(Game_Party);
     expect($game_actors.get(1)?.name).toBe('Test');
     expect($game_temp).toBeInstanceOf(Game_Temp);
+    expect((globalThis as Record<string, unknown>).__game_temp).toBe($game_temp);
   });
 
   it('initGlobals falls back to defaults when system data lacks magic_number', () => {

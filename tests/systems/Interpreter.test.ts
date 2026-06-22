@@ -549,6 +549,33 @@ describe("Interpreter", () => {
 		});
 	});
 
+	describe("command 302 ShopProcessing", () => {
+		it("stores all goods rows and blocks for scene call", () => {
+			const interpreter = new Interpreter();
+			interpreter.setup(
+				[
+					{ code: 302, indent: 0, parameters: [1, 1] },
+					{ code: 605, indent: 0, parameters: [2, 1] },
+					{ code: 605, indent: 0, parameters: [3, 4] },
+					{ code: 122, indent: 0, parameters: [1, 1, 0, 0, 7] },
+					term(),
+				],
+				1,
+			);
+
+			interpreter.update();
+
+			expect($game_temp.battleAbort).toBe(true);
+			expect($game_temp.shopCalling).toBe(true);
+			expect($game_temp.shopGoods).toEqual([
+				[1, 1],
+				[2, 1],
+				[3, 4],
+			]);
+			expect($game_variables.get(1)).toBe(0);
+		});
+	});
+
 	describe("command 355 Script", () => {
 		it("skips script command without crashing", () => {
 			const interpreter = new Interpreter();

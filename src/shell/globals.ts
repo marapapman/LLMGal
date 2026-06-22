@@ -57,6 +57,7 @@ export function setGameParty(value: Game_Party): void {
 
 export function setGameTemp(value: Game_Temp): void {
   $game_temp = value;
+  (globalThis as Record<string, unknown>).__game_temp = value;
 }
 
 export function setGameSwitches(value: Game_Switches): void {
@@ -132,6 +133,7 @@ function syncToGlobalThis(): void {
   (globalThis as Record<string, unknown>).__game_self_switches = $game_self_switches;
   (globalThis as Record<string, unknown>).__game_party = $game_party;
   (globalThis as Record<string, unknown>).__game_actors = $game_actors;
+  (globalThis as Record<string, unknown>).__game_temp = $game_temp;
 }
 
 /**
