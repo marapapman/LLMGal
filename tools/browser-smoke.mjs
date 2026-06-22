@@ -187,8 +187,10 @@ async function appState(cdp) {
 			const task = globalThis.__game_task;
 			const map = globalThis.__game_map;
 			const player = globalThis.__game_player;
+			const scene = globalThis.__scene_registry?.$scene ?? null;
 			const actor = globalThis.__game_actor ?? party?.actors?.[0] ?? null;
 			return {
+				sceneName: scene?.sceneName ?? globalThis.__current_scene_name ?? null,
 				canvasCount: document.querySelectorAll("canvas").length,
 				actorCount: party?.actors?.length ?? 0,
 				actorName: actor?.name ?? null,
@@ -200,7 +202,11 @@ async function appState(cdp) {
 				taskFreeWork: task?.freeWork ?? null,
 				taskFindId: task?.findId ?? null,
 				pot: actor?.pot ?? null,
+				teacherId: actor?.teacherId ?? null,
+				classId: actor?.classId ?? null,
 				kungfu11Level: actor?.getKungfuLevel?.(11) ?? null,
+				sceneNpcId: scene?.npcId ?? null,
+				marryStep: scene?.marryStep ?? null,
 				item1Count: party?.itemNumber?.(1) ?? 0,
 				weaponCount: party?.weaponNumber?.(1) ?? 0,
 				armorCount: party?.armorNumber?.(1) ?? 0,
@@ -211,6 +217,39 @@ async function appState(cdp) {
 			};
 		})()`,
 	);
+}
+
+async function waitForScene(cdp, name, message, timeoutMs = 10000) {
+	return waitFor(async () => {
+		const state = await appState(cdp);
+		return state.sceneName === name ? state : null;
+	}, message ?? `Scene did not switch to ${name}`, timeoutMs);
+}
+
+async function callSceneEvent(cdp, npcId) {
+	await evaluate(
+		cdp,
+		`(() => {
+			globalThis.__game_temp.eventCalling = true;
+			globalThis.__game_temp.eventType = 0;
+			globalThis.__game_temp.eventId = ${JSON.stringify(npcId)};
+			globalThis.__game_temp.eventNumber = 1;
+			return true;
+		})()`,
+	);
+	return waitFor(async () => {
+		const state = await appState(cdp);
+		return state.sceneName === "Scene_Event" && state.sceneNpcId === npcId
+			? state
+			: null;
+	}, `Scene_Event did not open for NPC ${npcId}`);
+}
+
+async function confirmMenuIndex(cdp, index) {
+	for (let i = 0; i < index; i++) {
+		await press(cdp, "ArrowDown");
+	}
+	await press(cdp, "Enter");
 }
 
 async function press(cdp, keyName) {
@@ -328,7 +367,51 @@ async function run() {
 		}, "Shop flow did not buy item 1");
 		await screenshot(cdp, "06-shop-bought");
 		await press(cdp, "Escape");
-		await delay(500);
+		await waitForScene(cdp, "Scene_Map", "Shop did not return to the map");
+
+		await callSceneEvent(cdp, 1);
+		await screenshot(cdp, "07-scene-event-merchant");
+		await confirmMenuIndex(cdp, 3);
+		await waitForScene(cdp, "Scene_Shop", "Scene_Event trade did not open Scene_Shop");
+		await screenshot(cdp, "08-scene-event-trade-shop");
+		await press(cdp, "Escape");
+		await waitForScene(cdp, "Scene_Map", "Scene_Event trade shop did not return to the map");
+
+		await callSceneEvent(cdp, 39);
+		await screenshot(cdp, "09-scene-event-teacher");
+		await confirmMenuIndex(cdp, 3);
+		state = await waitFor(async () => {
+			const next = await appState(cdp);
+			return next.sceneName === "Scene_Event" &&
+				next.teacherId === 39 &&
+				next.classId === 1
+				? next
+				: null;
+		}, "Scene_Event apprentice command did not update actor teacher/class");
+		await screenshot(cdp, "10-scene-event-teacher-accepted");
+		await press(cdp, "Escape");
+		await waitForScene(cdp, "Scene_Map", "Scene_Event apprentice did not return to the map");
+
+		await callSceneEvent(cdp, 100000);
+		await screenshot(cdp, "11-scene-event-couple");
+		await confirmMenuIndex(cdp, 1);
+		state = await waitFor(async () => {
+			const next = await appState(cdp);
+			return next.sceneName === "Scene_Event" && next.marryStep === 2
+				? next
+				: null;
+		}, "Scene_Event couple teach command did not enter IP mode");
+		await screenshot(cdp, "12-scene-event-couple-teach");
+		await press(cdp, "Escape");
+		state = await waitFor(async () => {
+			const next = await appState(cdp);
+			return next.sceneName === "Scene_Event" && next.marryStep === 3
+				? next
+				: null;
+		}, "Scene_Event couple cancel did not enter cancel-confirm mode");
+		await screenshot(cdp, "13-scene-event-couple-cancel");
+		await press(cdp, "Enter");
+		await waitForScene(cdp, "Scene_Map", "Scene_Event couple flow did not return to the map");
 
 		await evaluate(
 			cdp,
@@ -344,19 +427,19 @@ async function run() {
 
 		await press(cdp, "Escape");
 		await delay(400);
-		await screenshot(cdp, "07-menu");
+		await screenshot(cdp, "14-menu");
 		await press(cdp, "ArrowDown");
 		await press(cdp, "ArrowDown");
 		await press(cdp, "Enter");
 		await delay(800);
-		await screenshot(cdp, "08-equip-menu");
+		await screenshot(cdp, "15-equip-menu");
 		await press(cdp, "ArrowDown");
 		await press(cdp, "Enter");
 		state = await waitFor(async () => {
 			const next = await appState(cdp);
 			return next.equips[0]?.id === 1 ? next : null;
 		}, "Weapon was not equipped from the browser item scene");
-		await screenshot(cdp, "09-equipped");
+		await screenshot(cdp, "16-equipped");
 
 		await evaluate(
 			cdp,
@@ -378,13 +461,13 @@ async function run() {
 		}
 		await press(cdp, "Enter");
 		await delay(500);
-		await screenshot(cdp, "10-save");
+		await screenshot(cdp, "17-save");
 		await press(cdp, "Enter");
 		state = await waitFor(async () => {
 			const next = await appState(cdp);
 			return next.hasSave1 ? next : null;
 		}, "Save slot 1 was not created");
-		await screenshot(cdp, "11-after-save");
+		await screenshot(cdp, "18-after-save");
 
 		await press(cdp, "Escape");
 		await delay(400);
@@ -393,7 +476,7 @@ async function run() {
 		}
 		await press(cdp, "Enter");
 		await delay(700);
-		await screenshot(cdp, "12-title-with-save");
+		await screenshot(cdp, "19-title-with-save");
 		await press(cdp, "ArrowDown");
 		await press(cdp, "Enter");
 		state = await waitFor(async () => {
@@ -403,11 +486,13 @@ async function run() {
 				next.taskFreeWork === 2 &&
 				next.taskFindId === 6 &&
 				next.pot === 12 &&
+				next.teacherId === 39 &&
+				next.classId === 1 &&
 				next.kungfu11Level === 3
 				? next
 				: null;
 		}, "Continue did not load saved game");
-		await screenshot(cdp, "13-continue-loaded");
+		await screenshot(cdp, "20-continue-loaded");
 
 		assert(
 			errors.length === 0,

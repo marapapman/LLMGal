@@ -26,6 +26,7 @@ export class WindowHelp extends WindowBase {
   refresh(): void {
     super.refresh();
     this.draw_text_content();
+    this._syncPhaserText();
   }
 
   private draw_text_content(): void {

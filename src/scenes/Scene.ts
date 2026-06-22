@@ -9,6 +9,10 @@ export abstract class Scene {
     return this.phaserScene;
   }
 
+  get sceneName(): string {
+    return this.constructor.name;
+  }
+
   abstract start(): void;
   abstract update(): void;
   abstract dispose(): void;

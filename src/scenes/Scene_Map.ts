@@ -59,6 +59,10 @@ export class Scene_Map extends Scene {
 		return this._spriteset;
 	}
 
+	override get sceneName(): string {
+		return "Scene_Map";
+	}
+
 	start(): void {
 		$game_map.setup(this._mapId);
 		$game_player.moveto(this._startX, this._startY);

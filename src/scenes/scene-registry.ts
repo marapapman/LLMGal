@@ -2,6 +2,11 @@ import { Scene } from './Scene';
 import { Graphics } from '../rgss/Graphics';
 import { Input } from '../rgss/Input';
 
+declare global {
+  var __scene_registry: SceneRegistry | undefined;
+  var __current_scene_name: string | null | undefined;
+}
+
 export class SceneRegistry {
   private readonly _graphics: Graphics;
   private readonly _input: Input;
@@ -11,6 +16,7 @@ export class SceneRegistry {
   constructor(graphics: Graphics, input: Input) {
     this._graphics = graphics;
     this._input = input;
+    this._syncDebugSnapshot();
   }
 
   get graphics(): Graphics {
@@ -46,9 +52,15 @@ export class SceneRegistry {
     this._graphics.freeze();
     this._current?.dispose();
     this._current = scene;
+    this._syncDebugSnapshot();
     this._input.clear();
     this._current?.start();
     this._graphics.transition(10);
+  }
+
+  private _syncDebugSnapshot(): void {
+    globalThis.__scene_registry = this;
+    globalThis.__current_scene_name = this._current?.sceneName ?? null;
   }
 }
 

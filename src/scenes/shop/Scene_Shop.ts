@@ -57,6 +57,10 @@ export class Scene_Shop extends Scene {
 		return this._sellWindow;
 	}
 
+	override get sceneName(): string {
+		return "Scene_Shop";
+	}
+
 	start(): void {
 		this._dialogWindow = new Window_ShopDialog(this._mode);
 		this._helpWindow = new WindowHelp(0, 320, 640, 160);

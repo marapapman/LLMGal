@@ -169,6 +169,10 @@ export class Scene_Event extends Scene {
 		return this._marryStep;
 	}
 
+	override get sceneName(): string {
+		return "Scene_Event";
+	}
+
 	start(): void {
 		this._helpWindow = new WindowHelp(0, 0, 640, 64);
 		this._statusWindow = new WindowNpcStatus(64, 80, 512, 320);

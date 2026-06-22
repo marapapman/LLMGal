@@ -1,4 +1,4 @@
-import { describe, it, expect } from 'vitest';
+import { describe, it, expect, vi } from 'vitest';
 import { WindowCommand } from '../../../src/rgss/window/WindowCommand';
 import { WindowHelp } from '../../../src/rgss/window/WindowHelp';
 import { WindowBase } from '../../../src/rgss/window/WindowBase';
@@ -7,6 +7,32 @@ import { WindowSelectable } from '../../../src/rgss/window/WindowSelectable';
 class ArrowSelectable extends WindowSelectable {
   drawUp(x: number, y: number): void { this.draw_arrow_up(x, y); }
   drawDown(x: number, y: number): void { this.draw_arrow_down(x, y); }
+}
+
+function createWindowScene() {
+  const scene = {
+    sys: {},
+    add: {
+      image: vi.fn(),
+      container: vi.fn(() => ({
+        add: vi.fn(),
+        removeAll: vi.fn(),
+        destroy: vi.fn(),
+        setVisible: vi.fn(),
+        setDepth: vi.fn(),
+      })),
+      graphics: vi.fn(() => ({
+        fillStyle: vi.fn(),
+        fillRect: vi.fn(),
+        clear: vi.fn(),
+        destroy: vi.fn(),
+      })),
+      text: vi.fn((_x: number, _y: number, _content: string, _style?: unknown) => ({
+        destroy: vi.fn(),
+      })),
+    },
+  };
+  return scene;
 }
 
 describe('RGSS Window System - Golden Tests', () => {
@@ -110,6 +136,18 @@ describe('RGSS Window System - Golden Tests', () => {
       help.set_text('Something');
       help.clear();
       expect(help.text).toBe('');
+    });
+
+    it('resyncs Phaser text after set_text on a bound scene', () => {
+      const scene = createWindowScene();
+      const help = new WindowHelp(0, 0, 160, 80);
+      help.bindScene(scene);
+
+      help.set_text('Line1', 'Line2');
+
+      const textCalls = scene.add.text.mock.calls.map((call) => call[2]);
+      expect(textCalls).toContain('Line1');
+      expect(textCalls).toContain('Line2');
     });
   });
 

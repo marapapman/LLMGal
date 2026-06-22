@@ -30,9 +30,10 @@
 | P19 | Scene_Event 战斗入口（NPC 菜单 → Scene_Battle） | ✅ 第一阶段完成 | 361a77e |
 | P20 | Scene_Event 查看入口（NPC 菜单 → 状态窗口） | ✅ 第一阶段完成 | 4aae8eb |
 | P21 | Scene_Event 拜师入口（NPC 菜单 → teacher/class） | ✅ 第一阶段完成 | b949f09 |
-| P22 | Scene_Event 夫妻传授/接受状态机（菜单 → marryStep） | ✅ 第一阶段完成 | 本轮提交 |
+| P22 | Scene_Event 夫妻传授/接受状态机（菜单 → marryStep） | ✅ 第一阶段完成 | 85d9852 |
+| P23 | Scene_Event 浏览器 smoke 与生产态可观测性 | ✅ 完成 | 本轮提交 |
 
-验收现状：`npm test` 432/432 通过；`npm run build` 干净；`npm run export` 产出 84 rxdata + 69 地图 + manifest；`npm run verify:browser-smoke -- <url>` 已在 dev server 与 production preview 各跑通（新游戏/创建/地图/商店购买/菜单/装备/任务状态/武功潜能状态存档/继续）；`npx c8 --reporter=text --reporter=lcov npm test` 全量覆盖率约 90.42% statements / 77.34% branches。
+验收现状：`npm test` 433/433 通过；`npm run build` 干净；`npm run export` 产出 84 rxdata + 69 地图 + manifest；`npm run verify:browser-smoke -- <url>` 已在 dev server 与 production preview 各跑通（新游戏/创建/地图/商店购买/Scene_Event 交易/拜师/夫妻传授取消/菜单/装备/任务状态/武功潜能状态存档/继续）；`npx c8 --reporter=text --reporter=lcov npm test` 全量覆盖率约 90.49% statements / 77.48% branches。
 
 ---
 
@@ -740,6 +741,35 @@ project-scaffold (无依赖，最先)
 
 ---
 
+# P23：Scene_Event 浏览器 smoke 与生产态可观测性 ✅
+
+参考：`tools/browser-smoke.mjs`、`src/scenes/scene-registry.ts`。
+
+**已实现**：
+
+- [x] `SceneRegistry` 同步 `globalThis.__scene_registry` 与 `__current_scene_name`，便于浏览器 smoke 读取当前场景
+- [x] `Scene` 增加稳定 `sceneName` 观测入口，`Scene_Map` / `Scene_Event` / `Scene_Shop` 覆盖硬编码名称，避免 production preview 下 constructor name 被压缩导致 smoke 误判
+- [x] `tools/browser-smoke.mjs` 的 `appState` 增加 `sceneName`、`sceneNpcId`、`marryStep`、`teacherId`、`classId`
+- [x] 浏览器 smoke 通过真实 `Scene_Map._handleSceneCalls()` 调度 `Scene_Event`，覆盖 NPC 交易、拜师、夫妻传授取消状态机
+- [x] smoke 最终保存并继续读档，断言 `teacherId=39`、`classId=1` 与既有任务/潜能/武功/装备状态一并持久化
+- [x] 修复 `WindowHelp.set_text()` 绑定 Phaser 场景后不刷新文本对象的问题，夫妻传授/取消和拜师提示在浏览器中可见
+
+**验收**：
+
+- [x] `npm test -- golden Scene_Event Scene_Map Scene_Shop scene-registry` 通过（60/60）
+- [x] `npm run build` 通过
+- [x] `npm test` 通过（433/433）
+- [x] `npx c8 --reporter=text --reporter=lcov npm test` 通过（90.49% statements / 77.48% branches）
+- [x] `npm run verify:browser-smoke -- http://127.0.0.1:5174/` 通过
+- [x] `npm run verify:browser-smoke -- http://127.0.0.1:4173/` 通过
+
+**后续范围**：
+
+- [ ] 浏览器 smoke 从地图角色碰撞/确认键触发真实 NPC 事件，而不是直接注入 `eventCalling`
+- [ ] 夫妻联机协议完成后补传授/接受成功路径的浏览器 smoke
+
+---
+
 # 待办与遗留
 
 - [x] 同步 P5 提交
@@ -766,6 +796,7 @@ project-scaffold (无依赖，最先)
 - [x] Scene_Event 查看入口（NPC 菜单 → 状态窗口）
 - [x] Scene_Event 拜师入口（NPC 菜单 → teacher/class）
 - [x] Scene_Event 夫妻传授/接受第一阶段状态机
+- [x] Scene_Event 浏览器 smoke 覆盖交易/拜师/夫妻传授取消与生产态稳定场景名
 - [ ] 任务系统后续（通缉犯动态事件、NPC 对话事件链路、坛任务/铸剑奖励 UI）
 - [ ] 武功/学艺后续（Scene_Event 夫妻联机完整协议、技能装备/战斗联动、学艺地图背景/帧率对齐）
 - [ ] 覆盖率继续补强（优先：Game_Character 剩余移动路线分支、Game_Event、Scene_Skill、Scene_Item）
