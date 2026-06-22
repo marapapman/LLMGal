@@ -1,4 +1,4 @@
-import { describe, expect, it, beforeEach } from 'vitest';
+import { describe, expect, it, beforeEach, vi } from 'vitest';
 import { Game_Character } from '../../../src/data/map/Game_Character';
 import { Game_Map } from '../../../src/data/map/Game_Map';
 import { Game_Switches } from '../../../src/data/Game_Switches';
@@ -14,6 +14,7 @@ import actorsJson from '../../../public/data/Actors.json';
 import {
   $game_map,
   $game_player,
+  $game_switches,
   setGameActor,
   setGameMap,
   setGameParty,
@@ -164,5 +165,137 @@ describe('Game_Character', () => {
     }
 
     expect(character.pattern).not.toBe(beforePattern);
+  });
+
+  it('locks facing the player and unlocks to the prelock direction', () => {
+    const character = new Game_Character();
+    character.moveto(5, 6);
+    character.turnDown();
+
+    character.lock();
+    expect(character.isLocked()).toBe(true);
+    expect(character.direction).toBe(8);
+
+    character.unlock();
+    expect(character.isLocked()).toBe(false);
+    expect(character.direction).toBe(2);
+  });
+
+  it('calculates screen position, z and bush depth from map display state', () => {
+    const character = new Game_Character();
+    character.moveto(2, 3);
+
+    expect(character.screenX()).toBe(80);
+    expect(character.screenY()).toBe(128);
+    expect(character.screenZ()).toBe(128);
+    expect(character.terrainTag()).toBe($game_map.terrainTag(2, 3));
+
+    character.alwaysOnTop = true;
+    expect(character.screenZ()).toBe(999);
+    expect(character.bushDepth()).toBe(0);
+  });
+
+  it('moves diagonally, forward and backward while preserving direction rules', () => {
+    const character = new Game_Character();
+    character.through = true;
+    character.moveto(5, 5);
+
+    character.turnRight();
+    character.moveLowerLeft();
+    expect({ x: character.x, y: character.y, direction: character.direction }).toEqual({
+      x: 4,
+      y: 6,
+      direction: 4,
+    });
+
+    character.moveUpperRight();
+    expect({ x: character.x, y: character.y, direction: character.direction }).toEqual({
+      x: 5,
+      y: 5,
+      direction: 6,
+    });
+
+    character.moveForward();
+    expect(character.x).toBe(6);
+    character.moveBackward();
+    expect(character.x).toBe(5);
+    expect(character.direction).toBe(6);
+  });
+
+  it('moves toward and away from the player on the dominant axis', () => {
+    const character = new Game_Character();
+    character.through = true;
+    character.moveto(8, 5);
+
+    character.moveTowardPlayer();
+    expect(character.x).toBe(7);
+
+    while (character.moving()) {
+      character.update();
+    }
+    character.moveAwayFromPlayer();
+    expect(character.x).toBe(8);
+  });
+
+  it('uses deterministic random movement and turns', () => {
+    const randomSpy = vi.spyOn(Math, 'random');
+    const character = new Game_Character();
+    character.through = true;
+    character.moveto(5, 5);
+
+    randomSpy.mockReturnValue(0.7);
+    character.moveRandom();
+    expect(character.x).toBe(6);
+
+    randomSpy.mockReturnValue(0.2);
+    character.turnRightOrLeft90();
+    expect(character.direction).toBe(2);
+
+    randomSpy.mockReturnValue(0.99);
+    character.turnRandom();
+    expect(character.direction).toBe(2);
+    randomSpy.mockRestore();
+  });
+
+  it('executes non-movement move route commands', () => {
+    const character = new Game_Character();
+    character.setMoveRoute({
+      list: [
+        { code: 27, parameters: [3] },
+        { code: 28, parameters: [4] },
+        { code: 29, parameters: [5] },
+        { code: 30, parameters: [4] },
+        { code: 32, parameters: [] },
+        { code: 33, parameters: [] },
+        { code: 35, parameters: [] },
+        { code: 37, parameters: [] },
+        { code: 39, parameters: [] },
+        { code: 41, parameters: ['Hero', 2, 4, 1] },
+        { code: 42, parameters: [128] },
+        { code: 43, parameters: [1] },
+        { code: 0, parameters: [] },
+      ],
+      repeat: false,
+      skippable: true,
+    });
+
+    character.moveTypeCustom();
+
+    expect($game_switches.isOn(3)).toBe(true);
+    expect($game_switches.isOn(4)).toBe(false);
+    expect($game_map.needRefresh).toBe(true);
+    expect(character.moveSpeed).toBe(5);
+    expect(character.moveFrequency).toBe(4);
+    expect(character.walkAnime).toBe(false);
+    expect(character.stepAnime).toBe(true);
+    expect(character.directionFix).toBe(true);
+    expect(character.through).toBe(true);
+    expect(character.alwaysOnTop).toBe(true);
+    expect(character.characterName).toBe('Hero');
+    expect(character.characterHue).toBe(2);
+    expect(character.direction).toBe(4);
+    expect(character.pattern).toBe(1);
+    expect(character.opacity).toBe(128);
+    expect(character.blendType).toBe(1);
   });
 });
