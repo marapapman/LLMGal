@@ -6,6 +6,8 @@ import type { SceneRegistry } from "./scene-registry";
 import { Scene_Menu } from "./menu/Scene_Menu";
 import { Scene_Battle } from "./battle/Scene_Battle";
 import { Window_Message } from "../rgss/window/Window_Message";
+import enemiesJson from "../../public/data/Enemies.json";
+import itemsJson from "../../public/data/Items.json";
 import {
 	$game_map,
 	$game_player,
@@ -13,9 +15,16 @@ import {
 	$game_temp,
 	$game_party,
 	$game_actors,
+	$game_actor,
 	$input,
 	type EventCommand,
 } from "../shell/globals";
+
+interface StudySourceData {
+	skill_list?: unknown;
+}
+
+type StudySkillTuple = readonly [number, number];
 
 export class Scene_Map extends Scene {
 	private readonly _graphics: Graphics;
@@ -126,6 +135,58 @@ export class Scene_Map extends Scene {
 				}
 			});
 		}
+
+		if ($game_temp?.studyCalling) {
+			const skillList = this._resolveStudySkillList(
+				$game_temp.studyId,
+				$game_temp.studyType,
+			);
+			$game_temp.studyCalling = false;
+			void import("./Scene_Study").then((module) => {
+				if (this._registry?.$scene === this) {
+					this._registry.$scene = new module.Scene_Study(
+						$input,
+						this._registry,
+						$game_actor,
+						$game_party,
+						skillList,
+						this.phaserScene,
+					);
+				}
+			});
+		}
+	}
+
+	private _resolveStudySkillList(id: number, type: number): StudySkillTuple[] {
+		if ($game_temp.studySkillList.length > 0) {
+			return this._normalizeStudySkillList($game_temp.studySkillList);
+		}
+		const source = type === 1
+			? (itemsJson as readonly (StudySourceData | null)[])[id]
+			: (enemiesJson as readonly (StudySourceData | null)[])[id];
+		return this._normalizeStudySkillList(source?.skill_list);
+	}
+
+	private _normalizeStudySkillList(value: unknown): StudySkillTuple[] {
+		if (!Array.isArray(value)) {
+			return [];
+		}
+		return value
+			.map((entry) => {
+				if (!Array.isArray(entry)) {
+					return null;
+				}
+				const kungfuId = Number(entry[0]);
+				const maxLevel = Number(entry[1]);
+				if (!Number.isFinite(kungfuId) || !Number.isFinite(maxLevel)) {
+					return null;
+				}
+				return [
+					Math.max(0, Math.floor(kungfuId)),
+					Math.max(0, Math.floor(maxLevel)),
+				] as const;
+			})
+			.filter((entry): entry is StudySkillTuple => entry != null);
 	}
 
 	dispose(): void {

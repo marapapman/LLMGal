@@ -1,5 +1,6 @@
 import { describe, it, expect, beforeEach } from 'vitest';
 import { Scene_Map } from '../../src/scenes/Scene_Map';
+import { Scene_Study } from '../../src/scenes/Scene_Study';
 import { Scene_Shop } from '../../src/scenes/shop/Scene_Shop';
 import { Game_Map, type MapEventData } from '../../src/data/map/Game_Map';
 import { Game_Player } from '../../src/data/map/Game_Player';
@@ -30,6 +31,7 @@ import {
   setGameSwitches,
   setGameVariables,
   setGameSelfSwitches,
+  setGameActors,
   setGameParty,
   setGameActor,
   setInput,
@@ -43,6 +45,7 @@ function resetGlobals(): void {
   setGameTemp(new Game_Temp());
   setInput(new Input());
   const actors = new Game_Actors(actorsJson as (typeof actorsJson)[number][]);
+  setGameActors(actors);
   setGameParty(new Game_Party(actors));
   setGameActor(actors.get(1)!);
   setGamePlayer(new Game_Player());
@@ -302,5 +305,31 @@ describe('Scene_Map', () => {
 
     expect($game_temp.shopCalling).toBe(false);
     expect(registry.$scene).toBeInstanceOf(Scene_Shop);
+  });
+
+  it('switches to Scene_Study when studyCalling is true', async () => {
+    const registry = new (await import('../../src/scenes/scene-registry')).SceneRegistry(new Graphics(), $input);
+    const scene = new Scene_Map(registry.graphics, 1, 0, 0, undefined, registry);
+    registry.$scene = scene;
+    registry.tick();
+
+    $game_temp.studyCalling = true;
+    $game_temp.studyId = 1;
+    $game_temp.studyType = 0;
+    registry.tick();
+
+    for (let i = 0; i < 20; i += 1) {
+      await new Promise((resolve) => setTimeout(resolve, 0));
+      registry.tick();
+      if (registry.$scene instanceof Scene_Study) {
+        break;
+      }
+    }
+
+    expect($game_temp.studyCalling).toBe(false);
+    expect(registry.$scene).toBeInstanceOf(Scene_Study);
+    const study = registry.$scene as Scene_Study;
+    expect(study.skillWindow.item_max).toBeGreaterThan(0);
+    expect(study.selectedStudyEntry).toEqual({ kungfuId: 10, maxLevel: 40 });
   });
 });

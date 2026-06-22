@@ -609,6 +609,30 @@ describe("Interpreter", () => {
 			// 脚本被跳过，解释器正常结束（不卡住）
 			expect(interpreter.isRunning()).toBe(false);
 		});
+
+		it("routes numeric Scene_Study script calls through Game_Temp", () => {
+			const interpreter = new Interpreter();
+
+			interpreter.setup(
+				[
+					{ code: 355, indent: 0, parameters: ["$scene = Scene_Study.new("] },
+					{ code: 655, indent: 0, parameters: ["7, 0)"] },
+					{ code: 122, indent: 0, parameters: [1, 1, 0, 0, 9] },
+					term(),
+				],
+				0,
+			);
+
+			interpreter.update();
+
+			expect($game_temp.studyCalling).toBe(true);
+			expect($game_temp.studyId).toBe(7);
+			expect($game_temp.studyType).toBe(0);
+			expect($game_variables.get(1)).toBe(0);
+
+			interpreter.update();
+			expect($game_variables.get(1)).toBe(9);
+		});
 	});
 
 	it("skips unimplemented command codes without crashing", () => {

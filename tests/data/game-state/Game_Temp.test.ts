@@ -38,6 +38,10 @@ describe('Game_Temp', () => {
 
     expect(temp.menuCalling).toBe(false);
     expect(temp.shopCalling).toBe(false);
+    expect(temp.studyCalling).toBe(false);
+    expect(temp.studyId).toBe(0);
+    expect(temp.studyType).toBe(0);
+    expect(temp.studySkillList).toEqual([]);
     expect(temp.nameCalling).toBe(false);
     expect(temp.saveCalling).toBe(false);
     expect(temp.debugCalling).toBe(false);

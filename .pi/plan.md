@@ -18,9 +18,10 @@
 | P7 | 任务系统基础（RPG_Task + Game_Task + 存档接入） | ✅ 第一阶段完成 | 0e3429e |
 | P8 | 武功/学艺基础（RPG_Kungfu + RPG_Skill 扩展 + study tick） | ✅ 第一阶段完成 | bf34e4a |
 | P9 | 学艺场景壳（Scene_Study 学习列表 + study tick 接入） | ✅ 第一阶段完成 | 77d5765 |
-| P10 | 学艺续学/进度条（Window_StudyProgress + 继续/取消确认） | ✅ 第一阶段完成 | 本轮提交 |
+| P10 | 学艺续学/进度条（Window_StudyProgress + 继续/取消确认） | ✅ 第一阶段完成 | ab26edc |
+| P11 | 学艺事件入口（Interpreter script → Game_Temp → Scene_Map → Scene_Study） | ✅ 第一阶段完成 | 本轮提交 |
 
-验收现状：`npm test` 406/406 通过；`npm run build` 干净；`npm run export` 产出 84 rxdata + 69 地图 + manifest；`npm run verify:browser-smoke -- <url>` 已在 dev server 与 production preview 各跑通（新游戏/创建/地图/商店购买/菜单/装备/任务状态/武功潜能状态存档/继续）；`npx c8 --reporter=text --reporter=lcov npm test` 全量覆盖率约 90.14% statements / 78.53% branches。
+验收现状：`npm test` 408/408 通过；`npm run build` 干净；`npm run export` 产出 84 rxdata + 69 地图 + manifest；`npm run verify:browser-smoke -- <url>` 已在 dev server 与 production preview 各跑通（新游戏/创建/地图/商店购买/菜单/装备/任务状态/武功潜能状态存档/继续）；`npx c8 --reporter=text --reporter=lcov npm test` 全量覆盖率约 90.20% statements / 78.60% branches。
 
 ---
 
@@ -308,7 +309,8 @@ project-scaffold (无依赖，最先)
 
 - [x] `Scene_Study` 第一阶段场景壳与学习列表
 - [x] `Scene_Study` 续学确认/进度条
-- [ ] `Scene_Study` 教师事件完整接入
+- [x] NPC 教师事件入口第一阶段接入（脚本命令数字形式）
+- [ ] `Scene_Study` 教师事件完整接入（自定义 Scene_Event 菜单/拜师链路）
 - [ ] 师徒/夫妻/帮派等可学武功列表来源与 Ruby 事件链路接入
 - [ ] 武功装备、特殊技能使用、练功与战斗公式完整联动
 - [ ] 武功列表/学艺状态在菜单或任务 UI 中展示
@@ -368,9 +370,38 @@ project-scaffold (无依赖，最先)
 
 **后续范围**：
 
-- [ ] 学艺从事件解释器实际切入 `Scene_Study`
+- [x] 学艺从事件解释器实际切入 `Scene_Study`（`Scene_Study.new(id,type)` 数字形式）
 - [ ] 学艺期间地图背景/帧率表现与 Ruby 进一步对齐
 - [ ] 使用导出的教师、秘籍、夫妻传授数据源替代测试构造列表
+
+---
+
+# P11：学艺事件入口 ✅
+
+参考：`RMXP-Hero/Script/073 - Interpreter 7.rb`、`082 - Scene_Event 2.rb`、`087 - Scene_Study.rb`。
+
+**已实现**：
+
+- [x] `Game_Temp` 增加 `studyCalling` / `studyId` / `studyType` / `studySkillList`
+- [x] `Interpreter.command_355` 保持“不 eval Ruby”原则，只识别数字形式 `Scene_Study.new(id)` / `Scene_Study.new(id,type)`，并兼容 655 续行拼接
+- [x] `Scene_Map._handleSceneCalls()` 响应 `studyCalling`，动态 import `Scene_Study`
+- [x] NPC 教师数据源从 `public/data/Enemies.json` 的 `skill_list` 转为 `Scene_Study` 学习列表
+- [x] 保持原有非学艺 Ruby script 跳过行为，不执行任意脚本
+
+**验收**：
+
+- [x] `npm test -- Game_Temp Interpreter Scene_Map Scene_Study` 通过（53/53）
+- [x] `npm run build` 通过
+- [x] `npm test` 通过（408/408）
+- [x] `npx c8 --reporter=text --reporter=lcov npm test` 通过（90.20% statements / 78.60% branches）
+- [x] `npm run verify:browser-smoke -- http://127.0.0.1:5173/` 通过
+- [x] `npm run verify:browser-smoke -- http://127.0.0.1:4173/` 通过
+
+**后续范围**：
+
+- [ ] `Scene_Event` NPC 菜单“请教”链路接入 studyCalling
+- [ ] 秘籍 item `skill_list` 导出/解析后接入 `studyType=1`
+- [ ] 夫妻传授 `studyType=2` 与 actor couple skill list 接入
 
 ---
 
@@ -388,6 +419,7 @@ project-scaffold (无依赖，最先)
 - [x] 武功/学艺基础（RPG_Kungfu + RPG_Skill 扩展 + study tick）
 - [x] 学艺场景壳（Scene_Study 学习列表 + study tick 接入）
 - [x] 学艺续学/进度条（Window_StudyProgress + 继续/取消确认）
+- [x] 学艺事件入口（Interpreter script → Game_Temp → Scene_Map → Scene_Study）
 - [ ] 任务系统后续（通缉犯动态事件、NPC 对话事件链路、坛任务/铸剑奖励 UI）
-- [ ] 武功/学艺后续（教师事件链路、技能装备/战斗联动、学艺地图背景/帧率对齐）
+- [ ] 武功/学艺后续（Scene_Event NPC 菜单/秘籍/夫妻入口、技能装备/战斗联动、学艺地图背景/帧率对齐）
 - [ ] 覆盖率继续补强（优先：Game_Character 剩余移动路线分支、Game_Event、Scene_Skill、Scene_Item）

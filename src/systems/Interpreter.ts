@@ -471,14 +471,46 @@ export class Interpreter {
 	}
 
 	private command_355(): boolean {
-		// 跳过脚本命令（Ruby 语法无法 eval 为 JS）
-		// 跳过后续 655 续行
+		const script = this._collectScriptCommand();
+		const studyCall = this._parseStudySceneCall(script);
+		if (studyCall != null) {
+			$game_temp.studyCalling = true;
+			$game_temp.studyId = studyCall.id;
+			$game_temp.studyType = studyCall.type;
+			$game_temp.studySkillList = [];
+			this._index += 1;
+			return false;
+		}
+		return true;
+	}
+
+	private _collectScriptCommand(): string {
+		let script = String(this._list![this._index].parameters[0] ?? "") + "\n";
 		while (
 			this._index + 1 < this._list!.length - 1 &&
 			this._list![this._index + 1].code === 655
 		) {
 			this._index += 1;
+			script += String(this._list![this._index].parameters[0] ?? "") + "\n";
 		}
-		return true;
+		return script;
+	}
+
+	private _parseStudySceneCall(script: string): { id: number; type: number } | null {
+		const match = /Scene_Study\.new\s*\(([^)]*)\)/.exec(script);
+		if (match == null) {
+			return null;
+		}
+		const args = match[1]
+			.split(",")
+			.map((part) => Number(part.trim()))
+			.filter((value) => Number.isFinite(value));
+		if (args.length === 0) {
+			return null;
+		}
+		return {
+			id: Math.max(0, Math.floor(args[0])),
+			type: Math.max(0, Math.floor(args[1] ?? 0)),
+		};
 	}
 }

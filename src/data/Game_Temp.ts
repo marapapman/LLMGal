@@ -35,6 +35,10 @@ export class Game_Temp {
 	public shopCalling = false;
 	public shopId = 0;
 	public shopGoods: unknown[][] = [];
+	public studyCalling = false;
+	public studyId = 0;
+	public studyType = 0;
+	public studySkillList: unknown[][] = [];
 	public nameCalling = false;
 	public nameActorId = 0;
 	public nameMaxChar = 0;
