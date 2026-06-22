@@ -12,6 +12,8 @@ describe("Game_Actor", () => {
 		expect(actor.id).toBe(actorOne.id);
 		expect(actor.name).toBe(actorOne.name);
 		expect(actor.characterName).toBe("MainChar_Boy");
+		expect(actor.classId).toBe(0);
+		expect(actor.gender).toBe(0);
 		expect(actor.atk).toBeGreaterThan(0);
 	});
 
@@ -134,6 +136,8 @@ describe("Game_Actor", () => {
 
 	it("serializes and restores kungfu progress and potential", () => {
 		const actor = new Game_Actor(actorOne);
+		actor.classId = 9;
+		actor.gender = 2;
 		actor.gainPot(12);
 		actor.learnKungfu(11, 3, 4);
 		actor.setKungfuEquipped(11, true);
@@ -141,6 +145,8 @@ describe("Game_Actor", () => {
 		const next = new Game_Actor(actorOne);
 		next.restore(actor.toJSON());
 
+		expect(next.classId).toBe(9);
+		expect(next.gender).toBe(2);
 		expect(next.pot).toBe(12);
 		expect(next.kungfuList).toEqual([
 			{ id: 11, level: 3, points: 4, equipped: true },

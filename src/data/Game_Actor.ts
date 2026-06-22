@@ -36,6 +36,7 @@ export interface ActorData {
 	exp_inflation?: number;
 	parameters?: number[][];
 	weapon_id?: number;
+	gender?: number;
 	skills?: number[];
 }
 
@@ -48,7 +49,8 @@ export class Game_Actor extends Game_Battler {
 	readonly id: number;
 	name: string;
 	readonly characterName: string;
-	readonly classId: number;
+	classId: number;
+	gender: number;
 
 	private readonly _parameters: number[][];
 	private readonly _finalLevel: number;
@@ -79,7 +81,10 @@ export class Game_Actor extends Game_Battler {
 		this.id = actorData.id ?? 0;
 		this.name = actorData.name ?? "";
 		this.characterName = actorData.character_name ?? "";
-		this.classId = actorData.class_id ?? 0;
+		// The exported RPG::Actor template has class_id=1, but Ruby Game_Actor
+		// starts the playable character as classless at runtime.
+		this.classId = 0;
+		this.gender = actorData.gender ?? 0;
 
 		this._parameters = actorData.parameters?.length
 			? actorData.parameters
@@ -328,6 +333,8 @@ export class Game_Actor extends Game_Battler {
 	toJSON(): unknown {
 		return {
 			id: this.id,
+			classId: this.classId,
+			gender: this.gender,
 			level: this._level,
 			exp: this._exp,
 			pot: this._pot,
@@ -342,6 +349,14 @@ export class Game_Actor extends Game_Battler {
 
 	restore(data: unknown): void {
 		const record = data as Record<string, unknown>;
+		const classId = Number(record.classId ?? record.class_id);
+		if (Number.isFinite(classId)) {
+			this.classId = Math.max(0, Math.floor(classId));
+		}
+		const gender = Number(record.gender);
+		if (Number.isFinite(gender)) {
+			this.gender = Math.max(0, Math.floor(gender));
+		}
 		this._level = (record.level as number) ?? this._level;
 		this._exp = (record.exp as number) ?? this._exp;
 		this._pot = (record.pot as number) ?? this._pot;

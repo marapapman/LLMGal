@@ -27,6 +27,8 @@ interface BookItemData {
 	skill_list?: unknown[];
 }
 
+const XIAOYAO_CLASS_ID = 9;
+
 export class Scene_Item extends Scene {
 	private readonly _input: Input;
 	private readonly _registry: SceneRegistry;
@@ -188,9 +190,14 @@ export class Scene_Item extends Scene {
 			return;
 		}
 		if (actor.getKungfuLevel(11) === 0) {
-			this._helpWindow?.set_text("读书识字不足", "先学会读书识字后才能研读秘籍");
+			this._helpWindow?.set_text("你还是文盲！", "先学会读书识字后才能研读秘籍");
 			return;
 		}
+		if (actor.classId !== 0 && actor.classId !== XIAOYAO_CLASS_ID) {
+			this._helpWindow?.set_text("还是先练好本门武功吧。");
+			return;
+		}
+		actor.classId = XIAOYAO_CLASS_ID;
 		this._registry.$scene = new Scene_Study(
 			this._input,
 			this._registry,

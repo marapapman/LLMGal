@@ -118,6 +118,7 @@ describe("Scene_Item", () => {
 		expect(registry.$scene).toBeInstanceOf(Scene_Study);
 		const study = registry.$scene as Scene_Study;
 		expect(study.selectedStudyEntry).toEqual({ kungfuId: 2, maxLevel: 250 });
+		expect(actor.classId).toBe(9);
 		expect($game_party.itemNumber(11)).toBe(1);
 	});
 
@@ -134,7 +135,29 @@ describe("Scene_Item", () => {
 		registry.tick();
 
 		expect(registry.$scene).toBe(scene);
-		expect(scene.helpWindow.text).toContain("读书识字不足");
+		expect(scene.helpWindow.text).toContain("文盲");
+		expect($game_party.itemNumber(11)).toBe(1);
+	});
+
+	it("does not open book study for a non-Xiaoyao school actor", () => {
+		const actor = $game_actors.get(1);
+		if (!actor) throw new Error("actor 1 not found");
+		actor.learnKungfu(11, 1);
+		actor.classId = 1;
+		$game_party.addActor(1);
+		$game_party.gainItem(11, 1);
+
+		const registry = new SceneRegistry(new Graphics(), $input);
+		const scene = new Scene_Item($input, registry, $game_party, $game_actors);
+		registry.$scene = scene;
+		registry.tick();
+
+		$input.injectKeyDown("Enter");
+		registry.tick();
+
+		expect(registry.$scene).toBe(scene);
+		expect(scene.helpWindow.text).toContain("本门武功");
+		expect(actor.classId).toBe(1);
 		expect($game_party.itemNumber(11)).toBe(1);
 	});
 

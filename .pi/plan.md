@@ -20,9 +20,10 @@
 | P9 | 学艺场景壳（Scene_Study 学习列表 + study tick 接入） | ✅ 第一阶段完成 | 77d5765 |
 | P10 | 学艺续学/进度条（Window_StudyProgress + 继续/取消确认） | ✅ 第一阶段完成 | ab26edc |
 | P11 | 学艺事件入口（Interpreter script → Game_Temp → Scene_Map → Scene_Study） | ✅ 第一阶段完成 | 3a30832 |
-| P12 | 秘籍学艺入口（GmudItem skill_list + Scene_Item → Scene_Study） | ✅ 第一阶段完成 | 本轮提交 |
+| P12 | 秘籍学艺入口（GmudItem skill_list + Scene_Item → Scene_Study） | ✅ 第一阶段完成 | bcdb296 |
+| P13 | 秘籍门派限制（运行态 class/gender + 读书入逍遥） | ✅ 第一阶段完成 | 本轮提交 |
 
-验收现状：`npm test` 412/412 通过；`npm run build` 干净；`npm run export` 产出 84 rxdata + 69 地图 + manifest；`npm run verify:browser-smoke -- <url>` 已在 dev server 与 production preview 各跑通（新游戏/创建/地图/商店购买/菜单/装备/任务状态/武功潜能状态存档/继续）；`npx c8 --reporter=text --reporter=lcov npm test` 全量覆盖率约 90.29% statements / 78.56% branches。
+验收现状：`npm test` 413/413 通过；`npm run build` 干净；`npm run export` 产出 84 rxdata + 69 地图 + manifest；`npm run verify:browser-smoke -- <url>` 已在 dev server 与 production preview 各跑通（新游戏/创建/地图/商店购买/菜单/装备/任务状态/武功潜能状态存档/继续）；`npx c8 --reporter=text --reporter=lcov npm test` 全量覆盖率约 90.38% statements / 78.54% branches。
 
 ---
 
@@ -312,6 +313,7 @@ project-scaffold (无依赖，最先)
 - [x] `Scene_Study` 续学确认/进度条
 - [x] NPC 教师事件入口第一阶段接入（脚本命令数字形式）
 - [x] 秘籍物品入口第一阶段接入（`GmudItem.skill_list`）
+- [x] 秘籍门派限制第一阶段接入（读书入逍遥 + 非本门阻止）
 - [ ] `Scene_Study` 教师事件完整接入（自定义 Scene_Event 菜单/拜师链路）
 - [ ] 师徒/夫妻/帮派等可学武功列表来源与 Ruby 事件链路接入
 - [ ] 武功装备、特殊技能使用、练功与战斗公式完整联动
@@ -431,7 +433,36 @@ project-scaffold (无依赖，最先)
 **后续范围**：
 
 - [ ] `菜花宝典` 性别/确认分支与 Ruby 文本进一步对齐
-- [ ] 读书门派限制、逍遥派 class 切换与 actor class mutation 接入
+- [x] 读书门派限制、逍遥派 class 切换与 actor class mutation 接入
+- [ ] 夫妻传授 `studyType=2` 与 actor couple skill list 接入
+
+---
+
+# P13：秘籍门派限制 ✅
+
+参考：`RMXP-Hero/Script/024 - Game_Actor 1.rb`、`020 - Game_Battler 1.rb`、`088 - Scene_Item.rb`。
+
+**已实现**：
+
+- [x] `Game_Actor` 运行态默认门派改为 `0`，对齐 Ruby `Game_Actor#initialize`
+- [x] `Game_Actor` 增加可序列化/恢复的 `classId` 与 `gender`
+- [x] `Scene_Item.readBook` 对齐 Ruby 文本：读书识字不足提示“你还是文盲！”
+- [x] 已有非逍遥门派角色阅读秘籍时提示“还是先练好本门武功吧。”且不进入学艺
+- [x] 无门派或逍遥派角色阅读秘籍后切为逍遥派 `classId=9`，再进入 `Scene_Study`
+
+**验收**：
+
+- [x] `npm test -- Game_Actor Scene_Item` 通过（22/22）
+- [x] `npm run build` 通过
+- [x] `npm test` 通过（413/413）
+- [x] `npx c8 --reporter=text --reporter=lcov npm test` 通过（90.38% statements / 78.54% branches）
+- [x] `npm run verify:browser-smoke -- http://127.0.0.1:5174/` 通过
+- [x] `npm run verify:browser-smoke -- http://127.0.0.1:4173/` 通过
+
+**后续范围**：
+
+- [ ] `菜花宝典` 男性二次确认、自宫后 `gender=2` 与女性拒绝分支
+- [ ] `Scene_Item` 的秘籍错误提示切换到 Ruby 对话窗口形态
 - [ ] 夫妻传授 `studyType=2` 与 actor couple skill list 接入
 
 ---
@@ -452,6 +483,7 @@ project-scaffold (无依赖，最先)
 - [x] 学艺续学/进度条（Window_StudyProgress + 继续/取消确认）
 - [x] 学艺事件入口（Interpreter script → Game_Temp → Scene_Map → Scene_Study）
 - [x] 秘籍学艺入口（GmudItem skill_list + Scene_Item → Scene_Study）
+- [x] 秘籍门派限制（运行态 class/gender + 读书入逍遥）
 - [ ] 任务系统后续（通缉犯动态事件、NPC 对话事件链路、坛任务/铸剑奖励 UI）
-- [ ] 武功/学艺后续（Scene_Event NPC 菜单/夫妻入口、秘籍细分规则、技能装备/战斗联动、学艺地图背景/帧率对齐）
+- [ ] 武功/学艺后续（Scene_Event NPC 菜单/夫妻入口、菜花宝典确认、夫妻传授、技能装备/战斗联动、学艺地图背景/帧率对齐）
 - [ ] 覆盖率继续补强（优先：Game_Character 剩余移动路线分支、Game_Event、Scene_Skill、Scene_Item）
