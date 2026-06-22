@@ -3,6 +3,7 @@ import type { Input } from "../rgss/Input";
 import type { Game_Actor } from "../data/Game_Actor";
 import type { Game_Party } from "../data/Game_Party";
 import type { SceneRegistry } from "./scene-registry";
+import type { ShopGoodTuple } from "../rgss/window/shop-data";
 import { Scene_Map } from "./Scene_Map";
 import { Scene_Study, type StudySkillSource } from "./Scene_Study";
 import { WindowCommand } from "../rgss/window/WindowCommand";
@@ -20,6 +21,7 @@ interface EnemyData {
 	id?: number;
 	name?: string;
 	type?: number;
+	sell_item?: unknown;
 	skill_list?: unknown;
 }
 
@@ -153,8 +155,13 @@ export class Scene_Event extends Scene {
 			this._confirmCoupleMenu();
 			return;
 		}
-		if (this._npcMenu.get_command_name(this._npcMenu.index) === "请教") {
+		const command = this._npcMenu.get_command_name(this._npcMenu.index);
+		if (command === "请教") {
 			this._startNpcStudy();
+			return;
+		}
+		if (command === "交易") {
+			this._startShop();
 			return;
 		}
 		this._helpWindow?.set_text("这个选项还没有接入");
@@ -212,6 +219,48 @@ export class Scene_Event extends Scene {
 			normalized,
 			this.phaserScene,
 		);
+	}
+
+	private _startShop(): void {
+		const registry = this._registry;
+		const party = this._party ?? $game_party;
+		if (!registry || !party) {
+			return;
+		}
+		const goods = this._normalizeShopGoods(this._enemyData()?.sell_item);
+		void import("./shop/Scene_Shop").then((module) => {
+			if (registry.$scene === this) {
+				registry.$scene = new module.Scene_Shop(
+					this._input ?? $input,
+					registry,
+					party,
+					goods,
+					this.phaserScene,
+				);
+			}
+		});
+	}
+
+	private _normalizeShopGoods(value: unknown): ShopGoodTuple[] {
+		if (!Array.isArray(value)) {
+			return [];
+		}
+		return value
+			.map((entry) => {
+				if (!Array.isArray(entry)) {
+					return null;
+				}
+				const type = Number(entry[0]);
+				const id = Number(entry[1]);
+				if (!Number.isFinite(type) || !Number.isFinite(id)) {
+					return null;
+				}
+				return [
+					Math.max(0, Math.floor(type)),
+					Math.max(0, Math.floor(id)),
+				] as const;
+			})
+			.filter((entry): entry is readonly [number, number] => entry != null);
 	}
 
 	private _normalizeStudySkillList(value: unknown): StudySkillSource[] {

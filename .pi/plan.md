@@ -25,9 +25,10 @@
 | P14 | 夫妻传授学艺入口（actor couple_kf_list + studyType=2） | ✅ 第一阶段完成 | 6294e7a |
 | P15 | 菜花宝典确认分支（男性二次确认 + gender=2） | ✅ 第一阶段完成 | b2efb1f |
 | P16 | Scene_Event 请教入口（NPC/夫妻菜单 → Scene_Study） | ✅ 第一阶段完成 | 913b1e3 |
-| P17 | Scene_Event 脚本入口（Interpreter → Game_Temp → Scene_Map → Scene_Event） | ✅ 第一阶段完成 | 本轮提交 |
+| P17 | Scene_Event 脚本入口（Interpreter → Game_Temp → Scene_Map → Scene_Event） | ✅ 第一阶段完成 | f80321c |
+| P18 | Scene_Event 交易入口（NPC 菜单 → Scene_Shop） | ✅ 第一阶段完成 | 本轮提交 |
 
-验收现状：`npm test` 423/423 通过；`npm run build` 干净；`npm run export` 产出 84 rxdata + 69 地图 + manifest；`npm run verify:browser-smoke -- <url>` 已在 dev server 与 production preview 各跑通（新游戏/创建/地图/商店购买/菜单/装备/任务状态/武功潜能状态存档/继续）；`npx c8 --reporter=text --reporter=lcov npm test` 全量覆盖率约 90.36% statements / 78.17% branches。
+验收现状：`npm test` 424/424 通过；`npm run build` 干净；`npm run export` 产出 84 rxdata + 69 地图 + manifest；`npm run verify:browser-smoke -- <url>` 已在 dev server 与 production preview 各跑通（新游戏/创建/地图/商店购买/菜单/装备/任务状态/武功潜能状态存档/继续）；`npx c8 --reporter=text --reporter=lcov npm test` 全量覆盖率约 90.42% statements / 78.09% branches。
 
 ---
 
@@ -557,7 +558,8 @@ project-scaffold (无依赖，最先)
 **后续范围**：
 
 - [x] `$scene = Scene_Event.new(...)` 事件脚本入口接入（保持不 eval）
-- [ ] 拜师链路、交易链路、查看/战斗链路接入
+- [ ] 拜师链路、查看/战斗链路接入
+- [x] 交易链路接入
 - [ ] 夫妻菜单“传授/接受”与空列表接受流程
 
 ---
@@ -586,8 +588,36 @@ project-scaffold (无依赖，最先)
 **后续范围**：
 
 - [ ] `Scene_Event` 非 NPC type 分支（物品拾取、钓鱼、喝水、义工、告示牌等）接入
-- [ ] 拜师链路、交易链路、查看/战斗链路接入
+- [ ] 拜师链路、查看/战斗链路接入
+- [x] 交易链路接入
 - [ ] 夫妻菜单“传授/接受”与空列表接受流程
+
+---
+
+# P18：Scene_Event 交易入口 ✅
+
+参考：`RMXP-Hero/Script/081 - Scene_Event 1.rb`、`082 - Scene_Event 2.rb`、`104 - Scene_Shop.rb`。
+
+**已实现**：
+
+- [x] `Scene_Event` NPC 菜单选择“交易”时动态切入 `Scene_Shop`
+- [x] 商品列表读取 `Enemies.json.sell_item`，归一化为现有商店 goods tuple
+- [x] 保持商店场景现有买入/卖出逻辑，不新增静态场景循环依赖
+- [x] 无商品商人可落入现有 sell-mode 商店行为，后续再按 Ruby 的 `actor.sell_list` 精细化
+
+**验收**：
+
+- [x] `npm test -- Scene_Event Scene_Shop` 通过（10/10）
+- [x] `npm run build` 通过
+- [x] `npm test` 通过（424/424）
+- [x] `npx c8 --reporter=text --reporter=lcov npm test` 通过（90.42% statements / 78.09% branches）
+- [x] `npm run verify:browser-smoke -- http://127.0.0.1:5174/` 通过
+- [x] `npm run verify:browser-smoke -- http://127.0.0.1:4173/` 通过
+
+**后续范围**：
+
+- [ ] 按 Ruby `actor.sell_list` 精细化当铺/卖出限制
+- [ ] 交易菜单接入真实地图 NPC 交互 smoke
 
 ---
 
@@ -612,6 +642,7 @@ project-scaffold (无依赖，最先)
 - [x] 菜花宝典确认分支（男性二次确认 + gender=2）
 - [x] Scene_Event 请教入口（NPC/夫妻菜单 → Scene_Study）
 - [x] Scene_Event 脚本入口（Interpreter → Game_Temp → Scene_Map → Scene_Event）
+- [x] Scene_Event 交易入口（NPC 菜单 → Scene_Shop）
 - [ ] 任务系统后续（通缉犯动态事件、NPC 对话事件链路、坛任务/铸剑奖励 UI）
 - [ ] 武功/学艺后续（Scene_Event 拜师/夫妻完整链路、技能装备/战斗联动、学艺地图背景/帧率对齐）
 - [ ] 覆盖率继续补强（优先：Game_Character 剩余移动路线分支、Game_Event、Scene_Skill、Scene_Item）

@@ -2,6 +2,7 @@ import { beforeEach, describe, expect, it } from "vitest";
 import { Scene } from "../../src/scenes/Scene";
 import { Scene_Event } from "../../src/scenes/Scene_Event";
 import { Scene_Study } from "../../src/scenes/Scene_Study";
+import { Scene_Shop } from "../../src/scenes/shop/Scene_Shop";
 import { SceneRegistry } from "../../src/scenes/scene-registry";
 import { Game_Actors } from "../../src/data/Game_Actors";
 import { Game_Party } from "../../src/data/Game_Party";
@@ -122,5 +123,40 @@ describe("Scene_Event", () => {
 		expect(registry.$scene).toBeInstanceOf(Scene_Study);
 		const study = registry.$scene as Scene_Study;
 		expect(study.selectedStudyEntry).toEqual({ kungfuId: 12, maxLevel: 80 });
+	});
+
+	it("opens Scene_Shop from a merchant trade command", async () => {
+		const actor = $game_actors.get(1);
+		if (!actor) throw new Error("actor 1 not found");
+		$game_party.addActor(1);
+
+		const registry = new SceneRegistry(new Graphics(), $input);
+		const scene = new Scene_Event({
+			npcId: 1,
+			input: $input,
+			registry,
+			actor,
+			party: $game_party,
+		});
+		registry.$scene = scene;
+		registry.tick();
+
+		expect(scene.npcMenu.get_command_name(3)).toBe("交易");
+		scene.npcMenu.index = 3;
+
+		$input.injectKeyDown("Enter");
+		registry.tick();
+
+		for (let i = 0; i < 20; i += 1) {
+			await new Promise((resolve) => setTimeout(resolve, 0));
+			registry.tick();
+			if (registry.$scene instanceof Scene_Shop) {
+				break;
+			}
+		}
+
+		expect(registry.$scene).toBeInstanceOf(Scene_Shop);
+		const shop = registry.$scene as Scene_Shop;
+		expect(shop.buyWindow?.selectedGood?.id).toBe(7);
 	});
 });
