@@ -2,7 +2,12 @@ import { Scene } from "./Scene";
 import type { Input } from "../rgss/Input";
 import type { Game_Actor } from "../data/Game_Actor";
 import type { Game_Party } from "../data/Game_Party";
-import { RPG_Task, type QuestTuple, type RPG_TaskData, type TaskTargetType } from "../data/rpg/RPG_Task";
+import {
+	RPG_Task,
+	type QuestTuple,
+	type RPG_TaskData,
+	type TaskTargetType,
+} from "../data/rpg/RPG_Task";
 import type { SceneRegistry } from "./scene-registry";
 import type { ShopGoodTuple } from "../rgss/window/shop-data";
 import { Scene_Map } from "./Scene_Map";
@@ -64,6 +69,7 @@ interface GmudTextData {
 	finish_task_text?: string;
 	no_npc_live?: string;
 	has_reward_text?: string;
+	woman_ask?: string;
 }
 
 class WindowNpcStatus extends WindowBase {
@@ -332,6 +338,7 @@ export class Scene_Event extends Scene {
 
 	private _startTalk(): void {
 		this._hideNpcMenu();
+		this._talkStep = 0;
 		const task = $game_task;
 		if (task?.visitId === this._npcId) {
 			task.visitId = -1;
@@ -341,7 +348,9 @@ export class Scene_Event extends Scene {
 		}
 		const taskTalk = this._taskTalk();
 		if (taskTalk != null) {
-			this._talkStep = 3;
+			if (this._talkStep === 0) {
+				this._talkStep = 3;
+			}
 			this._helpWindow?.set_text(taskTalk);
 			return;
 		}
@@ -352,6 +361,10 @@ export class Scene_Event extends Scene {
 	private _updateTalk(input: Input): void {
 		if (this._talkStep === 2) {
 			this._updateQuestChoice(input);
+			return;
+		}
+		if (this._talkStep === 4) {
+			this._updateFindTaskChoice(input);
 			return;
 		}
 		if (!input.trigger("B") && !input.trigger("C")) {
@@ -404,6 +417,27 @@ export class Scene_Event extends Scene {
 		this._returnToMap();
 	}
 
+	private _updateFindTaskChoice(input: Input): void {
+		if (input.trigger("B")) {
+			this._returnToMap();
+			return;
+		}
+		if (!input.trigger("C")) {
+			return;
+		}
+		if (this._confirmWindow?.index !== 0) {
+			this._returnToMap();
+			return;
+		}
+		this._finishFindTask();
+		if (this._confirmWindow) {
+			this._confirmWindow.active = false;
+			this._confirmWindow.visible = false;
+		}
+		this._talkStep = 3;
+		this._helpWindow?.set_text(GMUD_TEXT.finish_task_text ?? "你完成了任务，去顾炎武处领赏吧。");
+	}
+
 	private _finishQuest(quest: QuestTuple): void {
 		const [need, reward] = quest;
 		const party = this._party ?? $game_party;
@@ -414,31 +448,51 @@ export class Scene_Event extends Scene {
 	}
 
 	private _taskTalk(): string | null {
-		if (this._npcId !== 6) {
-			return null;
-		}
 		const task = $game_task;
 		if (!task) {
+			return null;
+		}
+		if (this._npcId !== 6 && this._npcId !== 10) {
 			return null;
 		}
 		if (task.finishFlag) {
 			return GMUD_TEXT.has_reward_text ?? "看你红光满面，还是先去顾炎武处领赏吧。";
 		}
-		if (task.visitId > 0) {
-			return this._textArrayEntry(GMUD_TEXT.task_undo_text, 0, "老夫不是说过请去拜见name的吗？")
-				.replace("name", task.visitName);
+		if (this._npcId === 6) {
+			if (task.visitId > 0) {
+				return this._taskUnfinishedText(0, task.visitName, "老夫不是说过请去拜见name的吗？");
+			}
+			if (task.visitId === -1) {
+				task.visitId = 0;
+				task.guReward = task.visitReward;
+				task.finishFlag = true;
+				return GMUD_TEXT.finish_task_text ?? "你完成了任务，去顾炎武处领赏吧。";
+			}
+			return this._setNewTask(1, 0, "请速去拜见name！");
 		}
-		if (task.visitId === -1) {
-			task.visitId = 0;
-			task.guReward = task.visitReward;
-			task.finishFlag = true;
-			return GMUD_TEXT.finish_task_text ?? "你完成了任务，去顾炎武处领赏吧。";
+		if (task.findId > 0) {
+			if (this._taskItemNumber(task.findType, task.findId) >= 1) {
+				this._talkStep = 4;
+				this._showConfirmWindow();
+				return (GMUD_TEXT.woman_ask ?? "使用item完成任务吗？")
+					.replace("item", task.findName);
+			}
+			return this._taskUnfinishedText(1, task.findName, "妾身还盼着您的name呢！");
 		}
-		const name = task.setTask(1);
+		return this._setNewTask(2, 1, "今天妾身想请人去找name，能否帮个忙？");
+	}
+
+	private _setNewTask(type: 1 | 2 | 3, textIndex: number, fallback: string): string {
+		const name = $game_task?.setTask(type);
 		if (name == null) {
 			return GMUD_TEXT.no_npc_live ?? "什么？你把人杀光了？I服了YOU！";
 		}
-		return this._textArrayEntry(GMUD_TEXT.give_task_text, 0, "请速去拜见name！")
+		return this._textArrayEntry(GMUD_TEXT.give_task_text, textIndex, fallback)
+			.replace("name", name);
+	}
+
+	private _taskUnfinishedText(index: number, name: string, fallback: string): string {
+		return this._textArrayEntry(GMUD_TEXT.task_undo_text, index, fallback)
 			.replace("name", name);
 	}
 
@@ -466,6 +520,40 @@ export class Scene_Event extends Scene {
 	private _textArrayEntry(value: unknown, index: number, fallback: string): string {
 		const list = this._talkList(value);
 		return list?.[index] ?? fallback;
+	}
+
+	private _showConfirmWindow(): void {
+		if (this._confirmWindow) {
+			this._confirmWindow.index = 0;
+			this._confirmWindow.visible = true;
+			this._confirmWindow.active = true;
+		}
+	}
+
+	private _finishFindTask(): void {
+		const task = $game_task;
+		if (!task || task.findId <= 0) {
+			return;
+		}
+		this._gainQuestItem(this._party ?? $game_party, task.findType, task.findId, -1);
+		task.findType = 0;
+		task.findId = 0;
+		task.guReward = task.findReward;
+		task.finishFlag = true;
+	}
+
+	private _taskItemNumber(type: TaskTargetType, id: number): number {
+		const party = this._party ?? $game_party;
+		switch (type) {
+			case 1:
+				return party.itemNumber(id);
+			case 2:
+				return party.weaponNumber(id);
+			case 3:
+				return party.armorNumber(id);
+			case 0:
+				return 0;
+		}
 	}
 
 	private _gainQuestItem(

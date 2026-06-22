@@ -200,7 +200,10 @@ async function appState(cdp) {
 					: null,
 				gold: party?.gold ?? 0,
 				taskFreeWork: task?.freeWork ?? null,
+				taskFindType: task?.findType ?? null,
 				taskFindId: task?.findId ?? null,
+				taskGuReward: task?.guReward ?? null,
+				taskFinishFlag: task?.finishFlag ?? null,
 				pot: actor?.pot ?? null,
 				teacherId: actor?.teacherId ?? null,
 				classId: actor?.classId ?? null,
@@ -419,8 +422,45 @@ async function run() {
 		await press(cdp, "Enter");
 		await waitForScene(cdp, "Scene_Map", "Scene_Event hidden quest did not return to the map");
 
+		await evaluate(
+			cdp,
+			`(() => {
+				globalThis.__game_task.findType = 1;
+				globalThis.__game_task.findId = 1;
+				globalThis.__game_task.findName = "烤鸡腿";
+				globalThis.__game_task.findReward = 123;
+				return true;
+			})()`,
+		);
+		await callSceneEvent(cdp, 10);
+		await screenshot(cdp, "13-scene-event-find-task");
+		await press(cdp, "Enter");
+		state = await waitFor(async () => {
+			const next = await appState(cdp);
+			return next.sceneName === "Scene_Event" && next.talkStep === 4
+				? next
+				: null;
+		}, "Scene_Event old woman find-task prompt did not open");
+		await screenshot(cdp, "14-scene-event-find-task-prompt");
+		await press(cdp, "Enter");
+		state = await waitFor(async () => {
+			const next = await appState(cdp);
+			return next.sceneName === "Scene_Event" &&
+				next.talkStep === 3 &&
+				next.item1Count === 0 &&
+				next.taskFindId === 0 &&
+				next.taskFindType === 0 &&
+				next.taskGuReward === 123 &&
+				next.taskFinishFlag === true
+				? next
+				: null;
+		}, "Scene_Event old woman find-task confirmation did not complete");
+		await screenshot(cdp, "15-scene-event-find-task-complete");
+		await press(cdp, "Enter");
+		await waitForScene(cdp, "Scene_Map", "Scene_Event old woman find task did not return to the map");
+
 		await callSceneEvent(cdp, 39);
-		await screenshot(cdp, "13-scene-event-teacher");
+		await screenshot(cdp, "16-scene-event-teacher");
 		await confirmMenuIndex(cdp, 3);
 		state = await waitFor(async () => {
 			const next = await appState(cdp);
@@ -430,12 +470,12 @@ async function run() {
 				? next
 				: null;
 		}, "Scene_Event apprentice command did not update actor teacher/class");
-		await screenshot(cdp, "14-scene-event-teacher-accepted");
+		await screenshot(cdp, "17-scene-event-teacher-accepted");
 		await press(cdp, "Escape");
 		await waitForScene(cdp, "Scene_Map", "Scene_Event apprentice did not return to the map");
 
 		await callSceneEvent(cdp, 100000);
-		await screenshot(cdp, "15-scene-event-couple");
+		await screenshot(cdp, "18-scene-event-couple");
 		await confirmMenuIndex(cdp, 1);
 		state = await waitFor(async () => {
 			const next = await appState(cdp);
@@ -443,7 +483,7 @@ async function run() {
 				? next
 				: null;
 		}, "Scene_Event couple teach command did not enter IP mode");
-		await screenshot(cdp, "16-scene-event-couple-teach");
+		await screenshot(cdp, "19-scene-event-couple-teach");
 		await press(cdp, "Escape");
 		state = await waitFor(async () => {
 			const next = await appState(cdp);
@@ -451,7 +491,7 @@ async function run() {
 				? next
 				: null;
 		}, "Scene_Event couple cancel did not enter cancel-confirm mode");
-		await screenshot(cdp, "17-scene-event-couple-cancel");
+		await screenshot(cdp, "20-scene-event-couple-cancel");
 		await press(cdp, "Enter");
 		await waitForScene(cdp, "Scene_Map", "Scene_Event couple flow did not return to the map");
 
@@ -469,25 +509,25 @@ async function run() {
 
 		await press(cdp, "Escape");
 		await delay(400);
-		await screenshot(cdp, "18-menu");
+		await screenshot(cdp, "21-menu");
 		await press(cdp, "ArrowDown");
 		await press(cdp, "ArrowDown");
 		await press(cdp, "Enter");
 		await delay(800);
-		await screenshot(cdp, "19-equip-menu");
-		await press(cdp, "ArrowDown");
+		await screenshot(cdp, "22-equip-menu");
 		await press(cdp, "Enter");
 		state = await waitFor(async () => {
 			const next = await appState(cdp);
 			return next.equips[0]?.id === 1 ? next : null;
 		}, "Weapon was not equipped from the browser item scene");
-		await screenshot(cdp, "20-equipped");
+		await screenshot(cdp, "23-equipped");
 
 		await evaluate(
 			cdp,
 			`(() => {
 				globalThis.__game_task.freeWork = 2;
 				globalThis.__game_task.findId = 6;
+				globalThis.__game_task.finishFlag = true;
 				const actor = globalThis.__game_actor ?? globalThis.__game_party?.actors?.[0];
 				if (!actor) throw new Error("game actor is not initialized");
 				actor.gainPot(12);
@@ -503,13 +543,13 @@ async function run() {
 		}
 		await press(cdp, "Enter");
 		await delay(500);
-		await screenshot(cdp, "21-save");
+		await screenshot(cdp, "24-save");
 		await press(cdp, "Enter");
 		state = await waitFor(async () => {
 			const next = await appState(cdp);
 			return next.hasSave1 ? next : null;
 		}, "Save slot 1 was not created");
-		await screenshot(cdp, "22-after-save");
+		await screenshot(cdp, "25-after-save");
 
 		await press(cdp, "Escape");
 		await delay(400);
@@ -518,7 +558,7 @@ async function run() {
 		}
 		await press(cdp, "Enter");
 		await delay(700);
-		await screenshot(cdp, "23-title-with-save");
+		await screenshot(cdp, "26-title-with-save");
 		await press(cdp, "ArrowDown");
 		await press(cdp, "Enter");
 		state = await waitFor(async () => {
@@ -527,6 +567,7 @@ async function run() {
 				next.mapId > 0 &&
 				next.taskFreeWork === 2 &&
 				next.taskFindId === 6 &&
+				next.taskFinishFlag === true &&
 				next.pot === 12 &&
 				next.teacherId === 39 &&
 				next.classId === 1 &&
@@ -535,7 +576,7 @@ async function run() {
 				? next
 				: null;
 		}, "Continue did not load saved game");
-		await screenshot(cdp, "24-continue-loaded");
+		await screenshot(cdp, "27-continue-loaded");
 
 		assert(
 			errors.length === 0,

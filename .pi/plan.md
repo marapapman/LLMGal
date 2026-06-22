@@ -32,9 +32,10 @@
 | P21 | Scene_Event 拜师入口（NPC 菜单 → teacher/class） | ✅ 第一阶段完成 | b949f09 |
 | P22 | Scene_Event 夫妻传授/接受状态机（菜单 → marryStep） | ✅ 第一阶段完成 | 85d9852 |
 | P23 | Scene_Event 浏览器 smoke 与生产态可观测性 | ✅ 完成 | cdddd8d |
-| P24 | Scene_Event 交谈/隐藏任务第一阶段 | ✅ 第一阶段完成 | 本轮提交 |
+| P24 | Scene_Event 交谈/隐藏任务第一阶段 | ✅ 第一阶段完成 | 0c623e6 |
+| P25 | Scene_Event 中年妇人找物任务确认 | ✅ 第一阶段完成 | 本轮提交 |
 
-验收现状：`npm test` 437/437 通过；`npm run build` 干净；`npm run export` 产出 96 data + 69 地图 + manifest；`npm run verify:browser-smoke -- <url>` 已在 dev server 与 production preview 各跑通（新游戏/创建/地图/商店购买/Scene_Event 交易/交谈/隐藏任务交换/拜师/夫妻传授取消/菜单/装备/任务状态/武功潜能状态存档/继续）；`npx c8 --reporter=text --reporter=lcov npm test` 全量覆盖率约 90.60% statements / 77.12% branches。
+验收现状：`npm test` 438/438 通过；`npm run build` 干净；`npm run export` 产出 96 data + 69 地图 + manifest；`npm run verify:browser-smoke -- <url>` 已在 dev server 与 production preview 各跑通（新游戏/创建/地图/商店购买/Scene_Event 交易/交谈/隐藏任务交换/中年妇人找物确认/拜师/夫妻传授取消/菜单/装备/任务状态/武功潜能状态存档/继续）；`npx c8 --reporter=text --reporter=lcov npm test` 全量覆盖率约 90.59% statements / 76.88% branches。
 
 ---
 
@@ -796,9 +797,38 @@ project-scaffold (无依赖，最先)
 
 **后续范围**：
 
-- [ ] 中年妇人找物任务的“给予物品完成任务”确认链路
+- [x] 中年妇人找物任务的“给予物品完成任务”确认链路
 - [ ] 平一指击杀任务、顾炎武领奖、通缉犯动态事件与奖励 UI
 - [ ] `GmudSystem.json` 逐步替换仍在硬编码的菜单/文案常量
+
+---
+
+# P25：Scene_Event 中年妇人找物任务确认 ✅
+
+参考：`RMXP-Hero/Script/082 - Scene_Event 2.rb`、`084 - Scene_Event 4.rb`。
+
+**已实现**：
+
+- [x] `Scene_Event` 的三大任务对话从村长扩展到中年妇人（NPC 10）
+- [x] 找物任务已发布且玩家持有目标物品时，按 Ruby `$data_text.woman_ask` 显示确认窗口
+- [x] 确认后扣除 1 个目标物品，清空 `findType/findId`，写入 `guReward=findReward`，设置 `finishFlag=true`
+- [x] 完成后显示 `$data_text.finish_task_text`，再次按键返回地图
+- [x] 浏览器 smoke 覆盖找物确认、物品扣除、任务奖励标记与读档持久化
+
+**验收**：
+
+- [x] `npm test -- Scene_Event` 通过（17/17）
+- [x] `npm run build` 通过
+- [x] `npm test` 通过（438/438）
+- [x] `npx c8 --reporter=text --reporter=lcov npm test` 通过（90.59% statements / 76.88% branches）
+- [x] `npm run verify:browser-smoke -- http://127.0.0.1:5174/` 通过
+- [x] `npm run verify:browser-smoke -- http://127.0.0.1:4173/` 通过
+
+**后续范围**：
+
+- [ ] 顾炎武领奖入口与 `Game_Task.taskReward()` UI
+- [ ] 平一指击杀任务与战斗结果回写
+- [ ] 通缉犯动态事件、奖励 UI 与真实地图 NPC 事件链路
 
 ---
 
@@ -830,6 +860,7 @@ project-scaffold (无依赖，最先)
 - [x] Scene_Event 夫妻传授/接受第一阶段状态机
 - [x] Scene_Event 浏览器 smoke 覆盖交易/拜师/夫妻传授取消与生产态稳定场景名
 - [x] Scene_Event 交谈/隐藏任务交换第一阶段
+- [x] Scene_Event 中年妇人找物任务确认
 - [ ] 任务系统后续（通缉犯动态事件、NPC 对话事件链路、坛任务/铸剑奖励 UI）
 - [ ] 武功/学艺后续（Scene_Event 夫妻联机完整协议、技能装备/战斗联动、学艺地图背景/帧率对齐）
 - [ ] 覆盖率继续补强（优先：Game_Character 剩余移动路线分支、Game_Event、Scene_Skill、Scene_Item）

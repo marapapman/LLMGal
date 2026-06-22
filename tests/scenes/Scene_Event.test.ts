@@ -331,6 +331,45 @@ describe("Scene_Event", () => {
 		expect(scene.helpWindow.text).toContain($game_task.visitName);
 	});
 
+	it("completes the old woman find-item task from talk confirmation", () => {
+		const actor = $game_actors.get(1);
+		if (!actor) throw new Error("actor 1 not found");
+		$game_party.addActor(1);
+		$game_task.findType = 1;
+		$game_task.findId = 1;
+		$game_task.findName = "烤鸡腿";
+		$game_task.findReward = 123;
+		$game_party.gainItem(1, 1);
+
+		const registry = new SceneRegistry(new Graphics(), $input);
+		const scene = new Scene_Event({
+			npcId: 10,
+			input: $input,
+			registry,
+			actor,
+			party: $game_party,
+		});
+		registry.$scene = scene;
+		registry.tick();
+
+		tap(registry);
+
+		expect(scene.talkStep).toBe(4);
+		expect(scene.confirmWindow.visible).toBe(true);
+		expect(scene.helpWindow.text).toContain("使用烤鸡腿完成任务吗");
+
+		tap(registry);
+
+		expect($game_party.itemNumber(1)).toBe(0);
+		expect($game_task.findType).toBe(0);
+		expect($game_task.findId).toBe(0);
+		expect($game_task.guReward).toBe(123);
+		expect($game_task.finishFlag).toBe(true);
+		expect(scene.confirmWindow.visible).toBe(false);
+		expect(scene.talkStep).toBe(3);
+		expect(scene.helpWindow.text).toContain("你完成了任务");
+	});
+
 	it("opens Scene_Shop from a merchant trade command", async () => {
 		const actor = $game_actors.get(1);
 		if (!actor) throw new Error("actor 1 not found");
