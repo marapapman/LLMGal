@@ -23,9 +23,10 @@
 | P12 | 秘籍学艺入口（GmudItem skill_list + Scene_Item → Scene_Study） | ✅ 第一阶段完成 | bcdb296 |
 | P13 | 秘籍门派限制（运行态 class/gender + 读书入逍遥） | ✅ 第一阶段完成 | 61c4a90 |
 | P14 | 夫妻传授学艺入口（actor couple_kf_list + studyType=2） | ✅ 第一阶段完成 | 6294e7a |
-| P15 | 菜花宝典确认分支（男性二次确认 + gender=2） | ✅ 第一阶段完成 | 本轮提交 |
+| P15 | 菜花宝典确认分支（男性二次确认 + gender=2） | ✅ 第一阶段完成 | b2efb1f |
+| P16 | Scene_Event 请教入口（NPC/夫妻菜单 → Scene_Study） | ✅ 第一阶段完成 | 本轮提交 |
 
-验收现状：`npm test` 417/417 通过；`npm run build` 干净；`npm run export` 产出 84 rxdata + 69 地图 + manifest；`npm run verify:browser-smoke -- <url>` 已在 dev server 与 production preview 各跑通（新游戏/创建/地图/商店购买/菜单/装备/任务状态/武功潜能状态存档/继续）；`npx c8 --reporter=text --reporter=lcov npm test` 全量覆盖率约 90.45% statements / 78.51% branches。
+验收现状：`npm test` 420/420 通过；`npm run build` 干净；`npm run export` 产出 84 rxdata + 69 地图 + manifest；`npm run verify:browser-smoke -- <url>` 已在 dev server 与 production preview 各跑通（新游戏/创建/地图/商店购买/菜单/装备/任务状态/武功潜能状态存档/继续）；`npx c8 --reporter=text --reporter=lcov npm test` 全量覆盖率约 90.33% statements / 78.02% branches。
 
 ---
 
@@ -317,7 +318,8 @@ project-scaffold (无依赖，最先)
 - [x] 秘籍物品入口第一阶段接入（`GmudItem.skill_list`）
 - [x] 秘籍门派限制第一阶段接入（读书入逍遥 + 非本门阻止）
 - [x] 夫妻传授 `studyType=2` 第一阶段接入（`actor.coupleKungfuList`）
-- [ ] `Scene_Study` 教师事件完整接入（自定义 Scene_Event 菜单/拜师链路）
+- [x] `Scene_Study` 教师请教入口第一阶段接入（`Scene_Event` 菜单）
+- [ ] `Scene_Study` 教师事件完整接入（自定义 Scene_Event 拜师链路）
 - [ ] 师徒/夫妻/帮派等可学武功列表来源与 Ruby 事件链路接入
 - [ ] 武功装备、特殊技能使用、练功与战斗公式完整联动
 - [ ] 武功列表/学艺状态在菜单或任务 UI 中展示
@@ -406,7 +408,7 @@ project-scaffold (无依赖，最先)
 
 **后续范围**：
 
-- [ ] `Scene_Event` NPC 菜单“请教”链路接入 studyCalling
+- [x] `Scene_Event` NPC 菜单“请教”链路接入 `Scene_Study`
 - [x] 秘籍 item `skill_list` 解析后接入 `studyType=1`
 - [ ] 夫妻传授 `studyType=2` 与 actor couple skill list 接入
 
@@ -493,6 +495,7 @@ project-scaffold (无依赖，最先)
 
 **后续范围**：
 
+- [x] `Scene_Event` 夫妻 NPC 菜单“请教”链路接入 `Scene_Study`
 - [ ] `Scene_Event` 夫妻 NPC 菜单完整链路与空列表接受流程
 - [ ] 联机传授/接受协议相关文本和状态机（当前只接本地数据源）
 
@@ -527,6 +530,37 @@ project-scaffold (无依赖，最先)
 
 ---
 
+# P16：Scene_Event 请教入口 ✅
+
+参考：`RMXP-Hero/Script/081 - Scene_Event 1.rb`、`082 - Scene_Event 2.rb`、`086 - Scene_Event 6.rb`。
+
+**已实现**：
+
+- [x] `Scene_Event` 从占位场景扩展为可构造 NPC/夫妻菜单的场景
+- [x] 普通 NPC 菜单根据 `Enemies.json.type` 与 `actor.teacherId` 决定是否显示“请教”
+- [x] 师父菜单选择“请教”可直接进入 `Scene_Study`
+- [x] 独行大侠 `id=7` 保留经验门槛，不足 200000 经验时显示 Ruby 文本
+- [x] 夫妻菜单选择“请教”可从 `actor.coupleKungfuList` 进入 `Scene_Study`
+- [x] `Game_Actor` 增加 `teacherId`，并纳入 `toJSON()/restore()`
+- [x] 无参 `new Scene_Event()` 生命周期仍保持兼容
+
+**验收**：
+
+- [x] `npm test -- Scene_Event Game_Actor Scene_Map Scene_Study` 通过（36/36）
+- [x] `npm run build` 通过
+- [x] `npm test` 通过（420/420）
+- [x] `npx c8 --reporter=text --reporter=lcov npm test` 通过（90.33% statements / 78.02% branches）
+- [x] `npm run verify:browser-smoke -- http://127.0.0.1:5174/` 通过
+- [x] `npm run verify:browser-smoke -- http://127.0.0.1:4173/` 通过
+
+**后续范围**：
+
+- [ ] `$scene = Scene_Event.new(...)` 事件脚本入口接入（保持不 eval）
+- [ ] 拜师链路、交易链路、查看/战斗链路接入
+- [ ] 夫妻菜单“传授/接受”与空列表接受流程
+
+---
+
 # 待办与遗留
 
 - [x] 同步 P5 提交
@@ -546,6 +580,7 @@ project-scaffold (无依赖，最先)
 - [x] 秘籍门派限制（运行态 class/gender + 读书入逍遥）
 - [x] 夫妻传授学艺入口（actor couple_kf_list + studyType=2）
 - [x] 菜花宝典确认分支（男性二次确认 + gender=2）
+- [x] Scene_Event 请教入口（NPC/夫妻菜单 → Scene_Study）
 - [ ] 任务系统后续（通缉犯动态事件、NPC 对话事件链路、坛任务/铸剑奖励 UI）
-- [ ] 武功/学艺后续（Scene_Event NPC 菜单/夫妻菜单完整链路、技能装备/战斗联动、学艺地图背景/帧率对齐）
+- [ ] 武功/学艺后续（Scene_Event 脚本入口/拜师/夫妻完整链路、技能装备/战斗联动、学艺地图背景/帧率对齐）
 - [ ] 覆盖率继续补强（优先：Game_Character 剩余移动路线分支、Game_Event、Scene_Skill、Scene_Item）

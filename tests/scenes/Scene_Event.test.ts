@@ -1,14 +1,126 @@
-import { describe, it, expect } from 'vitest';
-import { Scene } from '../../src/scenes/Scene';
-import { Scene_Event } from '../../src/scenes/Scene_Event';
+import { beforeEach, describe, expect, it } from "vitest";
+import { Scene } from "../../src/scenes/Scene";
+import { Scene_Event } from "../../src/scenes/Scene_Event";
+import { Scene_Study } from "../../src/scenes/Scene_Study";
+import { SceneRegistry } from "../../src/scenes/scene-registry";
+import { Game_Actors } from "../../src/data/Game_Actors";
+import { Game_Party } from "../../src/data/Game_Party";
+import { Input } from "../../src/rgss/Input";
+import { Graphics } from "../../src/rgss/Graphics";
+import actorsJson from "../../public/data/Actors.json";
+import {
+	$game_actors,
+	$game_party,
+	$input,
+	setGameActor,
+	setGameActors,
+	setGameParty,
+	setInput,
+} from "../../src/shell/globals";
 
-describe('Scene_Event', () => {
-  it('is a Scene and its lifecycle methods run without error', () => {
-    const scene = new Scene_Event();
-    expect(scene).toBeInstanceOf(Scene);
+function resetGlobals(): void {
+	const input = new Input();
+	setInput(input);
+	const actors = new Game_Actors(actorsJson as (typeof actorsJson)[number][]);
+	setGameActors(actors);
+	setGameParty(new Game_Party(actors));
+	const actor = actors.get(1);
+	if (!actor) {
+		throw new Error("actor 1 not found");
+	}
+	setGameActor(actor);
+}
 
-    scene.start();
-    scene.update();
-    scene.dispose();
-  });
+describe("Scene_Event", () => {
+	beforeEach(() => {
+		resetGlobals();
+	});
+
+	it("is a Scene and its lifecycle methods run without error", () => {
+		const scene = new Scene_Event();
+		expect(scene).toBeInstanceOf(Scene);
+
+		scene.start();
+		scene.update();
+		scene.dispose();
+	});
+
+	it("opens Scene_Study from a teacher's study command", () => {
+		const actor = $game_actors.get(1);
+		if (!actor) throw new Error("actor 1 not found");
+		actor.teacherId = 39;
+		$game_party.addActor(1);
+
+		const registry = new SceneRegistry(new Graphics(), $input);
+		const scene = new Scene_Event({
+			npcId: 39,
+			input: $input,
+			registry,
+			actor,
+			party: $game_party,
+		});
+		registry.$scene = scene;
+		registry.tick();
+
+		expect(scene.npcMenu.get_command_name(3)).toBe("请教");
+		scene.npcMenu.index = 3;
+
+		$input.injectKeyDown("Enter");
+		registry.tick();
+
+		expect(registry.$scene).toBeInstanceOf(Scene_Study);
+		const study = registry.$scene as Scene_Study;
+		expect(study.selectedStudyEntry).toEqual({ kungfuId: 2, maxLevel: 60 });
+	});
+
+	it("keeps Duxing Daxia study locked until enough exp is earned", () => {
+		const actor = $game_actors.get(1);
+		if (!actor) throw new Error("actor 1 not found");
+		$game_party.addActor(1);
+
+		const registry = new SceneRegistry(new Graphics(), $input);
+		const scene = new Scene_Event({
+			npcId: 7,
+			input: $input,
+			registry,
+			actor,
+			party: $game_party,
+		});
+		registry.$scene = scene;
+		registry.tick();
+		scene.npcMenu.index = 3;
+
+		$input.injectKeyDown("Enter");
+		registry.tick();
+
+		expect(registry.$scene).toBe(scene);
+		expect(scene.helpWindow.text).toContain("攒够经验");
+	});
+
+	it("opens Scene_Study from the couple study command", () => {
+		const actor = $game_actors.get(1);
+		if (!actor) throw new Error("actor 1 not found");
+		actor.setCoupleKungfuList([[12, 80], [43, 120]]);
+		$game_party.addActor(1);
+
+		const registry = new SceneRegistry(new Graphics(), $input);
+		const scene = new Scene_Event({
+			npcId: 100000,
+			input: $input,
+			registry,
+			actor,
+			party: $game_party,
+		});
+		registry.$scene = scene;
+		registry.tick();
+
+		expect(scene.npcMenu.get_command_name(0)).toBe("请教");
+
+		$input.injectKeyDown("Enter");
+		registry.tick();
+
+		expect(registry.$scene).toBeInstanceOf(Scene_Study);
+		const study = registry.$scene as Scene_Study;
+		expect(study.selectedStudyEntry).toEqual({ kungfuId: 12, maxLevel: 80 });
+	});
 });

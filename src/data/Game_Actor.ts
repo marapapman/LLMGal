@@ -79,6 +79,7 @@ export class Game_Actor extends Game_Battler {
 	name: string;
 	readonly characterName: string;
 	classId: number;
+	teacherId: number;
 	gender: number;
 
 	private readonly _parameters: number[][];
@@ -114,6 +115,7 @@ export class Game_Actor extends Game_Battler {
 		// The exported RPG::Actor template has class_id=1, but Ruby Game_Actor
 		// starts the playable character as classless at runtime.
 		this.classId = 0;
+		this.teacherId = 0;
 		this.gender = actorData.gender ?? 0;
 
 		this._parameters = actorData.parameters?.length
@@ -376,6 +378,7 @@ export class Game_Actor extends Game_Battler {
 		return {
 			id: this.id,
 			classId: this.classId,
+			teacherId: this.teacherId,
 			gender: this.gender,
 			level: this._level,
 			exp: this._exp,
@@ -395,6 +398,10 @@ export class Game_Actor extends Game_Battler {
 		const classId = Number(record.classId ?? record.class_id);
 		if (Number.isFinite(classId)) {
 			this.classId = Math.max(0, Math.floor(classId));
+		}
+		const teacherId = Number(record.teacherId ?? record.teacher_id);
+		if (Number.isFinite(teacherId)) {
+			this.teacherId = Math.max(0, Math.floor(teacherId));
 		}
 		const gender = Number(record.gender);
 		if (Number.isFinite(gender)) {
