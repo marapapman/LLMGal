@@ -2,26 +2,31 @@ import { beforeEach, describe, expect, it } from "vitest";
 import { Scene } from "../../src/scenes/Scene";
 import { Scene_Event } from "../../src/scenes/Scene_Event";
 import { Scene_Study } from "../../src/scenes/Scene_Study";
+import { Scene_Battle } from "../../src/scenes/battle/Scene_Battle";
 import { Scene_Shop } from "../../src/scenes/shop/Scene_Shop";
 import { SceneRegistry } from "../../src/scenes/scene-registry";
 import { Game_Actors } from "../../src/data/Game_Actors";
 import { Game_Party } from "../../src/data/Game_Party";
+import { Game_Temp } from "../../src/data/Game_Temp";
 import { Input } from "../../src/rgss/Input";
 import { Graphics } from "../../src/rgss/Graphics";
 import actorsJson from "../../public/data/Actors.json";
 import {
 	$game_actors,
 	$game_party,
+	$game_temp,
 	$input,
 	setGameActor,
 	setGameActors,
 	setGameParty,
+	setGameTemp,
 	setInput,
 } from "../../src/shell/globals";
 
 function resetGlobals(): void {
 	const input = new Input();
 	setInput(input);
+	setGameTemp(new Game_Temp());
 	const actors = new Game_Actors(actorsJson as (typeof actorsJson)[number][]);
 	setGameActors(actors);
 	setGameParty(new Game_Party(actors));
@@ -158,5 +163,46 @@ describe("Scene_Event", () => {
 		expect(registry.$scene).toBeInstanceOf(Scene_Shop);
 		const shop = registry.$scene as Scene_Shop;
 		expect(shop.buyWindow?.selectedGood?.id).toBe(7);
+	});
+
+	it("opens Scene_Battle from the battle command", async () => {
+		const actor = $game_actors.get(1);
+		if (!actor) throw new Error("actor 1 not found");
+		$game_party.addActor(1);
+		$game_temp.menuCalling = true;
+		$game_temp.menuBeep = true;
+
+		const registry = new SceneRegistry(new Graphics(), $input);
+		const scene = new Scene_Event({
+			npcId: 39,
+			input: $input,
+			registry,
+			actor,
+			party: $game_party,
+		});
+		registry.$scene = scene;
+		registry.tick();
+
+		expect(scene.npcMenu.get_command_name(2)).toBe("战斗");
+		scene.npcMenu.index = 2;
+
+		$input.injectKeyDown("Enter");
+		registry.tick();
+
+		for (let i = 0; i < 20; i += 1) {
+			await new Promise((resolve) => setTimeout(resolve, 0));
+			registry.tick();
+			if (registry.$scene instanceof Scene_Battle) {
+				break;
+			}
+		}
+
+		expect($game_temp.menuCalling).toBe(false);
+		expect($game_temp.menuBeep).toBe(false);
+		expect($game_temp.battleTroopId).toBe(39);
+		expect(registry.$scene).toBeInstanceOf(Scene_Battle);
+		const battle = registry.$scene as Scene_Battle;
+		expect(battle.phase).toBe("input");
+		expect(battle.troop.enemies[0]?.id).toBe(39);
 	});
 });

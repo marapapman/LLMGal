@@ -14,6 +14,7 @@ import {
 	$game_map,
 	$game_party,
 	$game_player,
+	$game_temp,
 	$input,
 } from "../shell/globals";
 
@@ -164,6 +165,10 @@ export class Scene_Event extends Scene {
 			this._startShop();
 			return;
 		}
+		if (command === "战斗") {
+			this._startBattle();
+			return;
+		}
 		this._helpWindow?.set_text("这个选项还没有接入");
 	}
 
@@ -235,6 +240,27 @@ export class Scene_Event extends Scene {
 					registry,
 					party,
 					goods,
+					this.phaserScene,
+				);
+			}
+		});
+	}
+
+	private _startBattle(): void {
+		const registry = this._registry;
+		if (!registry) {
+			return;
+		}
+		$game_temp.menuCalling = false;
+		$game_temp.menuBeep = false;
+		$game_temp.battleTroopId = this._npcId;
+		void import("./battle/Scene_Battle").then((module) => {
+			if (registry.$scene === this) {
+				registry.$scene = new module.Scene_Battle(
+					registry.graphics,
+					this._input ?? $input,
+					registry,
+					this._npcId,
 					this.phaserScene,
 				);
 			}
