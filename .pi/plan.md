@@ -28,9 +28,10 @@
 | P17 | Scene_Event 脚本入口（Interpreter → Game_Temp → Scene_Map → Scene_Event） | ✅ 第一阶段完成 | f80321c |
 | P18 | Scene_Event 交易入口（NPC 菜单 → Scene_Shop） | ✅ 第一阶段完成 | 4178bed |
 | P19 | Scene_Event 战斗入口（NPC 菜单 → Scene_Battle） | ✅ 第一阶段完成 | 361a77e |
-| P20 | Scene_Event 查看入口（NPC 菜单 → 状态窗口） | ✅ 第一阶段完成 | 本轮提交 |
+| P20 | Scene_Event 查看入口（NPC 菜单 → 状态窗口） | ✅ 第一阶段完成 | 4aae8eb |
+| P21 | Scene_Event 拜师入口（NPC 菜单 → teacher/class） | ✅ 第一阶段完成 | 本轮提交 |
 
-验收现状：`npm test` 426/426 通过；`npm run build` 干净；`npm run export` 产出 84 rxdata + 69 地图 + manifest；`npm run verify:browser-smoke -- <url>` 已在 dev server 与 production preview 各跑通（新游戏/创建/地图/商店购买/菜单/装备/任务状态/武功潜能状态存档/继续）；`npx c8 --reporter=text --reporter=lcov npm test` 全量覆盖率约 90.43% statements / 77.70% branches。
+验收现状：`npm test` 429/429 通过；`npm run build` 干净；`npm run export` 产出 84 rxdata + 69 地图 + manifest；`npm run verify:browser-smoke -- <url>` 已在 dev server 与 production preview 各跑通（新游戏/创建/地图/商店购买/菜单/装备/任务状态/武功潜能状态存档/继续）；`npx c8 --reporter=text --reporter=lcov npm test` 全量覆盖率约 90.42% statements / 77.28% branches。
 
 ---
 
@@ -560,7 +561,7 @@ project-scaffold (无依赖，最先)
 **后续范围**：
 
 - [x] `$scene = Scene_Event.new(...)` 事件脚本入口接入（保持不 eval）
-- [ ] 拜师链路接入
+- [x] 拜师链路接入
 - [x] 交易链路接入
 - [x] 战斗链路接入
 - [x] 查看链路接入
@@ -592,7 +593,7 @@ project-scaffold (无依赖，最先)
 **后续范围**：
 
 - [ ] `Scene_Event` 非 NPC type 分支（物品拾取、钓鱼、喝水、义工、告示牌等）接入
-- [ ] 拜师链路接入
+- [x] 拜师链路接入
 - [x] 交易链路接入
 - [x] 战斗链路接入
 - [x] 查看链路接入
@@ -681,6 +682,34 @@ project-scaffold (无依赖，最先)
 
 ---
 
+# P21：Scene_Event 拜师入口 ✅
+
+参考：`RMXP-Hero/Script/082 - Scene_Event 2.rb`、`084 - Scene_Event 4.rb`、`106 - New_Data.rb`。
+
+**已实现**：
+
+- [x] `Scene_Event` NPC 菜单选择“拜师”时执行门派限制与教师条件判断
+- [x] 读取 `GmudTask.json.teacher_need`，支持无条件、性别、武功等级、内力上限、悟性/身法基础判断
+- [x] 拜师成功后设置 `actor.teacherId` 与 `actor.classId`
+- [x] 保留 Ruby 文本：自创门派、已有其他门派、商宝震/平婆婆基础拜师文案与拜师成功文本
+
+**验收**：
+
+- [x] `npm test -- Scene_Event` 通过（10/10）
+- [x] `npm run build` 通过
+- [x] `npm test` 通过（429/429）
+- [x] `npx c8 --reporter=text --reporter=lcov npm test` 通过（90.42% statements / 77.28% branches）
+- [x] `npm run verify:browser-smoke -- http://127.0.0.1:5174/` 通过
+- [x] `npm run verify:browser-smoke -- http://127.0.0.1:4173/` 通过
+
+**后续范围**：
+
+- [ ] 完整导出 Ruby `$data_text.baishi_text`，覆盖所有师父文案
+- [ ] 补齐外貌、先天/后天属性、法力等条件的运行态数据源
+- [ ] 拜师成功后的多段文本队列与真实地图交互 smoke
+
+---
+
 # 待办与遗留
 
 - [x] 同步 P5 提交
@@ -705,6 +734,7 @@ project-scaffold (无依赖，最先)
 - [x] Scene_Event 交易入口（NPC 菜单 → Scene_Shop）
 - [x] Scene_Event 战斗入口（NPC 菜单 → Scene_Battle）
 - [x] Scene_Event 查看入口（NPC 菜单 → 状态窗口）
+- [x] Scene_Event 拜师入口（NPC 菜单 → teacher/class）
 - [ ] 任务系统后续（通缉犯动态事件、NPC 对话事件链路、坛任务/铸剑奖励 UI）
 - [ ] 武功/学艺后续（Scene_Event 拜师/夫妻完整链路、技能装备/战斗联动、学艺地图背景/帧率对齐）
 - [ ] 覆盖率继续补强（优先：Game_Character 剩余移动路线分支、Game_Event、Scene_Skill、Scene_Item）

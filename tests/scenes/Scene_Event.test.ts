@@ -194,6 +194,88 @@ describe("Scene_Event", () => {
 		expect(scene.statusLines.join("\n")).toContain("豆腐店");
 	});
 
+	it("sets teacher and class after a successful apprentice command", () => {
+		const actor = $game_actors.get(1);
+		if (!actor) throw new Error("actor 1 not found");
+		actor.gender = 0;
+		actor.classId = 0;
+		$game_party.addActor(1);
+
+		const registry = new SceneRegistry(new Graphics(), $input);
+		const scene = new Scene_Event({
+			npcId: 39,
+			input: $input,
+			registry,
+			actor,
+			party: $game_party,
+		});
+		registry.$scene = scene;
+		registry.tick();
+
+		expect(scene.npcMenu.get_command_name(3)).toBe("拜师");
+		scene.npcMenu.index = 3;
+
+		$input.injectKeyDown("Enter");
+		registry.tick();
+
+		expect(actor.teacherId).toBe(39);
+		expect(actor.classId).toBe(1);
+		expect(scene.helpWindow.text2).toContain("磕了四个响头");
+	});
+
+	it("rejects apprentice command when actor already has another school", () => {
+		const actor = $game_actors.get(1);
+		if (!actor) throw new Error("actor 1 not found");
+		actor.classId = 2;
+		$game_party.addActor(1);
+
+		const registry = new SceneRegistry(new Graphics(), $input);
+		const scene = new Scene_Event({
+			npcId: 39,
+			input: $input,
+			registry,
+			actor,
+			party: $game_party,
+		});
+		registry.$scene = scene;
+		registry.tick();
+		scene.npcMenu.index = 3;
+
+		$input.injectKeyDown("Enter");
+		registry.tick();
+
+		expect(actor.teacherId).toBe(0);
+		expect(actor.classId).toBe(2);
+		expect(scene.helpWindow.text).toContain("另有名师");
+	});
+
+	it("rejects apprentice command when teacher requirements are not met", () => {
+		const actor = $game_actors.get(1);
+		if (!actor) throw new Error("actor 1 not found");
+		actor.gender = 1;
+		actor.classId = 0;
+		$game_party.addActor(1);
+
+		const registry = new SceneRegistry(new Graphics(), $input);
+		const scene = new Scene_Event({
+			npcId: 39,
+			input: $input,
+			registry,
+			actor,
+			party: $game_party,
+		});
+		registry.$scene = scene;
+		registry.tick();
+		scene.npcMenu.index = 3;
+
+		$input.injectKeyDown("Enter");
+		registry.tick();
+
+		expect(actor.teacherId).toBe(0);
+		expect(actor.classId).toBe(0);
+		expect(scene.helpWindow.text).toContain("传男不传女");
+	});
+
 	it("opens Scene_Battle from the battle command", async () => {
 		const actor = $game_actors.get(1);
 		if (!actor) throw new Error("actor 1 not found");

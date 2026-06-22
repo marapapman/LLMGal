@@ -13,6 +13,7 @@ import enemiesJson from "../../public/data/Enemies.json";
 import itemsJson from "../../public/data/Items.json";
 import weaponsJson from "../../public/data/Weapons.json";
 import armorsJson from "../../public/data/Armors.json";
+import gmudTaskJson from "../../public/data/GmudTask.json";
 import {
 	$game_actor,
 	$game_map,
@@ -44,6 +45,10 @@ interface EnemyData {
 
 interface NamedData {
 	name?: string;
+}
+
+interface TeacherNeedData {
+	teacher_need?: Record<string, unknown>;
 }
 
 class WindowNpcStatus extends WindowBase {
@@ -78,6 +83,21 @@ const COUPLE_EVENT_ID = 100000;
 const DAXIA_NPC_ID = 7;
 const GU_YANWU_NPC_ID = 31;
 const DAXIA_EXP_REQUIREMENT = 200000;
+const HAVE_SCHOOL_TEXT = [
+	"你已自创门派，无需拜师吧？",
+	"你已另有名师，还想到我这儿来偷学师艺吗？",
+] as const;
+const BAISHI_SUCCESS_TEXT = "你跪了下来，向name恭恭敬敬地磕了四个响头，叫道：「师父」！";
+const TEACHER_TEXT: Record<number, readonly string[]> = {
+	39: [
+		"我八卦门功夫一向传男不传女，你还是另择名师吧。",
+		"好吧，我暂且收下你，不过我爹的功夫我只学会三成，有机会你再向他老人家请教吧。",
+	],
+	57: [
+		"我花间派向来只收女弟子，你还是另择名师吧。",
+		"我花间派文武双修，多加努力吧。",
+	],
+};
 
 export class Scene_Event extends Scene {
 	private readonly _eventType: number;
@@ -233,6 +253,10 @@ export class Scene_Event extends Scene {
 		}
 		if (command === "查看") {
 			this._showNpcStatus();
+			return;
+		}
+		if (command === "拜师") {
+			this._startTeacher();
 			return;
 		}
 		this._helpWindow?.set_text("这个选项还没有接入");
@@ -395,6 +419,107 @@ export class Scene_Event extends Scene {
 
 	private _dataName(data: readonly unknown[], id: number): string {
 		return String((data[Math.floor(id)] as NamedData | undefined)?.name ?? "");
+	}
+
+	private _startTeacher(): void {
+		const actor = this._actor ?? $game_actor;
+		const enemy = this._enemyData();
+		if (!actor || !enemy) {
+			return;
+		}
+		const schoolType = Math.max(0, Math.floor(Number(enemy.type ?? 0)));
+		if (actor.classId === 9) {
+			this._helpWindow?.set_text(HAVE_SCHOOL_TEXT[0]);
+			return;
+		}
+		if (actor.classId !== 0 && actor.classId !== schoolType) {
+			this._helpWindow?.set_text(HAVE_SCHOOL_TEXT[1]);
+			return;
+		}
+		const result = this._teacherResult(actor);
+		if (!result.success) {
+			this._helpWindow?.set_text(result.text);
+			return;
+		}
+		actor.teacherId = this._npcId;
+		actor.classId = schoolType;
+		this._helpWindow?.set_text(
+			result.text,
+			BAISHI_SUCCESS_TEXT.replace("name", enemy.name ?? ""),
+		);
+	}
+
+	private _teacherResult(actor: Game_Actor): { success: boolean; text: string } {
+		const need = this._teacherNeed(this._npcId);
+		const texts = TEACHER_TEXT[this._npcId] ?? [];
+		let talkId = 0;
+		let success = true;
+		for (let index = 0; index < need.length; index += 1) {
+			const group = need[index];
+			let groupSuccess = false;
+			for (let cursor = 0; cursor < group.length - 1; cursor += 2) {
+				groupSuccess =
+					groupSuccess || this._judgeTeacher(actor, group[cursor], group[cursor + 1]);
+			}
+			success = success && groupSuccess;
+			if (!success) {
+				talkId = index;
+				break;
+			}
+		}
+		if (success) {
+			talkId = Math.max(0, texts.length - 1);
+		}
+		return {
+			success,
+			text: texts[talkId] ?? (success ? "好吧，我就收下你了。" : "你暂时还不符合拜师条件。"),
+		};
+	}
+
+	private _teacherNeed(npcId: number): number[][] {
+		const source = (gmudTaskJson as TeacherNeedData).teacher_need?.[String(npcId)];
+		if (!Array.isArray(source)) {
+			return [[0, 0]];
+		}
+		return source
+			.map((group) => {
+				if (!Array.isArray(group)) {
+					return null;
+				}
+				const values = group
+					.map((value) => Number(value))
+					.filter((value) => Number.isFinite(value))
+					.map((value) => Math.floor(value));
+				return values.length >= 2 ? values : null;
+			})
+			.filter((group): group is number[] => group != null);
+	}
+
+	private _judgeTeacher(actor: Game_Actor, type: number, requirement: number): boolean {
+		if (type === 0) {
+			return true;
+		}
+		if (type >= 1 && type <= 56) {
+			return actor.getKungfuLevel(type) >= requirement;
+		}
+		switch (type) {
+			case -1:
+				return actor.gender === requirement;
+			case -2:
+				return actor.maxsp >= requirement;
+			case -5:
+			case -9:
+				return this._compareRequirement(actor.agi, requirement);
+			case -6:
+			case -10:
+				return this._compareRequirement(actor.intelligence, requirement);
+			default:
+				return false;
+		}
+	}
+
+	private _compareRequirement(value: number, requirement: number): boolean {
+		return requirement < 0 ? value <= Math.abs(requirement) : value >= requirement;
 	}
 
 	private _normalizeShopGoods(value: unknown): ShopGoodTuple[] {
