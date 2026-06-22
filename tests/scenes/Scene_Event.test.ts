@@ -165,6 +165,35 @@ describe("Scene_Event", () => {
 		expect(shop.buyWindow?.selectedGood?.id).toBe(7);
 	});
 
+	it("shows NPC status from the inspect command", () => {
+		const actor = $game_actors.get(1);
+		if (!actor) throw new Error("actor 1 not found");
+		$game_party.addActor(1);
+
+		const registry = new SceneRegistry(new Graphics(), $input);
+		const scene = new Scene_Event({
+			npcId: 1,
+			input: $input,
+			registry,
+			actor,
+			party: $game_party,
+		});
+		registry.$scene = scene;
+		registry.tick();
+
+		expect(scene.npcMenu.get_command_name(1)).toBe("查看");
+		scene.npcMenu.index = 1;
+
+		$input.injectKeyDown("Enter");
+		registry.tick();
+
+		expect(scene.npcMenu.visible).toBe(false);
+		expect(scene.statusWindow.visible).toBe(true);
+		expect(scene.statusLines[0]).toContain("潘小莲");
+		expect(scene.statusLines.join("\n")).toContain("粉红绸衫");
+		expect(scene.statusLines.join("\n")).toContain("豆腐店");
+	});
+
 	it("opens Scene_Battle from the battle command", async () => {
 		const actor = $game_actors.get(1);
 		if (!actor) throw new Error("actor 1 not found");

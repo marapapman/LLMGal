@@ -6,9 +6,13 @@ import type { SceneRegistry } from "./scene-registry";
 import type { ShopGoodTuple } from "../rgss/window/shop-data";
 import { Scene_Map } from "./Scene_Map";
 import { Scene_Study, type StudySkillSource } from "./Scene_Study";
+import { WindowBase } from "../rgss/window/WindowBase";
 import { WindowCommand } from "../rgss/window/WindowCommand";
 import { WindowHelp } from "../rgss/window/WindowHelp";
 import enemiesJson from "../../public/data/Enemies.json";
+import itemsJson from "../../public/data/Items.json";
+import weaponsJson from "../../public/data/Weapons.json";
+import armorsJson from "../../public/data/Armors.json";
 import {
 	$game_actor,
 	$game_map,
@@ -21,9 +25,42 @@ import {
 interface EnemyData {
 	id?: number;
 	name?: string;
+	age?: number;
+	exp?: number;
+	hp?: number;
+	maxhp?: number;
+	atk?: number;
+	pdef?: number;
+	agi?: number;
 	type?: number;
 	sell_item?: unknown;
 	skill_list?: unknown;
+	des_text?: unknown;
+	item1?: unknown;
+	item2?: unknown;
+	item3?: unknown;
+	item4?: unknown;
+}
+
+interface NamedData {
+	name?: string;
+}
+
+class WindowNpcStatus extends WindowBase {
+	private _lines: string[] = [];
+
+	set_lines(lines: string[]): void {
+		this._lines = [...lines];
+		this.refresh();
+	}
+
+	override refresh(): void {
+		super.refresh();
+		this._lines.forEach((line, index) => {
+			this.contents.draw_text(0, index * 28, this.width - 32, 28, line);
+		});
+		this._syncPhaserText();
+	}
 }
 
 export interface SceneEventOptions {
@@ -52,6 +89,8 @@ export class Scene_Event extends Scene {
 	private readonly _party?: Game_Party;
 	private _npcMenu?: WindowCommand;
 	private _helpWindow?: WindowHelp;
+	private _statusWindow?: WindowNpcStatus;
+	private _statusLines: string[] = [];
 	private _mode: "npc" | "couple" = "npc";
 
 	constructor(options: SceneEventOptions = {}) {
@@ -91,8 +130,21 @@ export class Scene_Event extends Scene {
 		return this._helpWindow;
 	}
 
+	get statusWindow(): WindowBase {
+		if (!this._statusWindow) {
+			throw new Error("status window has not been created");
+		}
+		return this._statusWindow;
+	}
+
+	get statusLines(): readonly string[] {
+		return this._statusLines;
+	}
+
 	start(): void {
 		this._helpWindow = new WindowHelp(0, 0, 640, 64);
+		this._statusWindow = new WindowNpcStatus(64, 80, 512, 320);
+		this._statusWindow.visible = false;
 		const commands = this._menuCommands();
 		const height = commands.length * 32 + 32;
 		this._npcMenu = new WindowCommand(20, 96, 160, height, commands);
@@ -100,6 +152,7 @@ export class Scene_Event extends Scene {
 		this._npcMenu.visible = true;
 		if (this.phaserScene) {
 			this._helpWindow.bindScene(this.phaserScene);
+			this._statusWindow.bindScene(this.phaserScene);
 			this._npcMenu.bindScene(this.phaserScene);
 		}
 	}
@@ -108,8 +161,15 @@ export class Scene_Event extends Scene {
 		const input = this._input ?? $input;
 		input?.update();
 		this._helpWindow?.update();
+		this._statusWindow?.update();
 		this._npcMenu?.update();
 		if (!input || !this._npcMenu) {
+			return;
+		}
+		if (this._statusWindow?.visible) {
+			if (input.trigger("B") || input.trigger("C")) {
+				this._returnToMap();
+			}
 			return;
 		}
 		if (input.trigger("B")) {
@@ -124,6 +184,8 @@ export class Scene_Event extends Scene {
 	dispose(): void {
 		this._helpWindow?.dispose();
 		this._helpWindow = undefined;
+		this._statusWindow?.dispose();
+		this._statusWindow = undefined;
 		this._npcMenu?.dispose();
 		this._npcMenu = undefined;
 	}
@@ -167,6 +229,10 @@ export class Scene_Event extends Scene {
 		}
 		if (command === "战斗") {
 			this._startBattle();
+			return;
+		}
+		if (command === "查看") {
+			this._showNpcStatus();
 			return;
 		}
 		this._helpWindow?.set_text("这个选项还没有接入");
@@ -265,6 +331,70 @@ export class Scene_Event extends Scene {
 				);
 			}
 		});
+	}
+
+	private _showNpcStatus(): void {
+		const enemy = this._enemyData();
+		if (!enemy || !this._statusWindow || !this._npcMenu) {
+			return;
+		}
+		this._npcMenu.active = false;
+		this._npcMenu.visible = false;
+		this._statusWindow.visible = true;
+		this._statusLines = this._buildStatusLines(enemy);
+		this._statusWindow.set_lines([...this._statusLines]);
+	}
+
+	private _buildStatusLines(enemy: EnemyData): string[] {
+		const name = enemy.name ?? "";
+		const age = Math.max(1, Math.floor(Number(enemy.age ?? 0) / 10));
+		const items = this._npcItemNames(enemy);
+		const descriptions = this._descriptionLines(enemy.des_text);
+		return [
+			`${name}  年龄:${age}`,
+			`经验:${Number(enemy.exp ?? 0)}  气血:${Number(enemy.hp ?? 0)}/${Number(enemy.maxhp ?? 0)}`,
+			`攻击:${Number(enemy.atk ?? 0)}  防御:${Number(enemy.pdef ?? 0)}  身法:${Number(enemy.agi ?? 0)}`,
+			`携带:${items.length > 0 ? items.join(" ") : "无"}`,
+			...descriptions,
+		].slice(0, 9);
+	}
+
+	private _descriptionLines(value: unknown): string[] {
+		if (!Array.isArray(value)) {
+			return ["", "", "", "", ""];
+		}
+		return [0, 1, 2, 3, 4].map((index) => String(value[index] ?? ""));
+	}
+
+	private _npcItemNames(enemy: EnemyData): string[] {
+		return [enemy.item1, enemy.item2, enemy.item3, enemy.item4]
+			.map((entry) => this._npcItemName(entry))
+			.filter((name): name is string => name != null && name.length > 0);
+	}
+
+	private _npcItemName(value: unknown): string | null {
+		if (!Array.isArray(value)) {
+			return null;
+		}
+		const type = Number(value[0]);
+		const id = Number(value[1]);
+		if (!Number.isFinite(type) || !Number.isFinite(id) || id <= 0) {
+			return null;
+		}
+		switch (Math.floor(type)) {
+			case 1:
+				return this._dataName(itemsJson, id);
+			case 2:
+				return this._dataName(weaponsJson, id);
+			case 3:
+				return this._dataName(armorsJson, id);
+			default:
+				return null;
+		}
+	}
+
+	private _dataName(data: readonly unknown[], id: number): string {
+		return String((data[Math.floor(id)] as NamedData | undefined)?.name ?? "");
 	}
 
 	private _normalizeShopGoods(value: unknown): ShopGoodTuple[] {
