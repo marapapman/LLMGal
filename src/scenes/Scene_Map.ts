@@ -7,7 +7,7 @@ import { Scene_Menu } from "./menu/Scene_Menu";
 import { Scene_Battle } from "./battle/Scene_Battle";
 import { Window_Message } from "../rgss/window/Window_Message";
 import enemiesJson from "../../public/data/Enemies.json";
-import itemsJson from "../../public/data/Items.json";
+import gmudItemsJson from "../../public/data/GmudItem.json";
 import {
 	$game_map,
 	$game_player,
@@ -162,7 +162,7 @@ export class Scene_Map extends Scene {
 			return this._normalizeStudySkillList($game_temp.studySkillList);
 		}
 		const source = type === 1
-			? (itemsJson as readonly (StudySourceData | null)[])[id]
+			? (gmudItemsJson as readonly (StudySourceData | null)[])[id]
 			: (enemiesJson as readonly (StudySourceData | null)[])[id];
 		return this._normalizeStudySkillList(source?.skill_list);
 	}

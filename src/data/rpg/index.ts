@@ -1,4 +1,4 @@
-export { RPG_Item, type RPG_ItemData } from './RPG_Item';
+export { RPG_Item, type ItemSkillTuple, type RPG_ItemData } from './RPG_Item';
 export { RPG_Weapon, type RPG_WeaponData } from './RPG_Weapon';
 export { RPG_Armor, type RPG_ArmorData } from './RPG_Armor';
 export {

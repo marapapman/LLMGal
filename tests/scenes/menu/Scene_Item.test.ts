@@ -13,6 +13,7 @@ import { Game_Map } from "../../../src/data/map/Game_Map";
 import { Game_Player } from "../../../src/data/map/Game_Player";
 import { SceneRegistry } from "../../../src/scenes/scene-registry";
 import { Scene_Item } from "../../../src/scenes/menu/Scene_Item";
+import { Scene_Study } from "../../../src/scenes/Scene_Study";
 import actorsJson from "../../../public/data/Actors.json";
 import itemsJson from "../../../public/data/Items.json";
 import weaponsJson from "../../../public/data/Weapons.json";
@@ -95,6 +96,46 @@ describe("Scene_Item", () => {
 		registry.tick();
 
 		expect(registry.$scene?.constructor.name).toBe("Scene_Menu");
+	});
+
+	it("opens Scene_Study when a readable kungfu book is used", () => {
+		const actor = $game_actors.get(1);
+		if (!actor) throw new Error("actor 1 not found");
+		actor.learnKungfu(11, 1);
+		$game_party.addActor(1);
+		$game_party.gainItem(11, 1);
+
+		const registry = new SceneRegistry(new Graphics(), $input);
+		const scene = new Scene_Item($input, registry, $game_party, $game_actors);
+		registry.$scene = scene;
+		registry.tick();
+
+		expect(scene.itemWindow.selectedItem?.name).toBe("拳经");
+
+		$input.injectKeyDown("Enter");
+		registry.tick();
+
+		expect(registry.$scene).toBeInstanceOf(Scene_Study);
+		const study = registry.$scene as Scene_Study;
+		expect(study.selectedStudyEntry).toEqual({ kungfuId: 2, maxLevel: 250 });
+		expect($game_party.itemNumber(11)).toBe(1);
+	});
+
+	it("does not open book study before reading literacy is learned", () => {
+		$game_party.addActor(1);
+		$game_party.gainItem(11, 1);
+
+		const registry = new SceneRegistry(new Graphics(), $input);
+		const scene = new Scene_Item($input, registry, $game_party, $game_actors);
+		registry.$scene = scene;
+		registry.tick();
+
+		$input.injectKeyDown("Enter");
+		registry.tick();
+
+		expect(registry.$scene).toBe(scene);
+		expect(scene.helpWindow.text).toContain("读书识字不足");
+		expect($game_party.itemNumber(11)).toBe(1);
 	});
 
 	it("equips the selected weapon when C is pressed", () => {

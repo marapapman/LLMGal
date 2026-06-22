@@ -332,4 +332,29 @@ describe('Scene_Map', () => {
     expect(study.skillWindow.item_max).toBeGreaterThan(0);
     expect(study.selectedStudyEntry).toEqual({ kungfuId: 10, maxLevel: 40 });
   });
+
+  it('switches to Scene_Study with book skill list when studyType is item', async () => {
+    const registry = new (await import('../../src/scenes/scene-registry')).SceneRegistry(new Graphics(), $input);
+    const scene = new Scene_Map(registry.graphics, 1, 0, 0, undefined, registry);
+    registry.$scene = scene;
+    registry.tick();
+
+    $game_temp.studyCalling = true;
+    $game_temp.studyId = 11;
+    $game_temp.studyType = 1;
+    registry.tick();
+
+    for (let i = 0; i < 20; i += 1) {
+      await new Promise((resolve) => setTimeout(resolve, 0));
+      registry.tick();
+      if (registry.$scene instanceof Scene_Study) {
+        break;
+      }
+    }
+
+    expect($game_temp.studyCalling).toBe(false);
+    expect(registry.$scene).toBeInstanceOf(Scene_Study);
+    const study = registry.$scene as Scene_Study;
+    expect(study.selectedStudyEntry).toEqual({ kungfuId: 2, maxLevel: 250 });
+  });
 });

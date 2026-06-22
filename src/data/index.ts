@@ -2,7 +2,7 @@ export { Game_Actor } from './Game_Actor';
 export { Game_Actors } from './Game_Actors';
 export { Game_Party } from './Game_Party';
 export { Game_Task, type GameTaskOptions, type GameTaskState, type RewardResult } from './Game_Task';
-export { RPG_Item, type RPG_ItemData } from './rpg/RPG_Item';
+export { RPG_Item, type ItemSkillTuple, type RPG_ItemData } from './rpg/RPG_Item';
 export { RPG_Weapon, type RPG_WeaponData } from './rpg/RPG_Weapon';
 export { RPG_Armor, type RPG_ArmorData } from './rpg/RPG_Armor';
 export {

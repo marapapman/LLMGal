@@ -5,9 +5,11 @@ import type { Game_Actors } from "../../data/Game_Actors";
 import type { EquipItem } from "../../data/Game_Actor";
 import type { SceneRegistry } from "../scene-registry";
 import { Scene_Menu } from "./Scene_Menu";
+import { Scene_Study } from "../Scene_Study";
 import { Window_Item } from "../../rgss/window/Window_Item";
 import { WindowHelp } from "../../rgss/window/WindowHelp";
 import itemsJson from "../../../public/data/Items.json";
+import gmudItemsJson from "../../../public/data/GmudItem.json";
 
 interface ItemData {
 	id: number;
@@ -17,6 +19,12 @@ interface ItemData {
 	recover_hp: number;
 	recover_sp_rate: number;
 	recover_sp: number;
+}
+
+interface BookItemData {
+	id: number;
+	is_book?: boolean;
+	skill_list?: unknown[];
 }
 
 export class Scene_Item extends Scene {
@@ -111,6 +119,11 @@ export class Scene_Item extends Scene {
 			this._toggleEquip(entry.id, entry.name, entry.type);
 			return;
 		}
+		const book = this._bookData(entry.id);
+		if (book?.is_book && this._bookSkillList(book).length > 0) {
+			this._readBook(book);
+			return;
+		}
 		const data = itemsJson[entry.id] as ItemData | undefined;
 		if (!data) {
 			return;
@@ -141,6 +154,51 @@ export class Scene_Item extends Scene {
 		}
 		this._party.loseInventory(entry, 1);
 		this._itemWindow?.refresh();
+	}
+
+	private _bookData(itemId: number): BookItemData | undefined {
+		return gmudItemsJson[itemId] as BookItemData | undefined;
+	}
+
+	private _bookSkillList(book: BookItemData): readonly (readonly [number, number])[] {
+		if (!Array.isArray(book.skill_list)) {
+			return [];
+		}
+		return book.skill_list
+			.map((entry) => {
+				if (!Array.isArray(entry)) {
+					return null;
+				}
+				const kungfuId = Number(entry[0]);
+				const maxLevel = Number(entry[1]);
+				if (!Number.isFinite(kungfuId) || !Number.isFinite(maxLevel)) {
+					return null;
+				}
+				return [
+					Math.max(0, Math.floor(kungfuId)),
+					Math.max(0, Math.floor(maxLevel)),
+				] as const;
+			})
+			.filter((entry): entry is readonly [number, number] => entry != null);
+	}
+
+	private _readBook(book: BookItemData): void {
+		const actor = this._party.actors[0];
+		if (!actor) {
+			return;
+		}
+		if (actor.getKungfuLevel(11) === 0) {
+			this._helpWindow?.set_text("读书识字不足", "先学会读书识字后才能研读秘籍");
+			return;
+		}
+		this._registry.$scene = new Scene_Study(
+			this._input,
+			this._registry,
+			actor,
+			this._party,
+			this._bookSkillList(book),
+			this.phaserScene,
+		);
 	}
 
 	private _toggleEquip(
