@@ -42,6 +42,10 @@ describe('Game_Temp', () => {
     expect(temp.studyId).toBe(0);
     expect(temp.studyType).toBe(0);
     expect(temp.studySkillList).toEqual([]);
+    expect(temp.eventCalling).toBe(false);
+    expect(temp.eventType).toBe(0);
+    expect(temp.eventId).toBe(0);
+    expect(temp.eventNumber).toBe(1);
     expect(temp.nameCalling).toBe(false);
     expect(temp.saveCalling).toBe(false);
     expect(temp.debugCalling).toBe(false);

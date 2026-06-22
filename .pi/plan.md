@@ -24,9 +24,10 @@
 | P13 | 秘籍门派限制（运行态 class/gender + 读书入逍遥） | ✅ 第一阶段完成 | 61c4a90 |
 | P14 | 夫妻传授学艺入口（actor couple_kf_list + studyType=2） | ✅ 第一阶段完成 | 6294e7a |
 | P15 | 菜花宝典确认分支（男性二次确认 + gender=2） | ✅ 第一阶段完成 | b2efb1f |
-| P16 | Scene_Event 请教入口（NPC/夫妻菜单 → Scene_Study） | ✅ 第一阶段完成 | 本轮提交 |
+| P16 | Scene_Event 请教入口（NPC/夫妻菜单 → Scene_Study） | ✅ 第一阶段完成 | 913b1e3 |
+| P17 | Scene_Event 脚本入口（Interpreter → Game_Temp → Scene_Map → Scene_Event） | ✅ 第一阶段完成 | 本轮提交 |
 
-验收现状：`npm test` 420/420 通过；`npm run build` 干净；`npm run export` 产出 84 rxdata + 69 地图 + manifest；`npm run verify:browser-smoke -- <url>` 已在 dev server 与 production preview 各跑通（新游戏/创建/地图/商店购买/菜单/装备/任务状态/武功潜能状态存档/继续）；`npx c8 --reporter=text --reporter=lcov npm test` 全量覆盖率约 90.33% statements / 78.02% branches。
+验收现状：`npm test` 423/423 通过；`npm run build` 干净；`npm run export` 产出 84 rxdata + 69 地图 + manifest；`npm run verify:browser-smoke -- <url>` 已在 dev server 与 production preview 各跑通（新游戏/创建/地图/商店购买/菜单/装备/任务状态/武功潜能状态存档/继续）；`npx c8 --reporter=text --reporter=lcov npm test` 全量覆盖率约 90.36% statements / 78.17% branches。
 
 ---
 
@@ -555,7 +556,36 @@ project-scaffold (无依赖，最先)
 
 **后续范围**：
 
-- [ ] `$scene = Scene_Event.new(...)` 事件脚本入口接入（保持不 eval）
+- [x] `$scene = Scene_Event.new(...)` 事件脚本入口接入（保持不 eval）
+- [ ] 拜师链路、交易链路、查看/战斗链路接入
+- [ ] 夫妻菜单“传授/接受”与空列表接受流程
+
+---
+
+# P17：Scene_Event 脚本入口 ✅
+
+参考：`RMXP-Hero/Script/073 - Interpreter 7.rb`、`106 - New_Data.rb`、`081 - Scene_Event 1.rb`。
+
+**已实现**：
+
+- [x] `Game_Temp` 增加 `eventCalling` / `eventType` / `eventId` / `eventNumber`
+- [x] `Interpreter.command_355` 识别数字形式 `$scene=Scene_Event.new(type,id,number)`，并兼容 655 续行
+- [x] 保持“不 eval Ruby”原则，非数字 `Scene_Event.new(...)` 不调度
+- [x] `Scene_Map._handleSceneCalls()` 响应 `eventCalling`，动态 import `Scene_Event`
+- [x] `Scene_Event` 保留 Ruby 构造参数 type/id/number，其中 NPC 菜单继续使用 id
+
+**验收**：
+
+- [x] `npm test -- Game_Temp Interpreter Scene_Map Scene_Event` 通过（55/55）
+- [x] `npm run build` 通过
+- [x] `npm test` 通过（423/423）
+- [x] `npx c8 --reporter=text --reporter=lcov npm test` 通过（90.36% statements / 78.17% branches）
+- [x] `npm run verify:browser-smoke -- http://127.0.0.1:5174/` 通过
+- [x] `npm run verify:browser-smoke -- http://127.0.0.1:4173/` 通过
+
+**后续范围**：
+
+- [ ] `Scene_Event` 非 NPC type 分支（物品拾取、钓鱼、喝水、义工、告示牌等）接入
 - [ ] 拜师链路、交易链路、查看/战斗链路接入
 - [ ] 夫妻菜单“传授/接受”与空列表接受流程
 
@@ -581,6 +611,7 @@ project-scaffold (无依赖，最先)
 - [x] 夫妻传授学艺入口（actor couple_kf_list + studyType=2）
 - [x] 菜花宝典确认分支（男性二次确认 + gender=2）
 - [x] Scene_Event 请教入口（NPC/夫妻菜单 → Scene_Study）
+- [x] Scene_Event 脚本入口（Interpreter → Game_Temp → Scene_Map → Scene_Event）
 - [ ] 任务系统后续（通缉犯动态事件、NPC 对话事件链路、坛任务/铸剑奖励 UI）
-- [ ] 武功/学艺后续（Scene_Event 脚本入口/拜师/夫妻完整链路、技能装备/战斗联动、学艺地图背景/帧率对齐）
+- [ ] 武功/学艺后续（Scene_Event 拜师/夫妻完整链路、技能装备/战斗联动、学艺地图背景/帧率对齐）
 - [ ] 覆盖率继续补强（优先：Game_Character 剩余移动路线分支、Game_Event、Scene_Skill、Scene_Item）

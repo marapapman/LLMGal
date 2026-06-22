@@ -1,5 +1,6 @@
 import { describe, it, expect, beforeEach } from 'vitest';
 import { Scene_Map } from '../../src/scenes/Scene_Map';
+import { Scene_Event } from '../../src/scenes/Scene_Event';
 import { Scene_Study } from '../../src/scenes/Scene_Study';
 import { Scene_Shop } from '../../src/scenes/shop/Scene_Shop';
 import { Game_Map, type MapEventData } from '../../src/data/map/Game_Map';
@@ -383,5 +384,33 @@ describe('Scene_Map', () => {
     expect(registry.$scene).toBeInstanceOf(Scene_Study);
     const study = registry.$scene as Scene_Study;
     expect(study.selectedStudyEntry).toEqual({ kungfuId: 12, maxLevel: 80 });
+  });
+
+  it('switches to Scene_Event when eventCalling is true', async () => {
+    const registry = new (await import('../../src/scenes/scene-registry')).SceneRegistry(new Graphics(), $input);
+    const scene = new Scene_Map(registry.graphics, 1, 0, 0, undefined, registry);
+    registry.$scene = scene;
+    registry.tick();
+
+    $game_temp.eventCalling = true;
+    $game_temp.eventType = 0;
+    $game_temp.eventId = 198;
+    $game_temp.eventNumber = 1;
+    registry.tick();
+
+    for (let i = 0; i < 20; i += 1) {
+      await new Promise((resolve) => setTimeout(resolve, 0));
+      registry.tick();
+      if (registry.$scene instanceof Scene_Event) {
+        break;
+      }
+    }
+
+    expect($game_temp.eventCalling).toBe(false);
+    expect(registry.$scene).toBeInstanceOf(Scene_Event);
+    const eventScene = registry.$scene as Scene_Event;
+    expect(eventScene.eventType).toBe(0);
+    expect(eventScene.npcId).toBe(198);
+    expect(eventScene.eventNumber).toBe(1);
   });
 });

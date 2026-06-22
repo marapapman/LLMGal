@@ -155,6 +155,27 @@ export class Scene_Map extends Scene {
 				}
 			});
 		}
+
+		if ($game_temp?.eventCalling) {
+			const eventType = $game_temp.eventType;
+			const eventId = $game_temp.eventId;
+			const eventNumber = $game_temp.eventNumber;
+			$game_temp.eventCalling = false;
+			void import("./Scene_Event").then((module) => {
+				if (this._registry?.$scene === this) {
+					this._registry.$scene = new module.Scene_Event({
+						eventType,
+						eventNumber,
+						npcId: eventId,
+						input: $input,
+						registry: this._registry,
+						actor: $game_actor,
+						party: $game_party,
+						phaserScene: this.phaserScene,
+					});
+				}
+			});
+		}
 	}
 
 	private _resolveStudySkillList(id: number, type: number): StudySkillTuple[] {

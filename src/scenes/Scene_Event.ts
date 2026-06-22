@@ -24,6 +24,8 @@ interface EnemyData {
 }
 
 export interface SceneEventOptions {
+	eventType?: number;
+	eventNumber?: number;
 	npcId?: number;
 	input?: Input;
 	registry?: SceneRegistry;
@@ -38,6 +40,8 @@ const GU_YANWU_NPC_ID = 31;
 const DAXIA_EXP_REQUIREMENT = 200000;
 
 export class Scene_Event extends Scene {
+	private readonly _eventType: number;
+	private readonly _eventNumber: number;
 	private readonly _npcId: number;
 	private readonly _input?: Input;
 	private readonly _registry?: SceneRegistry;
@@ -49,11 +53,25 @@ export class Scene_Event extends Scene {
 
 	constructor(options: SceneEventOptions = {}) {
 		super(options.phaserScene);
+		this._eventType = options.eventType ?? 0;
+		this._eventNumber = options.eventNumber ?? 1;
 		this._npcId = options.npcId ?? 0;
 		this._input = options.input;
 		this._registry = options.registry;
 		this._actor = options.actor;
 		this._party = options.party;
+	}
+
+	get eventType(): number {
+		return this._eventType;
+	}
+
+	get eventNumber(): number {
+		return this._eventNumber;
+	}
+
+	get npcId(): number {
+		return this._npcId;
 	}
 
 	get npcMenu(): WindowCommand {

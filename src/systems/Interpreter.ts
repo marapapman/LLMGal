@@ -481,6 +481,15 @@ export class Interpreter {
 			this._index += 1;
 			return false;
 		}
+		const eventCall = this._parseEventSceneCall(script);
+		if (eventCall != null) {
+			$game_temp.eventCalling = true;
+			$game_temp.eventType = eventCall.type;
+			$game_temp.eventId = eventCall.id;
+			$game_temp.eventNumber = eventCall.number;
+			this._index += 1;
+			return false;
+		}
 		return true;
 	}
 
@@ -512,5 +521,35 @@ export class Interpreter {
 			id: Math.max(0, Math.floor(args[0])),
 			type: Math.max(0, Math.floor(args[1] ?? 0)),
 		};
+	}
+
+	private _parseEventSceneCall(
+		script: string,
+	): { type: number; id: number; number: number } | null {
+		const match = /Scene_Event\.new\s*\(([^)]*)\)/.exec(script);
+		if (match == null) {
+			return null;
+		}
+		const args = this._parseNumericArgs(match[1]);
+		if (args == null || args.length === 0) {
+			return null;
+		}
+		return {
+			type: Math.max(0, Math.floor(args[0])),
+			id: Math.max(0, Math.floor(args[1] ?? 0)),
+			number: Math.max(1, Math.floor(args[2] ?? 1)),
+		};
+	}
+
+	private _parseNumericArgs(source: string): number[] | null {
+		const parts = source.split(",").map((part) => part.trim());
+		if (parts.some((part) => part.length === 0)) {
+			return null;
+		}
+		const values = parts.map((part) => Number(part));
+		if (values.some((value) => !Number.isFinite(value))) {
+			return null;
+		}
+		return values;
 	}
 }

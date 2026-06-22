@@ -39,6 +39,10 @@ export class Game_Temp {
 	public studyId = 0;
 	public studyType = 0;
 	public studySkillList: unknown[][] = [];
+	public eventCalling = false;
+	public eventType = 0;
+	public eventId = 0;
+	public eventNumber = 1;
 	public nameCalling = false;
 	public nameActorId = 0;
 	public nameMaxChar = 0;

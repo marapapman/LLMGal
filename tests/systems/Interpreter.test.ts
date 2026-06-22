@@ -633,6 +633,48 @@ describe("Interpreter", () => {
 			interpreter.update();
 			expect($game_variables.get(1)).toBe(9);
 		});
+
+		it("routes numeric Scene_Event script calls through Game_Temp", () => {
+			const interpreter = new Interpreter();
+
+			interpreter.setup(
+				[
+					{ code: 355, indent: 0, parameters: ["$scene=Scene_Event.new("] },
+					{ code: 655, indent: 0, parameters: ["0,198)"] },
+					{ code: 122, indent: 0, parameters: [1, 1, 0, 0, 9] },
+					term(),
+				],
+				0,
+			);
+
+			interpreter.update();
+
+			expect($game_temp.eventCalling).toBe(true);
+			expect($game_temp.eventType).toBe(0);
+			expect($game_temp.eventId).toBe(198);
+			expect($game_temp.eventNumber).toBe(1);
+			expect($game_variables.get(1)).toBe(0);
+
+			interpreter.update();
+			expect($game_variables.get(1)).toBe(9);
+		});
+
+		it("does not route non-numeric Scene_Event script calls", () => {
+			const interpreter = new Interpreter();
+
+			interpreter.setup(
+				[
+					{ code: 355, indent: 0, parameters: ["$scene=Scene_Event.new(0,k)"] },
+					term(),
+				],
+				0,
+			);
+			while (interpreter.isRunning()) {
+				interpreter.update();
+			}
+
+			expect($game_temp.eventCalling).toBe(false);
+		});
 	});
 
 	it("skips unimplemented command codes without crashing", () => {
