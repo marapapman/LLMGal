@@ -6,6 +6,7 @@ export { Scene_Map } from './Scene_Map';
 export { Scene_Scroll } from './Scene_Scroll';
 export { Scene_Fly } from './Scene_Fly';
 export { Scene_Event } from './Scene_Event';
+export { Scene_Study, type SceneStudyOptions, type StudySkillEntry, type StudySkillSource } from './Scene_Study';
 export { Scene_Menu } from './menu/Scene_Menu';
 export { Scene_Item } from './menu/Scene_Item';
 export { Scene_Skill } from './menu/Scene_Skill';

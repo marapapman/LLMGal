@@ -1,0 +1,128 @@
+import { beforeEach, describe, expect, it } from "vitest";
+import { Game_Actors } from "../../src/data/Game_Actors";
+import { Game_Map } from "../../src/data/map/Game_Map";
+import { Game_Party } from "../../src/data/Game_Party";
+import { Game_Player } from "../../src/data/map/Game_Player";
+import { Game_Screen } from "../../src/data/Game_Screen";
+import { Game_SelfSwitches } from "../../src/data/Game_SelfSwitches";
+import { Game_Switches } from "../../src/data/Game_Switches";
+import { Game_System } from "../../src/data/Game_System";
+import { Game_Temp } from "../../src/data/Game_Temp";
+import { Game_Variables } from "../../src/data/Game_Variables";
+import { Graphics } from "../../src/rgss/Graphics";
+import { Input } from "../../src/rgss/Input";
+import { Scene_Map } from "../../src/scenes/Scene_Map";
+import { Scene_Study } from "../../src/scenes/Scene_Study";
+import { SceneRegistry } from "../../src/scenes/scene-registry";
+import {
+	$game_actor,
+	$game_party,
+	$input,
+	setGameActor,
+	setGameActors,
+	setGameMap,
+	setGameParty,
+	setGamePlayer,
+	setGameScreen,
+	setGameSelfSwitches,
+	setGameSwitches,
+	setGameSystem,
+	setGameTemp,
+	setGameVariables,
+	setInput,
+} from "../../src/shell/globals";
+import actorsJson from "../../public/data/Actors.json";
+
+function tap(key: string, registry: SceneRegistry): void {
+	$input.injectKeyDown(key);
+	registry.tick();
+	$input.injectKeyUp(key);
+	registry.tick();
+}
+
+function resetGlobals(): void {
+	setGameSwitches(new Game_Switches());
+	setGameVariables(new Game_Variables());
+	setGameSelfSwitches(new Game_SelfSwitches());
+	setGameSystem(new Game_System());
+	setGameTemp(new Game_Temp());
+	setGameScreen(new Game_Screen());
+	setInput(new Input());
+	const actors = new Game_Actors(actorsJson as (typeof actorsJson)[number][]);
+	setGameActors(actors);
+	setGameActor(actors.get(1)!);
+	setGameParty(new Game_Party(actors));
+	setGamePlayer(new Game_Player());
+	const map = new Game_Map();
+	setGameMap(map);
+	map.setup(1);
+}
+
+function startStudy(
+	skillList: readonly (readonly [number, number])[],
+	rng: () => number = () => 0,
+): { registry: SceneRegistry; scene: Scene_Study } {
+	const registry = new SceneRegistry(new Graphics(), $input);
+	const scene = new Scene_Study(
+		$input,
+		registry,
+		$game_actor,
+		$game_party,
+		skillList,
+		undefined,
+		{ rng },
+	);
+	registry.$scene = scene;
+	registry.tick();
+	return { registry, scene };
+}
+
+describe("Scene_Study", () => {
+	beforeEach(() => {
+		resetGlobals();
+	});
+
+	it("lists teacher kungfu entries and studies the selected skill", () => {
+		$game_actor.gainPot(2);
+		$game_party.gainGold(20);
+		const { registry, scene } = startStudy([[11, 10]]);
+
+		expect(scene.skillWindow.get_command_name(0)).toContain("读书识字");
+		expect(scene.selectedStudyEntry).toEqual({ kungfuId: 11, maxLevel: 10 });
+
+		tap("Enter", registry);
+
+		expect($game_actor.pot).toBe(1);
+		expect($game_party.gold).toBe(15);
+		expect($game_actor.getKungfuLevel(11)).toBe(1);
+		expect(scene.helpWindow.text).toContain("进步");
+	});
+
+	it("does not consume pot when study gold is insufficient", () => {
+		$game_actor.gainPot(1);
+		const { registry, scene } = startStudy([[11, 10]]);
+
+		tap("Enter", registry);
+
+		expect($game_actor.pot).toBe(1);
+		expect($game_actor.getKungfuLevel(11)).toBe(0);
+		expect(scene.helpWindow.text).toContain("金钱不足");
+	});
+
+	it("shows a failure when the actor has no pot", () => {
+		const { registry, scene } = startStudy([[2, 10]]);
+
+		tap("Enter", registry);
+
+		expect($game_actor.getKungfuLevel(2)).toBe(0);
+		expect(scene.helpWindow.text).toContain("潜能不足");
+	});
+
+	it("returns to the map when canceled", () => {
+		const { registry } = startStudy([[2, 10]]);
+
+		tap("Escape", registry);
+
+		expect(registry.$scene).toBeInstanceOf(Scene_Map);
+	});
+});

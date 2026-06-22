@@ -16,9 +16,10 @@
 | P5 | 存档系统 + 循环依赖修复 | ✅ 完成 | 37c353f |
 | P6 | 商店系统（事件 302 + Scene_Shop + Window_Shop*） | ✅ 完成 | d5a028f |
 | P7 | 任务系统基础（RPG_Task + Game_Task + 存档接入） | ✅ 第一阶段完成 | 0e3429e |
-| P8 | 武功/学艺基础（RPG_Kungfu + RPG_Skill 扩展 + study tick） | ✅ 第一阶段完成 | 本轮提交 |
+| P8 | 武功/学艺基础（RPG_Kungfu + RPG_Skill 扩展 + study tick） | ✅ 第一阶段完成 | bf34e4a |
+| P9 | 学艺场景壳（Scene_Study 学习列表 + study tick 接入） | ✅ 第一阶段完成 | 本轮提交 |
 
-验收现状：`npm test` 398/398 通过；`npm run build` 干净；`npm run export` 产出 84 rxdata + 69 地图 + manifest；`npm run verify:browser-smoke -- <url>` 已在 dev server 与 production preview 各跑通（新游戏/创建/地图/商店购买/菜单/装备/任务状态/武功潜能状态存档/继续）；`npx c8 --reporter=text --reporter=lcov npm test` 全量覆盖率约 90.06% statements / 78.71% branches。
+验收现状：`npm test` 402/402 通过；`npm run build` 干净；`npm run export` 产出 84 rxdata + 69 地图 + manifest；`npm run verify:browser-smoke -- <url>` 已在 dev server 与 production preview 各跑通（新游戏/创建/地图/商店购买/菜单/装备/任务状态/武功潜能状态存档/继续）；`npx c8 --reporter=text --reporter=lcov npm test` 全量覆盖率约 90.10% statements / 78.36% branches。
 
 ---
 
@@ -304,10 +305,40 @@ project-scaffold (无依赖，最先)
 
 **后续范围**：
 
-- [ ] `Scene_Study` / `Window_Study*` UI 与教师事件完整接入
+- [x] `Scene_Study` 第一阶段场景壳与学习列表
+- [ ] `Scene_Study` 续学确认/进度条与教师事件完整接入
 - [ ] 师徒/夫妻/帮派等可学武功列表来源与 Ruby 事件链路接入
 - [ ] 武功装备、特殊技能使用、练功与战斗公式完整联动
 - [ ] 武功列表/学艺状态在菜单或任务 UI 中展示
+
+---
+
+# P9：学艺场景壳 ✅
+
+参考：`RMXP-Hero/Script/087 - Scene_Study.rb`。
+
+**已实现**：
+
+- [x] `Scene_Study`：可直接构造教师武功列表，显示 `GmudKungfu.json` 名称与教师等级
+- [x] C 键调用 `studyKungfuStep()`，成功时刷新等级/潜能/进度提示
+- [x] B 键返回 `Scene_Map`，延续现有场景返回模式并传入 registry
+- [x] 失败路径提示：潜能不足、金钱不足、经验不足、列表已满、等级上限
+- [x] `src/scenes/index.ts` 导出 `Scene_Study` 及相关类型
+
+**验收**：
+
+- [x] `npm test -- Scene_Study study` 通过（11/11）
+- [x] `npm run build` 通过
+- [x] `npm test` 通过（402/402）
+- [x] `npx c8 --reporter=text --reporter=lcov npm test` 通过（90.10% statements / 78.36% branches）
+- [x] `npm run verify:browser-smoke -- http://127.0.0.1:5173/` 通过
+- [x] `npm run verify:browser-smoke -- http://127.0.0.1:4173/` 通过
+
+**后续范围**：
+
+- [ ] Interpreter/事件脚本接入教师、秘籍、夫妻传授入口
+- [ ] 按 Ruby 补齐续学确认窗口、学习进度条和学习期间帧率/地图背景行为
+- [ ] 师徒/夫妻/帮派 skill list 数据源接入
 
 ---
 
@@ -323,6 +354,7 @@ project-scaffold (无依赖，最先)
 - [x] 商店系统（事件 302 + Scene_Shop + Window_Shop*）
 - [x] 任务系统基础（RPG_Task + Game_Task + 存档接入）
 - [x] 武功/学艺基础（RPG_Kungfu + RPG_Skill 扩展 + study tick）
+- [x] 学艺场景壳（Scene_Study 学习列表 + study tick 接入）
 - [ ] 任务系统后续（通缉犯动态事件、NPC 对话事件链路、坛任务/铸剑奖励 UI）
-- [ ] 武功/学艺后续（Scene_Study UI、教师事件链路、技能装备/战斗联动）
+- [ ] 武功/学艺后续（Scene_Study 续学/进度条、教师事件链路、技能装备/战斗联动）
 - [ ] 覆盖率继续补强（优先：Game_Character 剩余移动路线分支、Game_Event、Scene_Skill、Scene_Item）
