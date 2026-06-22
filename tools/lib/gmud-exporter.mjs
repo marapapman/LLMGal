@@ -34,9 +34,30 @@ export function loadGmud(filePath) {
   return data === undefined ? null : data;
 }
 
+export function loadGmudCoreSections(filePath) {
+  const buffer = readFileSync(filePath);
+  const top = load(buffer);
+  if (!Array.isArray(top) || top.length < 2) {
+    throw new TypeError('GmudCore.dat did not contain the expected data sections');
+  }
+  return {
+    system: normalize(load(inflateSync(Buffer.from(top[0].data)))),
+    text: normalize(load(inflateSync(Buffer.from(top[1].data)))),
+  };
+}
+
 export function exportGmud(filePath, outputPath) {
   const data = loadGmud(filePath);
   mkdirSync(dirname(outputPath), { recursive: true });
   writeFileSync(outputPath, JSON.stringify(data, null, 2), 'utf8');
+  return data;
+}
+
+export function exportGmudCoreSections(filePath, systemPath, textPath) {
+  const data = loadGmudCoreSections(filePath);
+  mkdirSync(dirname(systemPath), { recursive: true });
+  mkdirSync(dirname(textPath), { recursive: true });
+  writeFileSync(systemPath, JSON.stringify(data.system, null, 2), 'utf8');
+  writeFileSync(textPath, JSON.stringify(data.text, null, 2), 'utf8');
   return data;
 }

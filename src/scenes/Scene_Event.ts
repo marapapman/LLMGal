@@ -2,6 +2,7 @@ import { Scene } from "./Scene";
 import type { Input } from "../rgss/Input";
 import type { Game_Actor } from "../data/Game_Actor";
 import type { Game_Party } from "../data/Game_Party";
+import { RPG_Task, type QuestTuple, type RPG_TaskData, type TaskTargetType } from "../data/rpg/RPG_Task";
 import type { SceneRegistry } from "./scene-registry";
 import type { ShopGoodTuple } from "../rgss/window/shop-data";
 import { Scene_Map } from "./Scene_Map";
@@ -14,11 +15,13 @@ import itemsJson from "../../public/data/Items.json";
 import weaponsJson from "../../public/data/Weapons.json";
 import armorsJson from "../../public/data/Armors.json";
 import gmudTaskJson from "../../public/data/GmudTask.json";
+import gmudTextJson from "../../public/data/GmudText.json";
 import {
 	$game_actor,
 	$game_map,
 	$game_party,
 	$game_player,
+	$game_task,
 	$game_temp,
 	$input,
 } from "../shell/globals";
@@ -49,6 +52,18 @@ interface NamedData {
 
 interface TeacherNeedData {
 	teacher_need?: Record<string, unknown>;
+}
+
+interface GmudTextData {
+	normal_talk?: unknown;
+	sp_talk_text?: Record<string, unknown>;
+	quest_talk?: Record<string, unknown>;
+	i_know_text?: string;
+	give_task_text?: unknown;
+	task_undo_text?: unknown;
+	finish_task_text?: string;
+	no_npc_live?: string;
+	has_reward_text?: string;
 }
 
 class WindowNpcStatus extends WindowBase {
@@ -91,6 +106,9 @@ const BAISHI_SUCCESS_TEXT = "你跪了下来，向name恭恭敬敬地磕了四�
 const COUPLE_NET_CANCEL_TEXT = "取消连接！";
 const COUPLE_NET_IP_TEXT = "请输入对方IP地址";
 const COUPLE_NET_WAIT_TEXT = "等待对方操作……";
+const DEFAULT_NORMAL_TALK = "name打了个哈哈：今天的天气真是，哈哈。";
+const TASK_DATA = new RPG_Task(gmudTaskJson as RPG_TaskData);
+const GMUD_TEXT = gmudTextJson as GmudTextData;
 const TEACHER_TEXT: Record<number, readonly string[]> = {
 	39: [
 		"我八卦门功夫一向传男不传女，你还是另择名师吧。",
@@ -111,11 +129,13 @@ export class Scene_Event extends Scene {
 	private readonly _actor?: Game_Actor;
 	private readonly _party?: Game_Party;
 	private _npcMenu?: WindowCommand;
+	private _confirmWindow?: WindowCommand;
 	private _helpWindow?: WindowHelp;
 	private _statusWindow?: WindowNpcStatus;
 	private _statusLines: string[] = [];
 	private _mode: "npc" | "couple" = "npc";
 	private _marryStep = 1;
+	private _talkStep = 0;
 
 	constructor(options: SceneEventOptions = {}) {
 		super(options.phaserScene);
@@ -147,6 +167,13 @@ export class Scene_Event extends Scene {
 		return this._npcMenu;
 	}
 
+	get confirmWindow(): WindowCommand {
+		if (!this._confirmWindow) {
+			throw new Error("confirm window has not been created");
+		}
+		return this._confirmWindow;
+	}
+
 	get helpWindow(): WindowHelp {
 		if (!this._helpWindow) {
 			throw new Error("help window has not been created");
@@ -169,6 +196,10 @@ export class Scene_Event extends Scene {
 		return this._marryStep;
 	}
 
+	get talkStep(): number {
+		return this._talkStep;
+	}
+
 	override get sceneName(): string {
 		return "Scene_Event";
 	}
@@ -182,10 +213,19 @@ export class Scene_Event extends Scene {
 		this._npcMenu = new WindowCommand(20, 96, 160, height, commands);
 		this._npcMenu.active = true;
 		this._npcMenu.visible = true;
+		this._confirmWindow = new WindowCommand(200, 416, 240, 64, [
+			"确定",
+			"放弃",
+		]);
+		this._confirmWindow.column_max = 2;
+		this._confirmWindow.active = false;
+		this._confirmWindow.visible = false;
+		this._confirmWindow.z = 800;
 		if (this.phaserScene) {
 			this._helpWindow.bindScene(this.phaserScene);
 			this._statusWindow.bindScene(this.phaserScene);
 			this._npcMenu.bindScene(this.phaserScene);
+			this._confirmWindow.bindScene(this.phaserScene);
 		}
 	}
 
@@ -195,6 +235,7 @@ export class Scene_Event extends Scene {
 		this._helpWindow?.update();
 		this._statusWindow?.update();
 		this._npcMenu?.update();
+		this._confirmWindow?.update();
 		if (!input || !this._npcMenu) {
 			return;
 		}
@@ -202,6 +243,10 @@ export class Scene_Event extends Scene {
 			if (input.trigger("B") || input.trigger("C")) {
 				this._returnToMap();
 			}
+			return;
+		}
+		if (this._talkStep > 0) {
+			this._updateTalk(input);
 			return;
 		}
 		if (this._mode === "couple" && this._marryStep !== 1) {
@@ -224,6 +269,8 @@ export class Scene_Event extends Scene {
 		this._statusWindow = undefined;
 		this._npcMenu?.dispose();
 		this._npcMenu = undefined;
+		this._confirmWindow?.dispose();
+		this._confirmWindow = undefined;
 	}
 
 	private _menuCommands(): string[] {
@@ -256,6 +303,10 @@ export class Scene_Event extends Scene {
 			return;
 		}
 		const command = this._npcMenu.get_command_name(this._npcMenu.index);
+		if (command === "交谈") {
+			this._startTalk();
+			return;
+		}
 		if (command === "请教") {
 			this._startNpcStudy();
 			return;
@@ -277,6 +328,172 @@ export class Scene_Event extends Scene {
 			return;
 		}
 		this._helpWindow?.set_text("这个选项还没有接入");
+	}
+
+	private _startTalk(): void {
+		this._hideNpcMenu();
+		const task = $game_task;
+		if (task?.visitId === this._npcId) {
+			task.visitId = -1;
+			this._talkStep = 3;
+			this._helpWindow?.set_text(GMUD_TEXT.i_know_text ?? "我知道了，多谢来访！");
+			return;
+		}
+		const taskTalk = this._taskTalk();
+		if (taskTalk != null) {
+			this._talkStep = 3;
+			this._helpWindow?.set_text(taskTalk);
+			return;
+		}
+		this._talkStep = 1;
+		this._helpWindow?.set_text(this._commonTalk());
+	}
+
+	private _updateTalk(input: Input): void {
+		if (this._talkStep === 2) {
+			this._updateQuestChoice(input);
+			return;
+		}
+		if (!input.trigger("B") && !input.trigger("C")) {
+			return;
+		}
+		if (this._talkStep === 1) {
+			const quest = TASK_DATA.questForNpc(this._npcId);
+			if (quest && $game_task?.checkQuest(quest)) {
+				this._showQuestChoice();
+				return;
+			}
+		}
+		this._returnToMap();
+	}
+
+	private _showQuestChoice(): void {
+		const questTalk = this._questTalk(0);
+		if (questTalk == null) {
+			this._returnToMap();
+			return;
+		}
+		this._talkStep = 2;
+		this._helpWindow?.set_text(questTalk);
+		if (this._confirmWindow) {
+			this._confirmWindow.index = 0;
+			this._confirmWindow.visible = true;
+			this._confirmWindow.active = true;
+		}
+	}
+
+	private _updateQuestChoice(input: Input): void {
+		if (input.trigger("B")) {
+			this._returnToMap();
+			return;
+		}
+		if (!input.trigger("C")) {
+			return;
+		}
+		if (this._confirmWindow?.index === 0) {
+			const quest = TASK_DATA.questForNpc(this._npcId);
+			if (quest) {
+				this._finishQuest(quest);
+			}
+			this._confirmWindow.active = false;
+			this._confirmWindow.visible = false;
+			this._talkStep = 3;
+			this._helpWindow?.set_text(this._questTalk(1) ?? "");
+			return;
+		}
+		this._returnToMap();
+	}
+
+	private _finishQuest(quest: QuestTuple): void {
+		const [need, reward] = quest;
+		const party = this._party ?? $game_party;
+		if (need[0] === 1) {
+			this._gainQuestItem(party, need[1], need[2], -need[3]);
+		}
+		this._gainQuestItem(party, reward[0], reward[1], reward[2]);
+	}
+
+	private _taskTalk(): string | null {
+		if (this._npcId !== 6) {
+			return null;
+		}
+		const task = $game_task;
+		if (!task) {
+			return null;
+		}
+		if (task.finishFlag) {
+			return GMUD_TEXT.has_reward_text ?? "看你红光满面，还是先去顾炎武处领赏吧。";
+		}
+		if (task.visitId > 0) {
+			return this._textArrayEntry(GMUD_TEXT.task_undo_text, 0, "老夫不是说过请去拜见name的吗？")
+				.replace("name", task.visitName);
+		}
+		if (task.visitId === -1) {
+			task.visitId = 0;
+			task.guReward = task.visitReward;
+			task.finishFlag = true;
+			return GMUD_TEXT.finish_task_text ?? "你完成了任务，去顾炎武处领赏吧。";
+		}
+		const name = task.setTask(1);
+		if (name == null) {
+			return GMUD_TEXT.no_npc_live ?? "什么？你把人杀光了？I服了YOU！";
+		}
+		return this._textArrayEntry(GMUD_TEXT.give_task_text, 0, "请速去拜见name！")
+			.replace("name", name);
+	}
+
+	private _commonTalk(): string {
+		const talks = this._talkList(GMUD_TEXT.sp_talk_text?.[String(this._npcId)])
+			?? this._talkList(GMUD_TEXT.normal_talk)
+			?? [DEFAULT_NORMAL_TALK];
+		return String(talks[0] ?? DEFAULT_NORMAL_TALK)
+			.split("name")
+			.join(this._enemyData()?.name ?? "");
+	}
+
+	private _questTalk(index: number): string | null {
+		return this._talkList(GMUD_TEXT.quest_talk?.[String(this._npcId)])?.[index] ?? null;
+	}
+
+	private _talkList(value: unknown): string[] | null {
+		if (!Array.isArray(value)) {
+			return null;
+		}
+		const result = value.map((entry) => String(entry ?? "")).filter((entry) => entry.length > 0);
+		return result.length > 0 ? result : null;
+	}
+
+	private _textArrayEntry(value: unknown, index: number, fallback: string): string {
+		const list = this._talkList(value);
+		return list?.[index] ?? fallback;
+	}
+
+	private _gainQuestItem(
+		party: Game_Party,
+		type: TaskTargetType,
+		id: number,
+		amount: number,
+	): void {
+		switch (type) {
+			case 1:
+				party.gainItem(id, amount);
+				break;
+			case 2:
+				party.gainWeapon(id, amount);
+				break;
+			case 3:
+				party.gainArmor(id, amount);
+				break;
+			case 0:
+				break;
+		}
+	}
+
+	private _hideNpcMenu(): void {
+		if (this._npcMenu) {
+			this._npcMenu.active = false;
+			this._npcMenu.visible = false;
+		}
 	}
 
 	private _confirmCoupleMenu(): void {

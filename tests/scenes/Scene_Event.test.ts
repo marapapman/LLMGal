@@ -7,18 +7,29 @@ import { Scene_Shop } from "../../src/scenes/shop/Scene_Shop";
 import { SceneRegistry } from "../../src/scenes/scene-registry";
 import { Game_Actors } from "../../src/data/Game_Actors";
 import { Game_Party } from "../../src/data/Game_Party";
+import { Game_System } from "../../src/data/Game_System";
 import { Game_Temp } from "../../src/data/Game_Temp";
+import { Game_Task } from "../../src/data/Game_Task";
+import { Game_Map } from "../../src/data/map/Game_Map";
+import { Game_Player } from "../../src/data/map/Game_Player";
+import { RPG_Task, type RPG_TaskData } from "../../src/data/rpg/RPG_Task";
 import { Input } from "../../src/rgss/Input";
 import { Graphics } from "../../src/rgss/Graphics";
 import actorsJson from "../../public/data/Actors.json";
+import taskJson from "../../public/data/GmudTask.json";
 import {
 	$game_actors,
 	$game_party,
+	$game_task,
 	$game_temp,
 	$input,
 	setGameActor,
 	setGameActors,
+	setGameMap,
 	setGameParty,
+	setGamePlayer,
+	setGameSystem,
+	setGameTask,
 	setGameTemp,
 	setInput,
 } from "../../src/shell/globals";
@@ -26,6 +37,7 @@ import {
 function resetGlobals(): void {
 	const input = new Input();
 	setInput(input);
+	setGameSystem(new Game_System());
 	setGameTemp(new Game_Temp());
 	const actors = new Game_Actors(actorsJson as (typeof actorsJson)[number][]);
 	setGameActors(actors);
@@ -35,6 +47,21 @@ function resetGlobals(): void {
 		throw new Error("actor 1 not found");
 	}
 	setGameActor(actor);
+	setGameTask(new Game_Task(
+		actor,
+		$game_party,
+		new RPG_Task(taskJson as RPG_TaskData),
+		{ rng: () => 0, now: () => 1000 },
+	));
+	setGameMap(new Game_Map());
+	setGamePlayer(new Game_Player());
+}
+
+function tap(registry: SceneRegistry, code = "Enter"): void {
+	$input.injectKeyDown(code);
+	registry.tick();
+	$input.injectKeyUp(code);
+	registry.tick();
 }
 
 describe("Scene_Event", () => {
@@ -211,6 +238,97 @@ describe("Scene_Event", () => {
 		expect(scene.marryStep).toBe(5);
 		expect(scene.npcMenu.visible).toBe(false);
 		expect(scene.helpWindow.text).toContain("等待对方操作");
+	});
+
+	it("shows NPC-specific talk from the talk command and returns to the map", () => {
+		const actor = $game_actors.get(1);
+		if (!actor) throw new Error("actor 1 not found");
+		$game_party.addActor(1);
+
+		const registry = new SceneRegistry(new Graphics(), $input);
+		const scene = new Scene_Event({
+			npcId: 1,
+			input: $input,
+			registry,
+			actor,
+			party: $game_party,
+		});
+		registry.$scene = scene;
+		registry.tick();
+
+		expect(scene.npcMenu.get_command_name(0)).toBe("交谈");
+
+		tap(registry);
+
+		expect(registry.$scene).toBe(scene);
+		expect(scene.npcMenu.visible).toBe(false);
+		expect(scene.talkStep).toBe(1);
+		expect(scene.helpWindow.text).toContain("吃豆腐");
+
+		tap(registry);
+
+		expect(registry.$scene?.sceneName).toBe("Scene_Map");
+	});
+
+	it("completes a hidden quest from NPC talk confirmation", () => {
+		const actor = $game_actors.get(1);
+		if (!actor) throw new Error("actor 1 not found");
+		$game_party.addActor(1);
+		$game_party.gainItem(6, 2);
+
+		const registry = new SceneRegistry(new Graphics(), $input);
+		const scene = new Scene_Event({
+			npcId: 2,
+			input: $input,
+			registry,
+			actor,
+			party: $game_party,
+		});
+		registry.$scene = scene;
+		registry.tick();
+
+		tap(registry);
+		expect(scene.helpWindow.text).toContain("糖葫芦");
+
+		tap(registry);
+
+		expect(scene.talkStep).toBe(2);
+		expect(scene.confirmWindow.visible).toBe(true);
+		expect(scene.helpWindow.text).toContain("换了吧");
+
+		tap(registry);
+
+		expect($game_party.itemNumber(6)).toBe(0);
+		expect($game_party.armorNumber(2)).toBe(1);
+		expect(scene.confirmWindow.visible).toBe(false);
+		expect(scene.talkStep).toBe(3);
+		expect(scene.helpWindow.text).toContain("糖葫芦真好吃");
+	});
+
+	it("assigns a village chief visit task from talk", () => {
+		const actor = $game_actors.get(1);
+		if (!actor) throw new Error("actor 1 not found");
+		actor.gainExp(10);
+		$game_party.addActor(1);
+
+		const registry = new SceneRegistry(new Graphics(), $input);
+		const scene = new Scene_Event({
+			npcId: 6,
+			input: $input,
+			registry,
+			actor,
+			party: $game_party,
+		});
+		registry.$scene = scene;
+		registry.tick();
+
+		tap(registry);
+
+		expect($game_task.visitId).toBe(12);
+		expect($game_task.visitName).not.toBe("");
+		expect(scene.talkStep).toBe(3);
+		expect(scene.helpWindow.text).toContain("请速去拜见");
+		expect(scene.helpWindow.text).toContain($game_task.visitName);
 	});
 
 	it("opens Scene_Shop from a merchant trade command", async () => {

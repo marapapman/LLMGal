@@ -31,9 +31,10 @@
 | P20 | Scene_Event 查看入口（NPC 菜单 → 状态窗口） | ✅ 第一阶段完成 | 4aae8eb |
 | P21 | Scene_Event 拜师入口（NPC 菜单 → teacher/class） | ✅ 第一阶段完成 | b949f09 |
 | P22 | Scene_Event 夫妻传授/接受状态机（菜单 → marryStep） | ✅ 第一阶段完成 | 85d9852 |
-| P23 | Scene_Event 浏览器 smoke 与生产态可观测性 | ✅ 完成 | 本轮提交 |
+| P23 | Scene_Event 浏览器 smoke 与生产态可观测性 | ✅ 完成 | cdddd8d |
+| P24 | Scene_Event 交谈/隐藏任务第一阶段 | ✅ 第一阶段完成 | 本轮提交 |
 
-验收现状：`npm test` 433/433 通过；`npm run build` 干净；`npm run export` 产出 84 rxdata + 69 地图 + manifest；`npm run verify:browser-smoke -- <url>` 已在 dev server 与 production preview 各跑通（新游戏/创建/地图/商店购买/Scene_Event 交易/拜师/夫妻传授取消/菜单/装备/任务状态/武功潜能状态存档/继续）；`npx c8 --reporter=text --reporter=lcov npm test` 全量覆盖率约 90.49% statements / 77.48% branches。
+验收现状：`npm test` 437/437 通过；`npm run build` 干净；`npm run export` 产出 96 data + 69 地图 + manifest；`npm run verify:browser-smoke -- <url>` 已在 dev server 与 production preview 各跑通（新游戏/创建/地图/商店购买/Scene_Event 交易/交谈/隐藏任务交换/拜师/夫妻传授取消/菜单/装备/任务状态/武功潜能状态存档/继续）；`npx c8 --reporter=text --reporter=lcov npm test` 全量覆盖率约 90.60% statements / 77.12% branches。
 
 ---
 
@@ -770,6 +771,37 @@ project-scaffold (无依赖，最先)
 
 ---
 
+# P24：Scene_Event 交谈/隐藏任务第一阶段 ✅
+
+参考：`RMXP-Hero/Script/082 - Scene_Event 2.rb`、`084 - Scene_Event 4.rb`、`074 - Scene_Title.rb`。
+
+**已实现**：
+
+- [x] `tools/lib/gmud-exporter.mjs` 解包 `GmudCore.dat` 的压缩核心段，新增导出 `public/data/GmudSystem.json` 与 `public/data/GmudText.json`
+- [x] `Scene_Event` 菜单“交谈”接入真实 `$data_text.normal_talk` / `sp_talk_text`，显示 NPC 专属对话并按键返回地图
+- [x] `Scene_Event` 交谈后识别 `GmudTask.quest_list` 隐藏任务，满足物品条件时显示 `quest_talk` 确认窗口
+- [x] 隐藏任务确认后按 Ruby 语义处理交换/展示物品奖励，更新 `Game_Party` 库存并显示完成文本
+- [x] 村长交谈第一阶段接入 `Game_Task.setTask(1)`，可发布拜访任务并写入 `visitId` / `visitName`
+- [x] 浏览器 smoke 覆盖 NPC 交谈、隐藏任务确认、库存交换奖励，并验证读档后奖励仍持久化
+
+**验收**：
+
+- [x] `npm run export` 通过（96 data / 69 maps / 213 graphics / 21 audio）
+- [x] `npm test -- gmud-exporter Scene_Event Game_Task RPG_Task` 通过（30/30）
+- [x] `npm run build` 通过
+- [x] `npm test` 通过（437/437）
+- [x] `npx c8 --reporter=text --reporter=lcov npm test` 通过（90.60% statements / 77.12% branches）
+- [x] `npm run verify:browser-smoke -- http://127.0.0.1:5174/` 通过
+- [x] `npm run verify:browser-smoke -- http://127.0.0.1:4173/` 通过
+
+**后续范围**：
+
+- [ ] 中年妇人找物任务的“给予物品完成任务”确认链路
+- [ ] 平一指击杀任务、顾炎武领奖、通缉犯动态事件与奖励 UI
+- [ ] `GmudSystem.json` 逐步替换仍在硬编码的菜单/文案常量
+
+---
+
 # 待办与遗留
 
 - [x] 同步 P5 提交
@@ -797,6 +829,7 @@ project-scaffold (无依赖，最先)
 - [x] Scene_Event 拜师入口（NPC 菜单 → teacher/class）
 - [x] Scene_Event 夫妻传授/接受第一阶段状态机
 - [x] Scene_Event 浏览器 smoke 覆盖交易/拜师/夫妻传授取消与生产态稳定场景名
+- [x] Scene_Event 交谈/隐藏任务交换第一阶段
 - [ ] 任务系统后续（通缉犯动态事件、NPC 对话事件链路、坛任务/铸剑奖励 UI）
 - [ ] 武功/学艺后续（Scene_Event 夫妻联机完整协议、技能装备/战斗联动、学艺地图背景/帧率对齐）
 - [ ] 覆盖率继续补强（优先：Game_Character 剩余移动路线分支、Game_Event、Scene_Skill、Scene_Item）

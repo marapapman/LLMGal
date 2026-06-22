@@ -207,9 +207,12 @@ async function appState(cdp) {
 				kungfu11Level: actor?.getKungfuLevel?.(11) ?? null,
 				sceneNpcId: scene?.npcId ?? null,
 				marryStep: scene?.marryStep ?? null,
+				talkStep: scene?.talkStep ?? null,
 				item1Count: party?.itemNumber?.(1) ?? 0,
+				item6Count: party?.itemNumber?.(6) ?? 0,
 				weaponCount: party?.weaponNumber?.(1) ?? 0,
 				armorCount: party?.armorNumber?.(1) ?? 0,
+				armor2Count: party?.armorNumber?.(2) ?? 0,
 				equips: actor?.equips?.map((item) =>
 					item == null ? null : { id: item.id, name: item.name ?? "" },
 				) ?? [],
@@ -377,8 +380,47 @@ async function run() {
 		await press(cdp, "Escape");
 		await waitForScene(cdp, "Scene_Map", "Scene_Event trade shop did not return to the map");
 
+		await evaluate(
+			cdp,
+			`(() => {
+				globalThis.__game_party.gainItem(6, 2);
+				return true;
+			})()`,
+		);
+		await callSceneEvent(cdp, 2);
+		await screenshot(cdp, "09-scene-event-talk");
+		await press(cdp, "Enter");
+		state = await waitFor(async () => {
+			const next = await appState(cdp);
+			return next.sceneName === "Scene_Event" && next.talkStep === 1
+				? next
+				: null;
+		}, "Scene_Event talk command did not show NPC chatter");
+		await screenshot(cdp, "10-scene-event-talk-text");
+		await press(cdp, "Enter");
+		state = await waitFor(async () => {
+			const next = await appState(cdp);
+			return next.sceneName === "Scene_Event" && next.talkStep === 2
+				? next
+				: null;
+		}, "Scene_Event hidden quest prompt did not open");
+		await screenshot(cdp, "11-scene-event-quest-prompt");
+		await press(cdp, "Enter");
+		state = await waitFor(async () => {
+			const next = await appState(cdp);
+			return next.sceneName === "Scene_Event" &&
+				next.talkStep === 3 &&
+				next.item6Count === 0 &&
+				next.armor2Count === 1
+				? next
+				: null;
+		}, "Scene_Event hidden quest exchange did not update inventory");
+		await screenshot(cdp, "12-scene-event-quest-complete");
+		await press(cdp, "Enter");
+		await waitForScene(cdp, "Scene_Map", "Scene_Event hidden quest did not return to the map");
+
 		await callSceneEvent(cdp, 39);
-		await screenshot(cdp, "09-scene-event-teacher");
+		await screenshot(cdp, "13-scene-event-teacher");
 		await confirmMenuIndex(cdp, 3);
 		state = await waitFor(async () => {
 			const next = await appState(cdp);
@@ -388,12 +430,12 @@ async function run() {
 				? next
 				: null;
 		}, "Scene_Event apprentice command did not update actor teacher/class");
-		await screenshot(cdp, "10-scene-event-teacher-accepted");
+		await screenshot(cdp, "14-scene-event-teacher-accepted");
 		await press(cdp, "Escape");
 		await waitForScene(cdp, "Scene_Map", "Scene_Event apprentice did not return to the map");
 
 		await callSceneEvent(cdp, 100000);
-		await screenshot(cdp, "11-scene-event-couple");
+		await screenshot(cdp, "15-scene-event-couple");
 		await confirmMenuIndex(cdp, 1);
 		state = await waitFor(async () => {
 			const next = await appState(cdp);
@@ -401,7 +443,7 @@ async function run() {
 				? next
 				: null;
 		}, "Scene_Event couple teach command did not enter IP mode");
-		await screenshot(cdp, "12-scene-event-couple-teach");
+		await screenshot(cdp, "16-scene-event-couple-teach");
 		await press(cdp, "Escape");
 		state = await waitFor(async () => {
 			const next = await appState(cdp);
@@ -409,7 +451,7 @@ async function run() {
 				? next
 				: null;
 		}, "Scene_Event couple cancel did not enter cancel-confirm mode");
-		await screenshot(cdp, "13-scene-event-couple-cancel");
+		await screenshot(cdp, "17-scene-event-couple-cancel");
 		await press(cdp, "Enter");
 		await waitForScene(cdp, "Scene_Map", "Scene_Event couple flow did not return to the map");
 
@@ -427,19 +469,19 @@ async function run() {
 
 		await press(cdp, "Escape");
 		await delay(400);
-		await screenshot(cdp, "14-menu");
+		await screenshot(cdp, "18-menu");
 		await press(cdp, "ArrowDown");
 		await press(cdp, "ArrowDown");
 		await press(cdp, "Enter");
 		await delay(800);
-		await screenshot(cdp, "15-equip-menu");
+		await screenshot(cdp, "19-equip-menu");
 		await press(cdp, "ArrowDown");
 		await press(cdp, "Enter");
 		state = await waitFor(async () => {
 			const next = await appState(cdp);
 			return next.equips[0]?.id === 1 ? next : null;
 		}, "Weapon was not equipped from the browser item scene");
-		await screenshot(cdp, "16-equipped");
+		await screenshot(cdp, "20-equipped");
 
 		await evaluate(
 			cdp,
@@ -461,13 +503,13 @@ async function run() {
 		}
 		await press(cdp, "Enter");
 		await delay(500);
-		await screenshot(cdp, "17-save");
+		await screenshot(cdp, "21-save");
 		await press(cdp, "Enter");
 		state = await waitFor(async () => {
 			const next = await appState(cdp);
 			return next.hasSave1 ? next : null;
 		}, "Save slot 1 was not created");
-		await screenshot(cdp, "18-after-save");
+		await screenshot(cdp, "22-after-save");
 
 		await press(cdp, "Escape");
 		await delay(400);
@@ -476,7 +518,7 @@ async function run() {
 		}
 		await press(cdp, "Enter");
 		await delay(700);
-		await screenshot(cdp, "19-title-with-save");
+		await screenshot(cdp, "23-title-with-save");
 		await press(cdp, "ArrowDown");
 		await press(cdp, "Enter");
 		state = await waitFor(async () => {
@@ -488,11 +530,12 @@ async function run() {
 				next.pot === 12 &&
 				next.teacherId === 39 &&
 				next.classId === 1 &&
+				next.armor2Count === 1 &&
 				next.kungfu11Level === 3
 				? next
 				: null;
 		}, "Continue did not load saved game");
-		await screenshot(cdp, "20-continue-loaded");
+		await screenshot(cdp, "24-continue-loaded");
 
 		assert(
 			errors.length === 0,

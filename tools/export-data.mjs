@@ -2,7 +2,7 @@ import { readdirSync, mkdirSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { loadMarshalFile } from './lib/marshal-loader.mjs';
 import { exportMap } from './lib/map-exporter.mjs';
-import { exportGmud } from './lib/gmud-exporter.mjs';
+import { exportGmud, exportGmudCoreSections } from './lib/gmud-exporter.mjs';
 import { copyGraphics } from './lib/graphics-copier.mjs';
 import { copyAudio } from './lib/audio-copier.mjs';
 import { generateManifest } from './lib/manifest.mjs';
@@ -47,7 +47,15 @@ for (const file of rxdataFiles) {
 const gmudFiles = readdirSync(srcData).filter((name) => name.startsWith('Gmud') && name.endsWith('.dat'));
 for (const file of gmudFiles) {
   const base = file.replace(/\.dat$/, '');
-  exportGmud(join(srcData, file), join(outData, `${base}.json`));
+  const input = join(srcData, file);
+  exportGmud(input, join(outData, `${base}.json`));
+  if (base === 'GmudCore') {
+    exportGmudCoreSections(
+      input,
+      join(outData, 'GmudSystem.json'),
+      join(outData, 'GmudText.json'),
+    );
+  }
 }
 
 copyGraphics(srcGraphics, outAssets);
