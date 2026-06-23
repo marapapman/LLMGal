@@ -1332,6 +1332,65 @@ describe("Scene_Event", () => {
 		expect($game_player.y).toBe(13);
 	});
 
+	it("starts the mountain king battle after finding Peach Blossom Valley for the first time", async () => {
+		const actor = $game_actors.get(1);
+		if (!actor) throw new Error("actor 1 not found");
+		actor.haveNewHome = false;
+		$game_party.addActor(1);
+		const rolls = [
+			0.99,
+			0.5, 0.5,
+			0.5, 0.5,
+			0.5, 0.5,
+			0.5, 0.5,
+			0.5, 0.5,
+		];
+
+		const registry = new SceneRegistry(new Graphics(), $input);
+		const scene = new Scene_Event({
+			eventType: 15,
+			input: $input,
+			registry,
+			actor,
+			party: $game_party,
+			rng: () => rolls.shift() ?? 0.5,
+		});
+		registry.$scene = scene;
+		registry.tick();
+
+		tap(registry);
+		expect(helpText(scene)).toContain("爬上了山顶");
+
+		tap(registry);
+		expect(helpText(scene)).toContain("出口");
+
+		for (let step = 0; step < 5; step += 1) {
+			tap(registry);
+			if (step < 4) {
+				expect(helpText(scene)).toContain("脚印");
+				tap(registry);
+				expect(helpText(scene)).toContain("出口");
+			}
+		}
+		expect(helpText(scene)).toContain("山谷");
+
+		tap(registry);
+		expect(helpText(scene)).toContain("兔崽子");
+
+		tap(registry);
+		for (let i = 0; i < 20; i += 1) {
+			await new Promise((resolve) => setTimeout(resolve, 0));
+			registry.tick();
+			if (registry.$scene instanceof Scene_Battle) {
+				break;
+			}
+		}
+
+		expect(registry.$scene).toBeInstanceOf(Scene_Battle);
+		const battle = registry.$scene as Scene_Battle;
+		expect(battle.troop.enemies[0]?.id).toBe(162);
+	});
+
 	it("handles the first non-NPC make sword type selection", () => {
 		const actor = $game_actors.get(1);
 		if (!actor) throw new Error("actor 1 not found");

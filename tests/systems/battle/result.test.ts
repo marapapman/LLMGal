@@ -11,6 +11,7 @@ import {
   calcExp,
   calcGold,
   applyResult,
+  applyNewHomeResult,
   applyTaskKillResult,
   applyTanResult,
   applyWantedResult,
@@ -140,5 +141,25 @@ describe('battle result', () => {
     expect(actor.killList).toEqual([163]);
     expect(task.killedNpcIds).toEqual([163]);
     expect(party.itemNumber(21)).toBe(0);
+  });
+
+  it('marks Peach Blossom Valley as owned when the mountain king is defeated', () => {
+    const actors = new Game_Actors(actorsJson as never, coreJson);
+    const party = new Game_Party(actors);
+    party.addActor(1);
+    const actor = party.actors[0];
+    if (!actor) throw new Error('actor 1 not found');
+    const enemy = new Game_Enemy(
+      new RPG_Enemy({ id: 162, hp: 1, maxhp: 1, exp: 0, gold: 0 }),
+    );
+    enemy.hp = 0;
+    const troop = new Game_Troop();
+    troop.enemies = [enemy];
+
+    const won = applyNewHomeResult(troop, party);
+
+    expect(won).toBe(true);
+    expect(actor.haveNewHome).toBe(true);
+    expect(actor.roomLevel).toBe(1);
   });
 });

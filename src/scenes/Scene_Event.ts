@@ -93,6 +93,7 @@ interface GmudTextData {
 	new_home_fail?: unknown;
 	new_home_top?: string;
 	step_ask?: string;
+	step_fail?: string;
 	step_success?: string;
 	see_new_home?: string;
 	welcome_home?: unknown;
@@ -130,6 +131,7 @@ interface GmudSystemData {
 	game_choice?: unknown;
 	home_position?: unknown;
 	sword_menu?: unknown;
+	direction_menu?: unknown;
 }
 
 class WindowNpcStatus extends WindowBase {
@@ -208,6 +210,7 @@ export class Scene_Event extends Scene {
 	private _confirmWindow?: WindowCommand;
 	private _gameWindow?: WindowCommand;
 	private _swordWindow?: WindowCommand;
+	private _stepWindow?: WindowCommand;
 	private _helpWindow?: WindowHelp;
 	private _statusWindow?: WindowNpcStatus;
 	private _statusLines: string[] = [];
@@ -218,6 +221,7 @@ export class Scene_Event extends Scene {
 	private _gameStep = 0;
 	private _makeSwordStep = 0;
 	private _homeStep = 0;
+	private _stepNum = 0;
 	private _suicideStep = 0;
 	private _textQueue: string[] = [];
 	private _textQueueDone: (() => void) | null = null;
@@ -346,6 +350,7 @@ export class Scene_Event extends Scene {
 		this._confirmWindow?.update();
 		this._gameWindow?.update();
 		this._swordWindow?.update();
+		this._stepWindow?.update();
 		if (this._mapTransferOnUpdate) {
 			const transfer = this._mapTransferOnUpdate;
 			this._mapTransferOnUpdate = null;
@@ -399,6 +404,8 @@ export class Scene_Event extends Scene {
 		this._gameWindow = undefined;
 		this._swordWindow?.dispose();
 		this._swordWindow = undefined;
+		this._stepWindow?.dispose();
+		this._stepWindow = undefined;
 	}
 
 	private _menuCommands(): string[] {
@@ -767,6 +774,10 @@ export class Scene_Event extends Scene {
 			this._updateNewHome(input);
 			return;
 		}
+		if (this._talkStep === 13) {
+			this._updateNewHomeStep(input);
+			return;
+		}
 		if (!input.trigger("B") && !input.trigger("C")) {
 			return;
 		}
@@ -969,8 +980,7 @@ export class Scene_Event extends Scene {
 		if (!actor.haveNewHome) {
 			this._startTextQueue([
 				GMUD_TEXT.new_home_top ?? "你奋力向上爬去，总算爬上了山顶。",
-				GMUD_TEXT.step_ask ?? "山顶银妆素裹，放眼望去，映入眼帘的都是一片白色。",
-			]);
+			], () => this._showDirectionChoice());
 			return;
 		}
 		const welcomeHomeText = this._textArrayEntry(
@@ -984,6 +994,54 @@ export class Scene_Event extends Scene {
 			GMUD_TEXT.see_new_home ?? "你的眼前忽然一亮，只见前面有一个山谷。",
 			...this._helpWindowPages(welcomeHomeText),
 		], () => this._moveToMap(57, 9, 13));
+	}
+
+	private _showDirectionChoice(): void {
+		this._homeStep = 5;
+		this._talkStep = 13;
+		this._setHelpText(GMUD_TEXT.step_ask ?? "山顶银妆素裹，放眼望去，映入眼帘的都是一片白色。");
+		this._showStepWindow();
+	}
+
+	private _updateNewHomeStep(input: Input): void {
+		if (input.trigger("B")) {
+			this._returnToMap();
+			return;
+		}
+		if (!input.trigger("C")) {
+			return;
+		}
+		if (this._homeStep !== 5) {
+			this._returnToMap();
+			return;
+		}
+		const direction = this._stepWindow?.index ?? 0;
+		this._hideStepWindow();
+		if (this._randomInt(5) === 0) {
+			this._homeStep = 9;
+			this._startTextQueue([
+				GMUD_TEXT.step_fail ?? "你战战兢兢地迈出了一步，结果一不小心滑倒在地。",
+			], () => this._showDirectionChoice());
+			return;
+		}
+		if (this._randomInt(4) !== direction) {
+			this._stepNum += 1;
+		}
+		if (this._stepNum >= 5) {
+			this._homeStep = 6;
+			this._startTextQueue([
+				GMUD_TEXT.see_new_home ?? "你的眼前忽然一亮，只见前面有一个山谷。",
+				this._textArrayEntry(
+					GMUD_TEXT.welcome_home,
+					1,
+					"突然从路边跳出一个人，嘴里大喝一声，哪里来的兔崽子，拿命来！",
+				),
+			], () => this._startBattle(0, 162));
+			return;
+		}
+		this._startTextQueue([
+			GMUD_TEXT.step_success ?? "你小心翼翼地向前走着，背后留下一连串的脚印……",
+		], () => this._showDirectionChoice());
 	}
 
 	private _updateSuicide(input: Input): void {
@@ -1560,6 +1618,40 @@ export class Scene_Event extends Scene {
 			}
 		}
 		return this._swordWindow;
+	}
+
+	private _showStepWindow(): void {
+		const window = this._ensureStepWindow();
+		window.index = 0;
+		window.visible = true;
+		window.active = true;
+	}
+
+	private _hideStepWindow(): void {
+		if (this._stepWindow) {
+			this._stepWindow.active = false;
+			this._stepWindow.visible = false;
+		}
+	}
+
+	private _ensureStepWindow(): WindowCommand {
+		if (!this._stepWindow) {
+			this._stepWindow = new WindowCommand(
+				80,
+				80,
+				480,
+				64,
+				this._systemTextList(GMUD_SYSTEM.direction_menu, ["东", "南", "西", "北"]),
+			);
+			this._stepWindow.column_max = 4;
+			this._stepWindow.active = false;
+			this._stepWindow.visible = false;
+			this._stepWindow.z = 800;
+			if (this.phaserScene) {
+				this._stepWindow.bindScene(this.phaserScene);
+			}
+		}
+		return this._stepWindow;
 	}
 
 	private _setHelpText(text: string): void {

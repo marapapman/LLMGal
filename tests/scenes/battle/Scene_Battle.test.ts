@@ -163,6 +163,46 @@ describe('Scene_Battle', () => {
     expect(actor.exp).toBeGreaterThan(50000);
   });
 
+  it('marks Peach Blossom Valley as owned after defeating the mountain king', () => {
+    const graphics = new Graphics();
+    const input = new Input();
+    setInput(input);
+    const registry = new SceneRegistry(graphics, input);
+    const actor = $game_party.actors[0];
+    if (!actor) throw new Error('actor 1 not found');
+    const scene = new Scene_Battle(graphics, input, registry, 162);
+
+    registry.$scene = scene;
+    registry.tick();
+
+    expect(scene.troop.enemies).toHaveLength(1);
+    expect(scene.troop.enemies[0].id).toBe(162);
+
+    scene.troop.enemies[0].hp = 0;
+    input.injectKeyDown('Enter');
+    input.update();
+    scene.update();
+    scene.update();
+    scene.update();
+    scene.update();
+    input.injectKeyUp('Enter');
+    input.update();
+
+    expect(scene.phase).toBe('reward');
+    expect(helpText(scene)).toContain('山大王跪地求饶');
+    expect(actor.haveNewHome).toBe(true);
+    expect(actor.roomLevel).toBe(1);
+
+    input.injectKeyDown('Enter');
+    input.update();
+    scene.update();
+    input.injectKeyUp('Enter');
+    input.update();
+    registry.tick();
+
+    expect(registry.$scene).toBeInstanceOf(Scene_Map);
+  });
+
   it('runs the sword challenge stages and transfers to Sword Valley after passing', () => {
     const graphics = new Graphics();
     const input = new Input();

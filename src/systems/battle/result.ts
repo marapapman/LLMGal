@@ -20,6 +20,7 @@ export interface BattleResult {
   leveledUp: number[];
   wantedReward: RewardResult | null;
   tanRewardText: string | null;
+  newHomeWon: boolean;
 }
 
 export function calcExp(troop: Game_Troop): number {
@@ -69,8 +70,9 @@ export function applyResult(
   applyTaskKillResult(troop, party, task);
   const wantedReward = applyWantedResult(troop, party, task, temp);
   const tanRewardText = applyTanResult(troop, party, task);
+  const newHomeWon = applyNewHomeResult(troop, party);
 
-  return { reward, leveledUp, wantedReward, tanRewardText };
+  return { reward, leveledUp, wantedReward, tanRewardText, newHomeWon };
 }
 
 export function applyTaskKillResult(
@@ -144,4 +146,21 @@ export function applyTanResult(
   task.markNpcKilled(target.id);
   party.loseItem(20 + actor.tanId, 1);
   return task.giveTanReward();
+}
+
+export function applyNewHomeResult(
+  troop: Game_Troop,
+  party: Game_Party,
+): boolean {
+  const actor = party.actors[0];
+  if (!actor) {
+    return false;
+  }
+  const target = troop.enemies.find((enemy) => enemy.id === 162 && enemy.dead);
+  if (!target) {
+    return false;
+  }
+  actor.haveNewHome = true;
+  actor.roomLevel = 1;
+  return true;
 }

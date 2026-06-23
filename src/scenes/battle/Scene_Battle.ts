@@ -45,6 +45,7 @@ interface SwordTextData {
   sword_fail?: string;
   sword_win?: string;
   sword_no_match?: unknown;
+  win_shan_king?: string;
 }
 
 interface SwordWeaponData {
@@ -343,6 +344,13 @@ export class Scene_Battle extends Scene {
       this._showReward(result.tanRewardText);
       return;
     }
+    if (result.newHomeWon) {
+      this._showReward(this._swordText(
+        'win_shan_king',
+        '山大王跪地求饶，愿意让出山谷作为你的住所，并为你当管家。',
+      ));
+      return;
+    }
     this._returnToMap();
   }
 
@@ -352,7 +360,8 @@ export class Scene_Battle extends Scene {
     if (this._statusWindow) {
       this._statusWindow.visible = false;
     }
-    this._resultWindow?.set_text(text);
+    const [line1, line2] = splitHelpText(text);
+    this._resultWindow?.set_text(line1, line2);
     if (this._resultWindow) {
       this._resultWindow.visible = true;
     }

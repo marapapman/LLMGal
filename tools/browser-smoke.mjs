@@ -195,6 +195,7 @@ async function appState(cdp) {
 			const confirmWindow = scene?._confirmWindow ?? null;
 			const gameWindow = scene?._gameWindow ?? null;
 			const swordWindow = scene?._swordWindow ?? null;
+			const stepWindow = scene?._stepWindow ?? null;
 			const helpText = helpWindow == null
 				? null
 				: [helpWindow.text ?? "", helpWindow.text2 ?? ""]
@@ -257,6 +258,7 @@ async function appState(cdp) {
 				confirmWindowVisible: confirmWindow?.visible ?? false,
 				gameWindowVisible: gameWindow?.visible ?? false,
 				swordWindowVisible: swordWindow?.visible ?? false,
+				stepWindowVisible: stepWindow?.visible ?? false,
 				statusText: scene?.statusWindow?.contents?.textOps
 					?.map?.((op) => op.text)
 					?.join?.("\\n") ?? null,
@@ -915,6 +917,148 @@ async function run() {
 				: null;
 		}, "Non-NPC Peach Blossom Valley event did not return to the home valley");
 		await screenshot(cdp, "04q6-non-npc-new-home-map");
+
+		await evaluate(
+			cdp,
+			`(() => {
+				const actors = [
+					globalThis.__game_actor,
+					globalThis.__game_party?.actors?.[0],
+					globalThis.__game_actors?.get?.(1),
+				].filter((entry, index, list) => entry && list.indexOf(entry) === index);
+				if (actors.length === 0) throw new Error("game actor is not initialized");
+				for (const actor of actors) {
+					actor.haveNewHome = false;
+					actor.roomLevel = 0;
+				}
+				return true;
+			})()`,
+		);
+		await callGameEvent(cdp, 15, 0, 1);
+		state = await waitFor(async () => {
+			const next = await appState(cdp);
+			return next.sceneName === "Scene_Event" &&
+				next.talkStep === 12 &&
+				next.confirmWindowVisible === true &&
+				String(next.helpText ?? "").includes("桃花源山")
+				? next
+				: null;
+		}, "Non-NPC first Peach Blossom Valley event did not show the climb prompt");
+		await evaluate(
+			cdp,
+			`(() => {
+				const scene = globalThis.__scene_registry?.$scene;
+				if (scene?.sceneName !== "Scene_Event") {
+					throw new Error("Peach Blossom Valley Scene_Event is not active");
+				}
+				const rolls = [
+					0.99,
+					0.5, 0.5,
+					0.5, 0.5,
+					0.5, 0.5,
+					0.5, 0.5,
+					0.5, 0.5,
+				];
+				scene._rng = () => rolls.length > 0 ? rolls.shift() : 0.5;
+				return true;
+			})()`,
+		);
+		await injectKeyWithTicks(cdp, "Enter", 1, 3);
+		state = await waitFor(async () => {
+			const next = await appState(cdp);
+			return next.sceneName === "Scene_Event" &&
+				next.talkStep === 8 &&
+				String(next.helpText ?? "").includes("山顶")
+				? next
+				: null;
+		}, "Non-NPC first Peach Blossom Valley event did not reach the mountain top");
+		await screenshot(cdp, "04q7-non-npc-first-new-home-top");
+		await injectKeyWithTicks(cdp, "Enter", 1, 3);
+		state = await waitFor(async () => {
+			const next = await appState(cdp);
+			return next.sceneName === "Scene_Event" &&
+				next.talkStep === 13 &&
+				next.stepWindowVisible === true &&
+				String(next.helpText ?? "").includes("出口")
+				? next
+				: null;
+		}, "Non-NPC first Peach Blossom Valley event did not show direction choices");
+		await screenshot(cdp, "04q8-non-npc-first-new-home-direction");
+		for (let step = 0; step < 5; step += 1) {
+			await injectKeyWithTicks(cdp, "Enter", 1, 3);
+			if (step < 4) {
+				state = await waitFor(async () => {
+					const next = await appState(cdp);
+					return next.sceneName === "Scene_Event" &&
+						String(next.helpText ?? "").includes("脚印")
+						? next
+						: null;
+				}, `Non-NPC first Peach Blossom Valley step ${step + 1} did not advance`);
+				if (step === 0) {
+					await screenshot(cdp, "04q9-non-npc-first-new-home-step");
+				}
+				await injectKeyWithTicks(cdp, "Enter", 1, 3);
+				await waitFor(async () => {
+					const next = await appState(cdp);
+					return next.sceneName === "Scene_Event" &&
+						next.talkStep === 13 &&
+						next.stepWindowVisible === true
+						? next
+						: null;
+				}, `Non-NPC first Peach Blossom Valley direction menu ${step + 2} did not return`);
+			}
+		}
+		state = await waitFor(async () => {
+			const next = await appState(cdp);
+			return next.sceneName === "Scene_Event" &&
+				String(next.helpText ?? "").includes("山谷")
+				? next
+				: null;
+		}, "Non-NPC first Peach Blossom Valley event did not find the valley");
+		await screenshot(cdp, "04q10-non-npc-first-new-home-valley");
+		await injectKeyWithTicks(cdp, "Enter", 1, 3);
+		state = await waitFor(async () => {
+			const next = await appState(cdp);
+			return next.sceneName === "Scene_Event" &&
+				String(next.helpText ?? "").includes("兔崽子")
+				? next
+				: null;
+		}, "Non-NPC first Peach Blossom Valley event did not show the mountain king text");
+		await screenshot(cdp, "04q11-non-npc-first-new-home-king");
+		await injectKeyWithTicks(cdp, "Enter", 1, 3);
+		state = await waitForSceneWithTicks(
+			cdp,
+			"Scene_Battle",
+			"Non-NPC first Peach Blossom Valley event did not start the mountain king battle",
+		);
+		assert(
+			state.battleEnemyIds.includes(162),
+			"Mountain king battle did not include enemy 162",
+		);
+		await screenshot(cdp, "04q12-non-npc-first-new-home-battle");
+		await evaluate(
+			cdp,
+			`(() => {
+				const scene = globalThis.__scene_registry?.$scene;
+				if (!scene?.troop?.enemies) throw new Error("mountain king troop is not initialized");
+				for (const enemy of scene.troop.enemies) enemy.hp = 0;
+				return true;
+			})()`,
+		);
+		await injectKeyWithTicks(cdp, "Enter", 1, 5);
+		state = await waitForStateWithTicks(cdp, async () => {
+			const next = await appState(cdp);
+			return next.sceneName === "Scene_Battle" &&
+				next.battlePhase === "reward" &&
+				next.haveNewHome === true &&
+				next.roomLevel === 1 &&
+				String(next.helpText ?? "").includes("山大王跪地求饶")
+				? next
+				: null;
+		}, "Mountain king victory did not grant Peach Blossom Valley");
+		await screenshot(cdp, "04q13-non-npc-first-new-home-reward");
+		await injectKeyWithTicks(cdp, "Enter", 1, 5);
+		await waitForScene(cdp, "Scene_Map", "Mountain king reward did not return to the map");
 
 		await evaluate(
 			cdp,
