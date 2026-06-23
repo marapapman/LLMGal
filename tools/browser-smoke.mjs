@@ -214,6 +214,7 @@ async function appState(cdp) {
 				classId: actor?.classId ?? null,
 				kungfu11Level: actor?.getKungfuLevel?.(11) ?? null,
 				sceneNpcId: scene?.npcId ?? null,
+				helpText: scene?.helpWindow?.text ?? null,
 				battlePhase: scene?.phase ?? null,
 				battleEnemyIds: scene?.troop?.enemies?.map?.((enemy) => enemy.id) ?? [],
 				marryStep: scene?.marryStep ?? null,
@@ -532,9 +533,61 @@ async function run() {
 		await evaluate(
 			cdp,
 			`(() => {
+				globalThis.__game_task.findType = 1;
+				globalThis.__game_task.findId = 1;
+				globalThis.__game_task.findName = "烤鸡腿";
+				globalThis.__game_task.findTime = -1300;
+				globalThis.__game_task.findReward = 77;
+				globalThis.__game_task.finishFlag = false;
+				globalThis.__game_party.gainItem(1, 1);
+				return true;
+			})()`,
+		);
+		await callSceneEvent(cdp, 10);
+		await screenshot(cdp, "17b-scene-event-expired-find-task");
+		await press(cdp, "Enter");
+		state = await waitFor(async () => {
+			const next = await appState(cdp);
+			return next.sceneName === "Scene_Event" && next.talkStep === 4
+				? next
+				: null;
+		}, "Scene_Event expired find-task prompt did not open");
+		await press(cdp, "Enter");
+		state = await waitFor(async () => {
+			const next = await appState(cdp);
+			return next.sceneName === "Scene_Event" &&
+				next.talkStep === 3 &&
+				next.taskGuReward === 0 &&
+				next.taskFinishFlag === true &&
+				next.item1Count === 0
+				? next
+				: null;
+		}, "Scene_Event expired find task did not clear the reward");
+		await screenshot(cdp, "17c-scene-event-expired-find-task-complete");
+		await press(cdp, "Enter");
+		await waitForScene(cdp, "Scene_Map", "Scene_Event expired find task did not return to the map");
+		await callSceneEvent(cdp, 31);
+		await press(cdp, "Enter");
+		state = await waitFor(async () => {
+			const next = await appState(cdp);
+			return next.sceneName === "Scene_Event" &&
+				next.talkStep === 3 &&
+				next.taskFinishFlag === false &&
+				String(next.helpText ?? "").includes("0 点")
+				? next
+				: null;
+		}, "Scene_Event expired Gu Yanwu reward did not show zero reward text");
+		await screenshot(cdp, "17d-scene-event-expired-gu-yanwu-reward");
+		await press(cdp, "Enter");
+		await waitForScene(cdp, "Scene_Map", "Scene_Event expired Gu Yanwu reward did not return to the map");
+
+		await evaluate(
+			cdp,
+			`(() => {
 				const actors = [...new Set([
 					globalThis.__game_actor,
 					globalThis.__game_party?.actors?.[0],
+					globalThis.__game_actors?.get?.(1),
 				].filter(Boolean))];
 				if (actors.length === 0) throw new Error("game actor is not initialized");
 				for (const actor of actors) {
@@ -680,6 +733,7 @@ async function run() {
 				const actors = [...new Set([
 					globalThis.__game_actor,
 					globalThis.__game_party?.actors?.[0],
+					globalThis.__game_actors?.get?.(1),
 				].filter(Boolean))];
 				if (actors.length === 0) throw new Error("game actor is not initialized");
 				for (const actor of actors) {

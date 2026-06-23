@@ -24,6 +24,9 @@ export interface RewardResult {
 	exp: number;
 	pot: number;
 	money: number;
+	showExp: boolean;
+	showPot: boolean;
+	showMoney: boolean;
 }
 
 export interface GameTaskOptions {
@@ -65,6 +68,7 @@ export interface GameTaskState {
 
 const DEFAULT_WANTED_COOLDOWN = 300;
 const DEFAULT_STONE_COOLDOWN = 180;
+const TASK_REWARD_GRACE_SECONDS = 1200;
 
 function clampRandom(value: number): number {
 	if (!Number.isFinite(value)) {
@@ -267,11 +271,23 @@ export class Game_Task {
 			exp: Math.max(0, Math.floor(exp)),
 			pot: Math.max(0, Math.floor(pot)),
 			money: Math.max(0, Math.floor(money)),
+			showExp: exp >= 0,
+			showPot: pot >= 0,
+			showMoney: money >= 0,
 		};
 		this.gainExp(result.exp);
 		this.gainPot(result.pot);
 		this._party.gainGold(result.money);
 		return result;
+	}
+
+	completeTask(type: TaskKind): number {
+		const [deadline, reward] = this._taskDeadlineAndReward(type);
+		this.guReward = this._now() - deadline >= TASK_REWARD_GRACE_SECONDS
+			? 0
+			: reward;
+		this.finishFlag = true;
+		return this.guReward;
 	}
 
 	taskReward(): RewardResult {
@@ -399,6 +415,17 @@ export class Game_Task {
 			reward = Math.min(reward, 200);
 		}
 		return Math.floor(reward);
+	}
+
+	private _taskDeadlineAndReward(type: TaskKind): readonly [number, number] {
+		switch (type) {
+			case 1:
+				return [this.visitTime, this.visitReward];
+			case 2:
+				return [this.findTime, this.findReward];
+			case 3:
+				return [this.killTime, this.killReward];
+		}
 	}
 
 	private _randomInt(max: number): number {

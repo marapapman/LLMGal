@@ -89,7 +89,6 @@ export function applyTaskKillResult(
   actor.taskKill += 1;
   task.markNpcKilled(target.id);
   task.killId = -1;
-  task.guReward = task.killReward;
-  task.finishFlag = true;
+  task.completeTask(3);
   return target.id;
 }

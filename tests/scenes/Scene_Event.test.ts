@@ -370,6 +370,35 @@ describe("Scene_Event", () => {
 		expect(scene.helpWindow.text).toContain("你完成了任务");
 	});
 
+	it("clears old woman find-item rewards when the task is more than 20 minutes late", () => {
+		const actor = $game_actors.get(1);
+		if (!actor) throw new Error("actor 1 not found");
+		$game_party.addActor(1);
+		$game_task.findType = 1;
+		$game_task.findId = 1;
+		$game_task.findName = "烤鸡腿";
+		$game_task.findTime = -300;
+		$game_task.findReward = 123;
+		$game_party.gainItem(1, 1);
+
+		const registry = new SceneRegistry(new Graphics(), $input);
+		const scene = new Scene_Event({
+			npcId: 10,
+			input: $input,
+			registry,
+			actor,
+			party: $game_party,
+		});
+		registry.$scene = scene;
+		registry.tick();
+
+		tap(registry);
+		tap(registry);
+
+		expect($game_task.guReward).toBe(0);
+		expect($game_task.finishFlag).toBe(true);
+	});
+
 	it("claims completed task rewards from Gu Yanwu talk", () => {
 		const actor = $game_actors.get(1);
 		if (!actor) throw new Error("actor 1 not found");
@@ -396,6 +425,30 @@ describe("Scene_Event", () => {
 		expect(scene.talkStep).toBe(3);
 		expect(scene.helpWindow.text).toContain("你被奖励了");
 		expect(scene.helpWindow.text).toContain("100 点实战经验");
+	});
+
+	it("shows zero reward text for expired Gu Yanwu rewards", () => {
+		const actor = $game_actors.get(1);
+		if (!actor) throw new Error("actor 1 not found");
+		$game_party.addActor(1);
+		$game_task.finishFlag = true;
+		$game_task.guReward = 0;
+
+		const registry = new SceneRegistry(new Graphics(), $input);
+		const scene = new Scene_Event({
+			npcId: 31,
+			input: $input,
+			registry,
+			actor,
+			party: $game_party,
+		});
+		registry.$scene = scene;
+		registry.tick();
+
+		tap(registry);
+
+		expect($game_task.finishFlag).toBe(false);
+		expect(scene.helpWindow.text).toContain("0 点实战经验");
 	});
 
 	it("rejects Ping Yizhi kill tasks for a good actor", () => {

@@ -480,8 +480,7 @@ export class Scene_Event extends Scene {
 			}
 			if (task.visitId === -1) {
 				task.visitId = 0;
-				task.guReward = task.visitReward;
-				task.finishFlag = true;
+				task.completeTask(1);
 				return GMUD_TEXT.finish_task_text ?? "你完成了任务，去顾炎武处领赏吧。";
 			}
 			return this._setNewTask(1, 0, "请速去拜见name！");
@@ -504,8 +503,7 @@ export class Scene_Event extends Scene {
 			}
 			if (task.killId === -1) {
 				task.killId = 0;
-				task.guReward = task.killReward;
-				task.finishFlag = true;
+				task.completeTask(3);
 				return GMUD_TEXT.finish_task_text ?? "你完成了任务，去顾炎武处领赏吧。";
 			}
 			return this._setNewTask(3, 2, "老夫夜观天象，name阳寿已尽，你去解决他！");
@@ -537,13 +535,13 @@ export class Scene_Event extends Scene {
 
 	private _rewardText(reward: RewardResult): string {
 		let text = GMUD_TEXT.reward_text ?? "你被奖励了：";
-		if (reward.exp > 0) {
+		if (reward.showExp) {
 			text += GMUD_TEXT.reward_exp_text ?? " exp 点实战经验";
 		}
-		if (reward.pot > 0) {
+		if (reward.showPot) {
 			text += GMUD_TEXT.reward_pot_text ?? " pot 点潜能";
 		}
-		if (reward.money > 0) {
+		if (reward.showMoney) {
 			text += GMUD_TEXT.reward_money_text ?? " money 金钱";
 		}
 		return text
@@ -594,8 +592,7 @@ export class Scene_Event extends Scene {
 		this._gainQuestItem(this._party ?? $game_party, task.findType, task.findId, -1);
 		task.findType = 0;
 		task.findId = 0;
-		task.guReward = task.findReward;
-		task.finishFlag = true;
+		task.completeTask(2);
 	}
 
 	private _taskItemNumber(type: TaskTargetType, id: number): number {

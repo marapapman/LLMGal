@@ -35,9 +35,10 @@
 | P24 | Scene_Event 交谈/隐藏任务第一阶段 | ✅ 第一阶段完成 | 0c623e6 |
 | P25 | Scene_Event 中年妇人找物任务确认 | ✅ 第一阶段完成 | 8572974 |
 | P26 | Scene_Event 顾炎武领奖入口 | ✅ 第一阶段完成 | 6ae59c5 |
-| P27 | Scene_Event 平一指击杀任务与战斗回写 | ✅ 第一阶段完成 | 本轮提交 |
+| P27 | Scene_Event 平一指击杀任务与战斗回写 | ✅ 第一阶段完成 | 3868448 |
+| P28 | 三大任务超时奖励清零与 0 奖励文本 | ✅ 第一阶段完成 | 本轮提交 |
 
-验收现状：`npm test` 444/444 通过；`npm run build` 干净；`npm run export` 产出 96 data + 69 地图 + manifest；`npm run verify:browser-smoke -- <url>` 已在 dev server 与 production preview 各跑通（新游戏/创建/地图/商店购买/Scene_Event 交易/交谈/隐藏任务交换/中年妇人找物确认/顾炎武领奖/平一指发击杀任务/目标 NPC 战斗/战斗结果回写/拜师/夫妻传授取消/菜单/装备/任务状态/武功潜能状态存档/继续）；当前 `package.json` 未配置覆盖率脚本，本轮未重跑 c8，最近一次记录为约 90.63% statements / 76.74% branches。
+验收现状：`npm test` 447/447 通过；`npm run build` 干净；`npm run export` 产出 96 data + 69 地图 + manifest；`npm run verify:browser-smoke -- <url>` 已在 dev server 与 production preview 各跑通（新游戏/创建/地图/商店购买/Scene_Event 交易/交谈/隐藏任务交换/中年妇人找物确认/顾炎武领奖/过期找物任务奖励清零/0 奖励文本/平一指发击杀任务/目标 NPC 战斗/战斗结果回写/拜师/夫妻传授取消/菜单/装备/任务状态/武功潜能状态存档/继续）；当前 `package.json` 未配置覆盖率脚本，本轮未重跑 c8，最近一次记录为约 90.63% statements / 76.74% branches。
 
 ---
 
@@ -861,7 +862,7 @@ project-scaffold (无依赖，最先)
 
 - [x] 平一指击杀任务与战斗结果回写
 - [ ] 通缉犯动态事件、奖励 UI 与真实地图 NPC 事件链路
-- [ ] 任务超时奖励清零与更多奖励文本分支补测
+- [x] 任务超时奖励清零与更多奖励文本分支补测
 
 ---
 
@@ -892,7 +893,34 @@ project-scaffold (无依赖，最先)
 **后续范围**：
 
 - [ ] 通缉犯动态事件、奖励 UI 与真实地图 NPC 事件链路
-- [ ] 任务超时奖励清零与更多奖励文本分支补测
+- [x] 任务超时奖励清零与更多奖励文本分支补测
+- [ ] 坛任务/铸剑挑战奖励分支与战斗结算继续补齐
+
+---
+
+# P28：三大任务超时奖励清零与 0 奖励文本 ✅
+
+参考：`RMXP-Hero/Script/084 - Scene_Event 4.rb` 的 `task_finish`，以及 `028 - Game_Task.rb` 的 `give_reward`。
+
+**已实现**：
+
+- [x] `Game_Task.completeTask(type)` 统一结算拜访/找物/击杀三大任务，完成时间超过任务允许时间 1200 秒时将 `guReward` 清为 0
+- [x] 找物确认、拜访回报、平一指击杀回写统一调用 `completeTask()`，避免各分支各自复制奖励逻辑
+- [x] `RewardResult` 增加 `showExp/showPot/showMoney`，对齐 Ruby “参数小于 0 才隐藏文本”的语义，0 奖励会显示 `0 点...`
+- [x] 浏览器 smoke 增加过期找物任务路径：完成过期任务、顾炎武领奖、断言页面文本包含 `0 点`
+
+**验收**：
+
+- [x] `npm test -- Game_Task Scene_Event battle/result Scene_Battle` 通过（40/40）
+- [x] `npm run build` 通过
+- [x] `npm test` 通过（447/447）
+- [x] `npm run verify:browser-smoke -- http://127.0.0.1:5173/` 通过（dev）
+- [x] `npm run verify:browser-smoke -- http://127.0.0.1:4173/` 通过（production preview）
+- [x] 人工查看 `/tmp/llmgal-browser-smoke-preview-p28-r2/17d-scene-event-expired-gu-yanwu-reward.png`，确认显示 `你被奖励了： 0 点实战经验`
+
+**后续范围**：
+
+- [ ] 通缉犯动态事件、奖励 UI 与真实地图 NPC 事件链路
 - [ ] 坛任务/铸剑挑战奖励分支与战斗结算继续补齐
 
 ---
@@ -929,6 +957,7 @@ project-scaffold (无依赖，最先)
 - [x] Scene_Event 顾炎武领奖入口
 - [x] Scene_Event 平一指击杀任务与战斗结果回写
 - [x] 生产态稳定场景名与战斗可视层 smoke 回归
+- [x] 三大任务超时奖励清零与 0 奖励文本
 - [ ] 任务系统后续（通缉犯动态事件、NPC 对话事件链路、坛任务/铸剑奖励 UI）
 - [ ] 武功/学艺后续（Scene_Event 夫妻联机完整协议、技能装备/战斗联动、学艺地图背景/帧率对齐）
 - [ ] 覆盖率继续补强（优先：Game_Character 剩余移动路线分支、Game_Event、Scene_Skill、Scene_Item）

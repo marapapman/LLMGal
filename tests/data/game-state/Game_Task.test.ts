@@ -72,7 +72,10 @@ describe("Game_Task", () => {
 
 		expect(task.stoneStart).toBe(false);
 		expect(party.itemNumber(29)).toBe(0);
-		expect(reward).toEqual({ exp: 41, pot: 20, money: 0 });
+		expect(reward).toMatchObject({ exp: 41, pot: 20, money: 0 });
+		expect(reward.showExp).toBe(true);
+		expect(reward.showPot).toBe(true);
+		expect(reward.showMoney).toBe(false);
 		expect(actor.exp).toBe(1541);
 		expect(actor.pot).toBe(20);
 	});
@@ -88,6 +91,31 @@ describe("Game_Task", () => {
 		expect(task.findId).toBe(1);
 		expect(task.findName).toBe("烤鸡腿");
 		expect(task.findTime).toBe(1035);
+	});
+
+	it("keeps three-task rewards inside the 20-minute grace window and clears expired rewards", () => {
+		let now = 2199;
+		const timedTask = new Game_Task(
+			fixture.actor,
+			fixture.party,
+			fixture.taskData,
+			{ rng: () => 0, now: () => now },
+		);
+		timedTask.visitTime = 1000;
+		timedTask.visitReward = 90;
+		timedTask.findTime = 1000;
+		timedTask.findReward = 120;
+		timedTask.killTime = 1000;
+		timedTask.killReward = 150;
+
+		expect(timedTask.completeTask(1)).toBe(90);
+		expect(timedTask.guReward).toBe(90);
+		expect(timedTask.finishFlag).toBe(true);
+
+		now = 2200;
+		expect(timedTask.completeTask(2)).toBe(0);
+		expect(timedTask.guReward).toBe(0);
+		expect(timedTask.completeTask(3)).toBe(0);
 	});
 
 	it("filters killed npc ids from visit and kill task candidates", () => {
