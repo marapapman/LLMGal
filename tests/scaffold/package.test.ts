@@ -28,5 +28,7 @@ describe('package.json', () => {
     expect(pkg.scripts.test).toBeDefined();
     expect(pkg.scripts.export).toBeDefined();
     expect(pkg.scripts.export).toBe('node tools/export-data.mjs');
+    expect(pkg.scripts['verify:title-cursor']).toBe('node tools/verify-title-cursor.mjs');
+    expect(fs.existsSync(path.join(root, 'tools/verify-title-cursor.mjs'))).toBe(true);
   });
 });
