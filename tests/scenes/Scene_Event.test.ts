@@ -9,6 +9,7 @@ import { Scene_Battle } from "../../src/scenes/battle/Scene_Battle";
 import { Scene_Shop } from "../../src/scenes/shop/Scene_Shop";
 import { SceneRegistry } from "../../src/scenes/scene-registry";
 import { Game_Actors } from "../../src/data/Game_Actors";
+import type { Game_Actor } from "../../src/data/Game_Actor";
 import { Game_Party } from "../../src/data/Game_Party";
 import { Game_System } from "../../src/data/Game_System";
 import { Game_Temp } from "../../src/data/Game_Temp";
@@ -94,6 +95,22 @@ function tap(registry: SceneRegistry, code = "Enter"): void {
 
 function helpText(scene: Scene_Event): string {
 	return [scene.helpWindow.text, scene.helpWindow.text2].join("\n");
+}
+
+function runTeacherCommand(npcId: number, actor: Game_Actor): Scene_Event {
+	const registry = new SceneRegistry(new Graphics(), $input);
+	const scene = new Scene_Event({
+		npcId,
+		input: $input,
+		registry,
+		actor,
+		party: $game_party,
+	});
+	registry.$scene = scene;
+	registry.tick();
+	scene.npcMenu.index = 3;
+	tap(registry);
+	return scene;
 }
 
 describe("Scene_Event", () => {
@@ -1321,6 +1338,71 @@ describe("Scene_Event", () => {
 		expect(actor.classId).toBe(1);
 		expect(scene.helpWindow.text).toContain("你和宝震就是师兄弟");
 		expect(scene.helpWindow.text2).toContain("向商剑鸣");
+	});
+
+	it("checks apprentice face requirements from actor runtime attributes", () => {
+		const actor = $game_actors.get(1);
+		if (!actor) throw new Error("actor 1 not found");
+		actor.gender = 1;
+		actor.classId = 0;
+		$game_party.addActor(1);
+
+		const rejected = runTeacherCommand(59, actor);
+		expect(rejected.helpWindow.text).toContain("美貌如花");
+
+		actor.restore({ baseFace: 25 });
+		const nextFailure = runTeacherCommand(59, actor);
+		expect(nextFailure.helpWindow.text).toContain("读书识字基础不够");
+	});
+
+	it("checks apprentice agility requirements from GMUD agility attributes", () => {
+		const actor = $game_actors.get(1);
+		if (!actor) throw new Error("actor 1 not found");
+		actor.classId = 0;
+		$game_party.addActor(1);
+
+		const rejected = runTeacherCommand(123, actor);
+		expect(rejected.helpWindow.text).toContain("资质似乎不宜");
+
+		actor.restore({ baseAgi: 22 });
+		const accepted = runTeacherCommand(123, actor);
+		expect(actor.teacherId).toBe(123);
+		expect(actor.classId).toBe(6);
+		expect(accepted.helpWindow.text).toContain("跟著我勤加练习");
+	});
+
+	it("checks apprentice constitution requirements from GMUD bon attributes", () => {
+		const actor = $game_actors.get(1);
+		if (!actor) throw new Error("actor 1 not found");
+		actor.classId = 0;
+		actor.gainMaxSp(1200);
+		$game_party.addActor(1);
+
+		const rejected = runTeacherCommand(111, actor);
+		expect(rejected.helpWindow.text).toContain("根骨太差");
+
+		actor.restore({ baseBon: 32 });
+		const accepted = runTeacherCommand(111, actor);
+		expect(actor.teacherId).toBe(111);
+		expect(actor.classId).toBe(6);
+		expect(accepted.helpWindow.text).toContain("很好，你多加努力");
+	});
+
+	it("checks apprentice magic power requirements from actor maxmp", () => {
+		const actor = $game_actors.get(1);
+		if (!actor) throw new Error("actor 1 not found");
+		actor.classId = 0;
+		actor.restore({ baseInt: 40 });
+		$game_party.addActor(1);
+
+		const rejected = runTeacherCommand(144, actor);
+		expect(rejected.helpWindow.text).toContain("法力修为不足");
+
+		actor.gainMaxMp(1500);
+		const accepted = runTeacherCommand(144, actor);
+		expect(actor.teacherId).toBe(144);
+		expect(actor.classId).toBe(8);
+		expect(accepted.helpWindow.text).toContain("茅山功夫法力无边");
 	});
 
 	it("rejects apprentice command when actor already has another school", () => {

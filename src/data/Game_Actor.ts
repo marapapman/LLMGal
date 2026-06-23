@@ -14,6 +14,8 @@ export interface EquipItem {
 	str_plus?: number;
 	agi_plus?: number;
 	int_plus?: number;
+	bon_plus?: number;
+	fac_plus?: number;
 	dex_plus?: number;
 	type?: number;
 }
@@ -40,6 +42,14 @@ export interface ActorData {
 	parameters?: number[][];
 	weapon_id?: number;
 	gender?: number;
+	base_str?: number;
+	base_agi?: number;
+	base_int?: number;
+	base_bon?: number;
+	base_fac?: number;
+	base_luc?: number;
+	mp?: number;
+	maxmp?: number;
 	skills?: number[];
 }
 
@@ -128,9 +138,15 @@ export class Game_Actor extends Game_Battler {
 	private _level: number;
 	private _exp: number;
 	private _pot = 0;
+	private _baseStr = 20;
+	private _baseAgi = 20;
 	private _baseInt = 20;
+	private _baseBon = 20;
+	private _baseFace = 20;
 	private _baseLuck = 20;
 	private _maxspBonus = 0;
+	private _mp = 0;
+	private _maxmp = 0;
 
 	constructor(actorData: ActorData, coreData?: unknown) {
 		const init: BattlerInit = {};
@@ -145,6 +161,14 @@ export class Game_Actor extends Game_Battler {
 		this.classId = 0;
 		this.teacherId = 0;
 		this.gender = actorData.gender ?? 0;
+		this._baseStr = actorData.base_str ?? this._baseStr;
+		this._baseAgi = actorData.base_agi ?? this._baseAgi;
+		this._baseInt = actorData.base_int ?? this._baseInt;
+		this._baseBon = actorData.base_bon ?? this._baseBon;
+		this._baseFace = actorData.base_fac ?? this._baseFace;
+		this._baseLuck = actorData.base_luc ?? this._baseLuck;
+		this._maxmp = actorData.maxmp ?? this._maxmp;
+		this._mp = actorData.mp ?? this._maxmp;
 
 		this._parameters = actorData.parameters?.length
 			? actorData.parameters
@@ -180,8 +204,44 @@ export class Game_Actor extends Game_Battler {
 		return this._pot;
 	}
 
+	get baseStr(): number {
+		return this._baseStr;
+	}
+
+	get baseAgi(): number {
+		return this._baseAgi;
+	}
+
+	get baseInt(): number {
+		return this._baseInt;
+	}
+
+	get baseBon(): number {
+		return this._baseBon;
+	}
+
+	get baseFace(): number {
+		return this._baseFace;
+	}
+
+	get strength(): number {
+		return this.ability(this._baseStr, 2, "str_plus");
+	}
+
+	get naturalAgi(): number {
+		return this.ability(this._baseAgi, 9, "agi_plus");
+	}
+
 	get intelligence(): number {
-		return this._baseInt + this.equipParam("int_plus");
+		return this.ability(this._baseInt, 11, "int_plus");
+	}
+
+	get bon(): number {
+		return this.ability(this._baseBon, 1, "bon_plus");
+	}
+
+	get face(): number {
+		return this.ability(this._baseFace, 22, "fac_plus");
 	}
 
 	get luck(): number {
@@ -194,6 +254,10 @@ export class Game_Actor extends Game_Battler {
 
 	get maxsp(): number {
 		return this._maxsp;
+	}
+
+	get maxmp(): number {
+		return this._maxmp;
 	}
 
 	get hp(): number {
@@ -210,6 +274,14 @@ export class Game_Actor extends Game_Battler {
 
 	set sp(value: number) {
 		this._sp = Math.max(0, Math.min(value, this._maxsp));
+	}
+
+	get mp(): number {
+		return this._mp;
+	}
+
+	set mp(value: number) {
+		this._mp = Math.max(0, Math.min(value, this._maxmp));
 	}
 
 	get mdef(): number {
@@ -274,6 +346,15 @@ export class Game_Actor extends Game_Battler {
 		this._maxspBonus = Math.max(0, this._maxspBonus + value);
 		this._maxsp = Math.max(0, this._maxsp + value);
 		this._sp = Math.max(0, Math.min(this._sp + Math.max(0, value), this._maxsp));
+	}
+
+	gainMaxMp(amount: number): void {
+		const value = Math.floor(amount);
+		if (!Number.isFinite(value) || value === 0) {
+			return;
+		}
+		this._maxmp = Math.max(0, this._maxmp + value);
+		this._mp = Math.max(0, Math.min(this._mp + Math.max(0, value), this._maxmp));
 	}
 
 	gainPot(amount: number): void {
@@ -477,7 +558,15 @@ export class Game_Actor extends Game_Battler {
 			level: this._level,
 			exp: this._exp,
 			pot: this._pot,
+			baseStr: this._baseStr,
+			baseAgi: this._baseAgi,
+			baseInt: this._baseInt,
+			baseBon: this._baseBon,
+			baseFace: this._baseFace,
+			baseLuck: this._baseLuck,
 			maxspBonus: this._maxspBonus,
+			mp: this._mp,
+			maxmp: this._maxmp,
 			hp: this._hp,
 			sp: this._sp,
 			equips: this._equips,
@@ -554,14 +643,39 @@ export class Game_Actor extends Game_Battler {
 		this._level = (record.level as number) ?? this._level;
 		this._exp = (record.exp as number) ?? this._exp;
 		this._pot = (record.pot as number) ?? this._pot;
+		this._baseStr =
+			parseNonNegativeInteger(record.baseStr ?? record.base_str) ??
+			this._baseStr;
+		this._baseAgi =
+			parseNonNegativeInteger(record.baseAgi ?? record.base_agi) ??
+			this._baseAgi;
+		this._baseInt =
+			parseNonNegativeInteger(record.baseInt ?? record.base_int) ??
+			this._baseInt;
+		this._baseBon =
+			parseNonNegativeInteger(record.baseBon ?? record.base_bon) ??
+			this._baseBon;
+		this._baseFace =
+			parseNonNegativeInteger(record.baseFace ?? record.base_fac) ??
+			this._baseFace;
+		this._baseLuck =
+			parseNonNegativeInteger(record.baseLuck ?? record.base_luc) ??
+			this._baseLuck;
 		this._maxspBonus =
 			parseNonNegativeInteger(record.maxspBonus ?? record.maxsp_bonus) ??
 			this._maxspBonus;
-		this._equips.splice(
-			0,
-			this._equips.length,
-			...((record.equips as (EquipItem | null)[] | undefined) ?? []),
-		);
+		this._maxmp =
+			parseNonNegativeInteger(record.maxmp ?? record.max_mp) ??
+			this._maxmp;
+		if (Array.isArray(record.equips)) {
+			const equips = record.equips
+				.slice(0, this._equips.length)
+				.map((item) => item ?? null) as (EquipItem | null)[];
+			while (equips.length < this._equips.length) {
+				equips.push(null);
+			}
+			this._equips.splice(0, this._equips.length, ...equips);
+		}
 		this._skills.splice(
 			0,
 			this._skills.length,
@@ -593,6 +707,10 @@ export class Game_Actor extends Game_Battler {
 		this.refreshParams();
 		this._hp = (record.hp as number) ?? this._maxhp;
 		this._sp = (record.sp as number) ?? this._maxsp;
+		this._mp = Math.max(0, Math.min(
+			parseNonNegativeInteger(record.mp) ?? this._maxmp,
+			this._maxmp,
+		));
 	}
 
 	private refreshParams(): void {
@@ -615,6 +733,15 @@ export class Game_Actor extends Game_Battler {
 		return this._equips.reduce(
 			(sum, item) => sum + (Number(item?.[key]) || 0),
 			0,
+		);
+	}
+
+	private ability(baseValue: number, kungfuId: number, equipKey: keyof EquipItem): number {
+		return Math.min(
+			255,
+			baseValue +
+				Math.floor(this.getKungfuLevel(kungfuId) / 10) +
+				this.equipParam(equipKey),
 		);
 	}
 }

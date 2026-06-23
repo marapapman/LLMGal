@@ -56,6 +56,58 @@ describe("Game_Actor", () => {
 		expect(actor.agi).toBe(55);
 	});
 
+	it("tracks GMUD attributes, magic power and derived ability checks", () => {
+		const actor = new Game_Actor(actorOne);
+		actor.restore({
+			baseStr: 30,
+			baseAgi: 21,
+			baseInt: 18,
+			baseBon: 31,
+			baseFace: 24,
+			baseLuck: 19,
+			maxmp: 1000,
+			mp: 800,
+		});
+		actor.learnKungfu(1, 10);
+		actor.learnKungfu(2, 20);
+		actor.learnKungfu(9, 10);
+		actor.learnKungfu(11, 30);
+		actor.learnKungfu(22, 20);
+		actor.equip(0, {
+			id: 1,
+			str_plus: 3,
+			agi_plus: 2,
+			int_plus: 4,
+			bon_plus: 2,
+			fac_plus: 5,
+		});
+
+		expect(actor.baseStr).toBe(30);
+		expect(actor.baseAgi).toBe(21);
+		expect(actor.baseInt).toBe(18);
+		expect(actor.baseBon).toBe(31);
+		expect(actor.baseFace).toBe(24);
+		expect(actor.strength).toBe(35);
+		expect(actor.naturalAgi).toBe(24);
+		expect(actor.intelligence).toBe(25);
+		expect(actor.bon).toBe(34);
+		expect(actor.face).toBe(31);
+		expect(actor.luck).toBe(19);
+		expect(actor.maxmp).toBe(1000);
+		expect(actor.mp).toBe(800);
+
+		const restored = new Game_Actor(actorOne);
+		restored.restore(actor.toJSON());
+
+		expect(restored.strength).toBe(35);
+		expect(restored.naturalAgi).toBe(24);
+		expect(restored.intelligence).toBe(25);
+		expect(restored.bon).toBe(34);
+		expect(restored.face).toBe(31);
+		expect(restored.maxmp).toBe(1000);
+		expect(restored.mp).toBe(800);
+	});
+
 	it("equips a weapon by type into slot 0", () => {
 		const actor = new Game_Actor(actorOne);
 		const weapon: EquipItem = { id: 1, name: "木剑", atk: 10, str_plus: 2 };

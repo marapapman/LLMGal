@@ -2589,12 +2589,26 @@ export class Scene_Event extends Scene {
 				return actor.gender === requirement;
 			case -2:
 				return actor.maxsp >= requirement;
+			case -3:
+				return this._compareRequirement(actor.face, requirement);
+			case -4:
+				return this._compareRequirement(actor.strength, requirement);
 			case -5:
-			case -9:
-				return this._compareRequirement(actor.agi, requirement);
+				return this._compareRequirement(actor.naturalAgi, requirement);
 			case -6:
-			case -10:
 				return this._compareRequirement(actor.intelligence, requirement);
+			case -7:
+				return this._compareRequirement(actor.bon, requirement);
+			case -8:
+				return this._compareRequirement(actor.baseStr, requirement);
+			case -9:
+				return this._compareRequirement(actor.baseAgi, requirement);
+			case -10:
+				return this._compareRequirement(actor.baseInt, requirement);
+			case -11:
+				return this._compareRequirement(actor.baseBon, requirement);
+			case -12:
+				return actor.maxmp >= requirement;
 			default:
 				return false;
 		}
