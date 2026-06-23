@@ -13,7 +13,7 @@ import { Spriteset_Battle } from './Spriteset_Battle';
 
 import { Scene_Gameover } from './Scene_Gameover';
 import { Scene_Map } from '../Scene_Map';
-import { $game_map, $game_party, $game_player, $game_task } from '../../shell/globals';
+import { $game_map, $game_party, $game_player, $game_task, $game_temp } from '../../shell/globals';
 import { RPG_Enemy } from '../../data/rpg/RPG_Enemy';
 import { applyResult } from '../../systems/battle/result';
 import troopsJson from '../../../public/data/Troops.json';
@@ -243,7 +243,7 @@ export class Scene_Battle extends Scene {
   }
 
   private _startVictory(): void {
-    applyResult(this._troop, $game_party, $game_task);
+    applyResult(this._troop, $game_party, $game_task, $game_temp);
     this._registry.$scene = new Scene_Map(
       this._graphics,
       $game_map.mapId,

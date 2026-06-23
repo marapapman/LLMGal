@@ -4,12 +4,14 @@ import { Game_Enemy } from '../../../src/data/battle/Game_Enemy';
 import { Game_Party } from '../../../src/data/Game_Party';
 import { Game_Actors } from '../../../src/data/Game_Actors';
 import { Game_Task } from '../../../src/data/Game_Task';
+import { Game_Temp } from '../../../src/data/Game_Temp';
 import { RPG_Enemy } from '../../../src/data/rpg/RPG_Enemy';
 import {
   calcExp,
   calcGold,
   applyResult,
   applyTaskKillResult,
+  applyWantedResult,
 } from '../../../src/systems/battle/result';
 import actorsJson from '../../../public/data/Actors.json';
 import coreJson from '../../../public/data/GmudCore.json';
@@ -70,5 +72,31 @@ describe('battle result', () => {
     expect(task.killedNpcIds).toEqual([12]);
     expect(actor.taskKill).toBe(1);
     expect(actor.killList).toEqual([12]);
+  });
+
+  it('clears wanted badman state when the badman is defeated', () => {
+    const actors = new Game_Actors(actorsJson as never, coreJson);
+    const party = new Game_Party(actors);
+    party.addActor(1);
+    const actor = party.actors[0];
+    if (!actor) throw new Error('actor 1 not found');
+    const task = new Game_Task(actor, party);
+    const temp = new Game_Temp();
+    task.wantedPlace = 3;
+    temp.badmanPlace = 3;
+    temp.badMan = { id: 198 };
+
+    const enemy = new Game_Enemy(
+      new RPG_Enemy({ id: 198, hp: 1, maxhp: 1, exp: 0, gold: 0 }),
+    );
+    enemy.hp = 0;
+    const troop = new Game_Troop();
+    troop.enemies = [enemy];
+
+    expect(applyWantedResult(troop, party, task, temp)).toBe(true);
+    expect(actor.badmanKill).toBe(1);
+    expect(task.wantedPlace).toBe(0);
+    expect(temp.badmanPlace).toBe(0);
+    expect(temp.badMan).toBeNull();
   });
 });

@@ -2,6 +2,7 @@ import { beforeEach, describe, expect, it } from "vitest";
 import { Game_Actors } from "../../../src/data/Game_Actors";
 import { Game_Party } from "../../../src/data/Game_Party";
 import { Game_Task } from "../../../src/data/Game_Task";
+import { Game_Temp } from "../../../src/data/Game_Temp";
 import { RPG_Task, type RPG_TaskData } from "../../../src/data/rpg/RPG_Task";
 import actorsJson from "../../../public/data/Actors.json";
 import taskJson from "../../../public/data/GmudTask.json";
@@ -126,6 +127,37 @@ describe("Game_Task", () => {
 
 		expect(task.makeTaskList(1)[0][1]).toBe(125);
 		expect(task.killedNpcIds).toEqual([12]);
+	});
+
+	it("generates wanted badman data and syncs the runtime target", () => {
+		const { actor, task } = fixture;
+		const temp = new Game_Temp();
+		actor.gainExp(1000);
+		actor.learnKungfu(11, 50);
+
+		const badman = task.setBadman(temp);
+
+		expect(badman).not.toBeNull();
+		expect(task.wantedPlace).toBe(3);
+		expect(temp.badmanPlace).toBe(3);
+		expect(temp.badMan).toBe(badman);
+		expect(task.wantedName).toBe("赵梅");
+		expect(task.wantedCount).toBe(1);
+		expect(task.wantedTurn).toBe(1);
+		expect(task.wantedReward).toBe(80);
+		expect(badman?.name).toBe("赵梅");
+		expect(badman?.gender).toBe(1);
+		expect(badman?.id).toBe(198);
+		expect(badman?.exp).toBe(Math.floor(actor.exp * 0.8));
+		expect(badman?.hp).toBe(Math.floor(actor.maxhp * 0.8));
+		expect(badman?.skill_use).toEqual([12, 14, 15, 16, 14, 0]);
+		expect(badman?.skill_list[0]).toEqual([1, 40]);
+
+		task.clearWanted(temp);
+
+		expect(task.wantedPlace).toBe(0);
+		expect(temp.badmanPlace).toBe(0);
+		expect(temp.badMan).toBeNull();
 	});
 
 	it("checks hidden quest completion against inventory and bag fullness", () => {

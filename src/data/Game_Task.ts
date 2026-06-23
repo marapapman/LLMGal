@@ -10,6 +10,7 @@ import itemsJson from "../../public/data/Items.json";
 import weaponsJson from "../../public/data/Weapons.json";
 import armorsJson from "../../public/data/Armors.json";
 import enemiesJson from "../../public/data/Enemies.json";
+import gmudTextJson from "../../public/data/GmudText.json";
 
 type TaskKind = 1 | 2 | 3;
 type Rng = () => number;
@@ -18,6 +19,43 @@ type Clock = () => number;
 interface NamedData {
 	name?: string;
 	can_add?: boolean;
+}
+
+interface BadmanRuntimeTarget {
+	badMan?: unknown;
+	badmanPlace?: number;
+}
+
+interface GmudTextNameData {
+	bad_name1?: unknown;
+	bad_name2?: unknown;
+}
+
+interface WantedClassData {
+	weaponId: number;
+	skillUse: number[];
+	skillCount: number;
+	skillIds: number[];
+}
+
+export interface WantedEnemyData extends Record<string, unknown> {
+	id: number;
+	name: string;
+	gender: number;
+	exp: number;
+	hp: number;
+	maxhp: number;
+	maxsp: number;
+	atk: number;
+	pdef: number;
+	mdef: number;
+	agi: number;
+	morals: number;
+	full_hp: number;
+	weapon_id: number;
+	skill_use: number[];
+	skill_count: number;
+	skill_list: Array<readonly [number, number]>;
 }
 
 export interface RewardResult {
@@ -70,6 +108,14 @@ const DEFAULT_WANTED_COOLDOWN = 300;
 const DEFAULT_STONE_COOLDOWN = 180;
 const TASK_REWARD_GRACE_SECONDS = 1200;
 
+function defaultNow(): number {
+	const performanceNow = globalThis.performance?.now?.();
+	if (Number.isFinite(performanceNow)) {
+		return Math.floor(performanceNow / 1000);
+	}
+	return Math.floor(Date.now() / 1000);
+}
+
 function clampRandom(value: number): number {
 	if (!Number.isFinite(value)) {
 		return 0;
@@ -102,6 +148,40 @@ function dataName(
 function itemCanStack(itemId: number): boolean {
 	const data = itemsJson[itemId] as NamedData | undefined;
 	return data?.can_add ?? true;
+}
+
+function textList(value: unknown, fallback: string[]): string[] {
+	if (!Array.isArray(value)) {
+		return fallback;
+	}
+	const result = value.map((entry) => String(entry ?? "")).filter((entry) => entry.length > 0);
+	return result.length > 0 ? result : fallback;
+}
+
+function parseWantedClassData(value: unknown): WantedClassData {
+	if (!Array.isArray(value)) {
+		return {
+			weaponId: 0,
+			skillUse: [0, 0, 0, 0, 0, 0],
+			skillCount: 0,
+			skillIds: [],
+		};
+	}
+	const numbers = value.map((entry) => Number(entry));
+	const skillIds = Array.isArray(value[8])
+		? value[8]
+			.map((entry) => Number(entry))
+			.filter((entry) => Number.isFinite(entry) && entry > 0)
+			.map((entry) => Math.floor(entry))
+		: [];
+	return {
+		weaponId: Number.isFinite(numbers[0]) ? Math.floor(numbers[0]) : 0,
+		skillUse: [1, 2, 3, 4, 5, 6].map((index) =>
+			Number.isFinite(numbers[index]) ? Math.floor(numbers[index]) : 0,
+		),
+		skillCount: Number.isFinite(numbers[7]) ? Math.max(0, Math.floor(numbers[7])) : 0,
+		skillIds,
+	};
 }
 
 export class Game_Task {
@@ -151,7 +231,7 @@ export class Game_Task {
 		this._party = party;
 		this._tasks = tasks;
 		this._rng = options.rng ?? Math.random;
-		this._now = options.now ?? (() => 0);
+		this._now = options.now ?? defaultNow;
 		this._fastMode = options.fastMode ?? false;
 		this._intelligence = options.intelligence ?? 0;
 		this._luck = options.luck ?? 0;
@@ -215,6 +295,120 @@ export class Game_Task {
 
 	markNpcKilled(npcId: number): void {
 		this._killedNpcIds.add(npcId);
+	}
+
+	setBadman(runtime?: BadmanRuntimeTarget): WantedEnemyData | null {
+		if (this._tasks.badMap.length === 0) {
+			return null;
+		}
+		const placeIndex = this._randomInt(this._tasks.badMap.length);
+		this.wantedPlace = this._tasks.badMap[placeIndex] ?? 0;
+		this.wantedTime = this._now();
+
+		const textData = gmudTextJson as GmudTextNameData;
+		const familyNames = textList(textData.bad_name1, [
+			"赵",
+			"钱",
+			"孙",
+			"李",
+			"周",
+			"吴",
+			"郑",
+			"王",
+		]);
+		const givenNames = textList(textData.bad_name2, [
+			"梅",
+			"竹",
+			"兰",
+			"菊",
+			"英",
+			"雄",
+			"豪",
+			"杰",
+		]);
+		const familyName = familyNames[this._randomInt(familyNames.length)] ?? familyNames[0] ?? "";
+		const givenNameIndex = this._randomInt(givenNames.length);
+		const givenName = givenNames[givenNameIndex] ?? givenNames[0] ?? "";
+		const gender = givenNameIndex > 3 ? 0 : 1;
+		this.wantedName = `${familyName}${givenName}`;
+
+		this.wantedCount += 1;
+		if (this.wantedCount > 10) {
+			this.wantedTurn += 1;
+			this.wantedCount = 1;
+		}
+		this.wantedReward = (80 + this._randomInt(80)) *
+			(this.wantedCount + this.wantedTurn - 1);
+		if (this._fastMode) {
+			const minLevel = Math.max(1, Math.floor(this._actorMinKungfuLevel() / 3 * 2));
+			const rewardN = this._randomInt(minLevel) + this._randomInt(this._luck);
+			this.wantedReward *= 200 + (rewardN * 100) / 250;
+			this.wantedReward = Math.floor(this.wantedReward / 100);
+		}
+
+		const classId = this._randomInt(8) + 1;
+		const classData = parseWantedClassData(this._tasks.badData[classId]);
+		if (classId === 8) {
+			classData.skillUse[5] = this._randomInt(3) + 52;
+		}
+		const percent = Math.min(70 + 5 * this.wantedCount + 5 * this.wantedTurn, 125);
+		const maxhp = Math.max(1, Math.floor(this._actor.maxhp * percent / 100));
+		const maxsp = Math.max(0, Math.floor(this._actor.maxsp * percent / 100));
+		const level = Math.max(1, Math.floor(this._actorMaxKungfuLevel() * percent / 100));
+		const template = enemiesJson[198] as Record<string, unknown> | undefined;
+		const wantedData: WantedEnemyData = {
+			...(template ?? {}),
+			id: 198,
+			name: this.wantedName,
+			gender,
+			exp: Math.floor(this._actor.exp * percent / 100),
+			hp: maxhp,
+			maxhp,
+			sp: maxsp,
+			maxsp,
+			fp: maxsp,
+			maxfp: maxsp,
+			mp: classId === 8 ? maxsp : 0,
+			maxmp: classId === 8 ? maxsp : 0,
+			fp_plus: Math.floor(maxsp / 40),
+			mp_plus: classId === 8 ? Math.floor(maxsp / 40) : 0,
+			atk: this._actor.atk,
+			pdef: this._actor.pdef,
+			mdef: this._actor.mdef,
+			agi: this._actor.agi,
+			base_atk: this._actor.atk,
+			base_def: this._actor.pdef,
+			base_hit: this._actor.atk,
+			base_eva: this._actor.agi,
+			morals: 0,
+			full_hp: maxhp,
+			weapon_id: classData.weaponId,
+			skill_use: classData.skillUse,
+			skill_count: classData.skillCount,
+			skill_list: classData.skillIds.map((id) => [id, level] as const),
+		};
+		this.wantedData = wantedData;
+		if (runtime) {
+			runtime.badmanPlace = this.wantedPlace;
+			runtime.badMan = wantedData;
+		}
+		return wantedData;
+	}
+
+	clearWanted(runtime?: BadmanRuntimeTarget): void {
+		this.wantedPlace = 0;
+		if (runtime) {
+			runtime.badmanPlace = 0;
+			runtime.badMan = null;
+		}
+	}
+
+	wantedExpired(maxAgeSeconds = TASK_REWARD_GRACE_SECONDS): boolean {
+		return this.wantedPlace > 0 && this._now() - this.wantedTime >= maxAgeSeconds;
+	}
+
+	wantedCooldownReady(cooldownSeconds = DEFAULT_WANTED_COOLDOWN): boolean {
+		return this._now() - this.wantedTime >= cooldownSeconds;
 	}
 
 	setTask(type: TaskKind): string | null {
@@ -296,6 +490,10 @@ export class Game_Task {
 			return this.giveReward(this.guReward, -1, -1);
 		}
 		return this.giveReward(-1, Math.floor(this.guReward / 2), -1);
+	}
+
+	giveWantedReward(): RewardResult {
+		return this.giveReward(this.wantedReward, Math.floor(this.wantedReward / 4), -1);
 	}
 
 	checkQuest(quest: QuestTuple, inventoryFull = false): boolean {
@@ -426,6 +624,21 @@ export class Game_Task {
 			case 3:
 				return [this.killTime, this.killReward];
 		}
+	}
+
+	private _actorMaxKungfuLevel(): number {
+		return Math.max(
+			this._actor.level,
+			0,
+			...this._actor.kungfuList.map((entry) => entry.level),
+		);
+	}
+
+	private _actorMinKungfuLevel(): number {
+		if (this._actor.kungfuList.length === 0) {
+			return this._actor.level;
+		}
+		return Math.min(...this._actor.kungfuList.map((entry) => entry.level));
 	}
 
 	private _randomInt(max: number): number {

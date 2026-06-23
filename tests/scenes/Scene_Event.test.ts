@@ -451,6 +451,85 @@ describe("Scene_Event", () => {
 		expect(scene.helpWindow.text).toContain("0 点实战经验");
 	});
 
+	it("assigns a wanted badman task from catcher talk", () => {
+		const actor = $game_actors.get(1);
+		if (!actor) throw new Error("actor 1 not found");
+		actor.gainExp(1000);
+		actor.learnKungfu(11, 50);
+		$game_party.addActor(1);
+
+		const registry = new SceneRegistry(new Graphics(), $input);
+		const scene = new Scene_Event({
+			npcId: 3,
+			input: $input,
+			registry,
+			actor,
+			party: $game_party,
+		});
+		registry.$scene = scene;
+		registry.tick();
+
+		tap(registry);
+
+		expect($game_task.wantedPlace).toBe(3);
+		expect($game_temp.badmanPlace).toBe(3);
+		expect($game_temp.badMan).toEqual(expect.objectContaining({
+			id: 198,
+			name: "赵梅",
+		}));
+		expect(scene.talkStep).toBe(3);
+		expect(scene.helpWindow.text).toContain("赵梅");
+		expect(scene.helpWindow.text).toContain("平安镇西");
+	});
+
+	it("rejects wanted badman tasks when the actor is already evil", () => {
+		const actor = $game_actors.get(1);
+		if (!actor) throw new Error("actor 1 not found");
+		actor.morals = 0;
+		$game_party.addActor(1);
+
+		const registry = new SceneRegistry(new Graphics(), $input);
+		const scene = new Scene_Event({
+			npcId: 3,
+			input: $input,
+			registry,
+			actor,
+			party: $game_party,
+		});
+		registry.$scene = scene;
+		registry.tick();
+
+		tap(registry);
+
+		expect($game_task.wantedPlace).toBe(0);
+		expect(scene.helpWindow.text).toContain("通缉犯");
+	});
+
+	it("keeps the current wanted badman task before it expires", () => {
+		const actor = $game_actors.get(1);
+		if (!actor) throw new Error("actor 1 not found");
+		$game_party.addActor(1);
+		$game_task.wantedPlace = 3;
+		$game_task.wantedName = "赵梅";
+		$game_task.wantedTime = 900;
+
+		const registry = new SceneRegistry(new Graphics(), $input);
+		const scene = new Scene_Event({
+			npcId: 3,
+			input: $input,
+			registry,
+			actor,
+			party: $game_party,
+		});
+		registry.$scene = scene;
+		registry.tick();
+
+		tap(registry);
+
+		expect($game_task.wantedPlace).toBe(3);
+		expect(scene.helpWindow.text).toContain("收服赵梅");
+	});
+
 	it("rejects Ping Yizhi kill tasks for a good actor", () => {
 		const actor = $game_actors.get(1);
 		if (!actor) throw new Error("actor 1 not found");

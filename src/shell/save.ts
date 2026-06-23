@@ -94,9 +94,13 @@ export function loadGame(slot: number): boolean {
     g.switches.restore(data.switches);
     g.variables.restore(data.variables);
     g.selfSwitches.restore(data.selfSwitches);
-    g.party.restore(data.party);
     g.actors.restore(data.actors);
+    g.party.restore(data.party);
     g.task?.restore(data.task);
+    const leadActor = g.party.actors[0] ?? g.actors.get(1);
+    if (leadActor) {
+      (globalThis as Record<string, unknown>).__game_actor = leadActor;
+    }
     if (g.map) g.map.setup(data.mapId);
     if (g.player) {
       g.player.moveto(data.playerX, data.playerY);
@@ -131,8 +135,8 @@ function getGlobals() {
     switches: { toJSON(): unknown; restore(d: unknown): void };
     variables: { toJSON(): unknown; restore(d: unknown): void };
     selfSwitches: { toJSON(): unknown; restore(d: unknown): void };
-    party: { toJSON(): unknown; restore(d: unknown): void };
-    actors: { toJSON(): unknown; restore(d: unknown): void };
+    party: { actors: readonly unknown[]; toJSON(): unknown; restore(d: unknown): void };
+    actors: { get(id: number): unknown; toJSON(): unknown; restore(d: unknown): void };
     task: { toJSON(): unknown; restore(d: unknown): void } | undefined;
     map: { mapId: number; setup(id: number): void } | undefined;
     player: { x: number; y: number; direction: number; moveto(x: number, y: number): void } | undefined;

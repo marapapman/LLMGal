@@ -22,6 +22,7 @@ import weaponsJson from "../../public/data/Weapons.json";
 import armorsJson from "../../public/data/Armors.json";
 import gmudTaskJson from "../../public/data/GmudTask.json";
 import gmudTextJson from "../../public/data/GmudText.json";
+import mapInfosJson from "../../public/data/MapInfos.json";
 import {
 	$game_actor,
 	$game_map,
@@ -77,6 +78,10 @@ interface GmudTextData {
 	reward_exp_text?: string;
 	reward_pot_text?: string;
 	reward_money_text?: string;
+	you_bad_text?: string;
+	bad_undo_text?: string;
+	no_bad_task?: string;
+	give_bad_text?: string;
 }
 
 class WindowNpcStatus extends WindowBase {
@@ -108,6 +113,7 @@ export interface SceneEventOptions {
 }
 
 const COUPLE_EVENT_ID = 100000;
+const CATCHER_NPC_ID = 3;
 const DAXIA_NPC_ID = 7;
 const GU_YANWU_NPC_ID = 31;
 const DAXIA_EXP_REQUIREMENT = 200000;
@@ -358,6 +364,11 @@ export class Scene_Event extends Scene {
 			this._helpWindow?.set_text(this._rewardTalk());
 			return;
 		}
+		if (this._npcId === CATCHER_NPC_ID) {
+			this._talkStep = 3;
+			this._helpWindow?.set_text(this._arrestTalk());
+			return;
+		}
 		const taskTalk = this._taskTalk();
 		if (taskTalk != null) {
 			if (this._talkStep === 0) {
@@ -548,6 +559,44 @@ export class Scene_Event extends Scene {
 			.replace("exp", String(reward.exp))
 			.replace("pot", String(reward.pot))
 			.replace("money", String(reward.money));
+	}
+
+	private _arrestTalk(): string {
+		const actor = this._actor ?? $game_actor;
+		const task = $game_task;
+		if ((actor?.morals ?? 128) < 128) {
+			return GMUD_TEXT.you_bad_text ?? "你不是通缉犯吗？来人，给我拿下！";
+		}
+		if (!task) {
+			return GMUD_TEXT.no_bad_task ?? "多谢，奸邪暂时已经除尽了，先歇息一下吧！";
+		}
+		if (task.wantedPlace > 0) {
+			if (!task.wantedExpired()) {
+				return (GMUD_TEXT.bad_undo_text ?? "在下不是请你去收服name的吗？")
+					.replace("name", task.wantedName);
+			}
+			task.wantedCount = Math.max(0, task.wantedCount - 1);
+			return this._setNewBadman();
+		}
+		if (!task.wantedCooldownReady()) {
+			return GMUD_TEXT.no_bad_task ?? "多谢，奸邪暂时已经除尽了，先歇息一下吧！";
+		}
+		return this._setNewBadman();
+	}
+
+	private _setNewBadman(): string {
+		const wantedData = $game_task?.setBadman($game_temp);
+		if (!wantedData || !$game_task) {
+			return GMUD_TEXT.no_bad_task ?? "多谢，奸邪暂时已经除尽了，先歇息一下吧！";
+		}
+		return (GMUD_TEXT.give_bad_text ?? "近有恶人『name』在place为非作歹，请速去为民除害！")
+			.replace("name", $game_task.wantedName)
+			.replace("place", this._mapName($game_task.wantedPlace));
+	}
+
+	private _mapName(mapId: number): string {
+		const data = (mapInfosJson as Record<string, { name?: string } | undefined>)[String(mapId)];
+		return data?.name ?? `地图${mapId}`;
 	}
 
 	private _commonTalk(): string {

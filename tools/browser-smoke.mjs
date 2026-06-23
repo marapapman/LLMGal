@@ -188,7 +188,7 @@ async function appState(cdp) {
 			const map = globalThis.__game_map;
 			const player = globalThis.__game_player;
 			const scene = globalThis.__scene_registry?.$scene ?? null;
-			const actor = globalThis.__game_actor ?? party?.actors?.[0] ?? null;
+			const actor = party?.actors?.[0] ?? globalThis.__game_actor ?? null;
 			return {
 				sceneName: scene?.sceneName ?? globalThis.__current_scene_name ?? null,
 				canvasCount: document.querySelectorAll("canvas").length,
@@ -204,11 +204,17 @@ async function appState(cdp) {
 				taskFindId: task?.findId ?? null,
 				taskKillId: task?.killId ?? null,
 				taskKillName: task?.killName ?? null,
+				taskWantedPlace: task?.wantedPlace ?? null,
+				taskWantedName: task?.wantedName ?? null,
+				taskWantedReward: task?.wantedReward ?? null,
 				taskGuReward: task?.guReward ?? null,
 				taskFinishFlag: task?.finishFlag ?? null,
 				actorExp: actor?.exp ?? null,
 				actorMorals: actor?.morals ?? null,
 				actorTaskKill: actor?.taskKill ?? null,
+				actorBadmanKill: actor?.badmanKill ?? null,
+				badmanPlace: globalThis.__game_temp?.badmanPlace ?? null,
+				badmanName: globalThis.__game_temp?.badMan?.name ?? null,
 				pot: actor?.pot ?? null,
 				teacherId: actor?.teacherId ?? null,
 				classId: actor?.classId ?? null,
@@ -580,6 +586,24 @@ async function run() {
 		await screenshot(cdp, "17d-scene-event-expired-gu-yanwu-reward");
 		await press(cdp, "Enter");
 		await waitForScene(cdp, "Scene_Map", "Scene_Event expired Gu Yanwu reward did not return to the map");
+
+		await callSceneEvent(cdp, 3);
+		await screenshot(cdp, "17e-scene-event-catcher");
+		await press(cdp, "Enter");
+		state = await waitFor(async () => {
+			const next = await appState(cdp);
+			return next.sceneName === "Scene_Event" &&
+				next.talkStep === 3 &&
+				next.taskWantedPlace > 0 &&
+				next.taskWantedName &&
+				next.badmanPlace === next.taskWantedPlace &&
+				next.badmanName === next.taskWantedName
+				? next
+				: null;
+		}, "Scene_Event catcher did not assign a wanted badman task");
+		await screenshot(cdp, "17f-scene-event-catcher-wanted");
+		await press(cdp, "Enter");
+		await waitForScene(cdp, "Scene_Map", "Scene_Event catcher did not return to the map");
 
 		await evaluate(
 			cdp,

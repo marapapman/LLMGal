@@ -94,6 +94,7 @@ describe('save system', () => {
     expect($game_task.findId).toBe(6);
     expect($game_actors.get(1)?.pot).toBe(12);
     expect($game_actors.get(1)?.getKungfuLevel(11)).toBe(3);
+    expect((globalThis as { __game_actor?: { pot?: number } }).__game_actor?.pot).toBe(12);
   });
 
   it('returns false when loading an empty slot', () => {

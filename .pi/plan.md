@@ -36,9 +36,10 @@
 | P25 | Scene_Event 中年妇人找物任务确认 | ✅ 第一阶段完成 | 8572974 |
 | P26 | Scene_Event 顾炎武领奖入口 | ✅ 第一阶段完成 | 6ae59c5 |
 | P27 | Scene_Event 平一指击杀任务与战斗回写 | ✅ 第一阶段完成 | 3868448 |
-| P28 | 三大任务超时奖励清零与 0 奖励文本 | ✅ 第一阶段完成 | 本轮提交 |
+| P28 | 三大任务超时奖励清零与 0 奖励文本 | ✅ 第一阶段完成 | edcc792 |
+| P29 | 捕快通缉犯任务生成与战斗清理 | ✅ 第一阶段完成 | 本轮提交 |
 
-验收现状：`npm test` 447/447 通过；`npm run build` 干净；`npm run export` 产出 96 data + 69 地图 + manifest；`npm run verify:browser-smoke -- <url>` 已在 dev server 与 production preview 各跑通（新游戏/创建/地图/商店购买/Scene_Event 交易/交谈/隐藏任务交换/中年妇人找物确认/顾炎武领奖/过期找物任务奖励清零/0 奖励文本/平一指发击杀任务/目标 NPC 战斗/战斗结果回写/拜师/夫妻传授取消/菜单/装备/任务状态/武功潜能状态存档/继续）；当前 `package.json` 未配置覆盖率脚本，本轮未重跑 c8，最近一次记录为约 90.63% statements / 76.74% branches。
+验收现状：`npm test` 452/452 通过；`npm run build` 干净；`npm run export` 产出 96 data + 69 地图 + manifest；`npm run verify:browser-smoke -- <url>` 已在 dev server 与 production preview 各跑通（新游戏/创建/地图/商店购买/Scene_Event 交易/交谈/隐藏任务交换/中年妇人找物确认/顾炎武领奖/过期找物任务奖励清零/0 奖励文本/捕快发布通缉犯/平一指发击杀任务/目标 NPC 战斗/战斗结果回写/拜师/夫妻传授取消/菜单/装备/任务状态/武功潜能状态存档/继续）；当前 `package.json` 未配置覆盖率脚本，本轮未重跑 c8，最近一次记录为约 90.63% statements / 76.74% branches。
 
 ---
 
@@ -925,6 +926,37 @@ project-scaffold (无依赖，最先)
 
 ---
 
+# P29：捕快通缉犯任务生成与战斗清理 ✅
+
+参考：`RMXP-Hero/Script/028 - Game_Task.rb#set_badman`、`084 - Scene_Event 4.rb#arrest_talk`、`099 - Scene_Battle 4.rb`。
+
+**已实现**：
+
+- [x] `Game_Task.setBadman()` 生成通缉地点、姓名、计数/轮次、奖励和 198 号恶人派生数据，并同步到 `Game_Temp.badmanPlace/badMan`
+- [x] `Game_Task.clearWanted()` / `wantedExpired()` / `wantedCooldownReady()` / `giveWantedReward()` 提供后续地图事件、捕快领奖和战斗清理入口
+- [x] `Scene_Event` 接入 NPC 3 捕快交谈：低道德拒绝、已有任务未过期提示、冷却完成后发布新通缉犯任务
+- [x] 战斗结算识别死亡的 198 号恶人，增加 `actor.badmanKill` 并清空 `wantedPlace` / `badmanPlace`
+- [x] `loadGame()` 恢复后同步 `globalThis.__game_actor` 到队伍主角，避免继续读档后浏览器/运行态看到旧 actor
+- [x] 浏览器 smoke 覆盖捕快发布通缉犯任务，并断言 `taskWantedPlace`、`badmanPlace`、`badmanName` 同步
+
+**验收**：
+
+- [x] `npm test -- save Game_Task Game_Temp Scene_Event battle/result Scene_Battle` 通过（56/56）
+- [x] `npm run build` 通过
+- [x] `npm test` 通过（452/452）
+- [x] `npm run verify:browser-smoke -- http://127.0.0.1:5173/` 通过（dev）
+- [x] `npm run verify:browser-smoke -- http://127.0.0.1:4173/` 通过（production preview）
+- [x] 人工查看 `/tmp/llmgal-browser-smoke-dev-p29-r2/17f-scene-event-catcher-wanted.png`，确认捕快通缉犯文本显示地图名和恶人姓名
+
+**后续范围**：
+
+- [ ] 将通缉犯动态数据挂到真实地图事件刷新中，而不是只通过捕快对话与运行态保存
+- [ ] 捕快领奖 UI 接入 `giveWantedReward()`，覆盖击杀恶人后的领奖流程
+- [ ] 通缉犯真实地图战斗入口与浏览器 smoke
+- [ ] 坛任务/铸剑挑战奖励分支与战斗结算继续补齐
+
+---
+
 # 待办与遗留
 
 - [x] 同步 P5 提交
@@ -958,6 +990,7 @@ project-scaffold (无依赖，最先)
 - [x] Scene_Event 平一指击杀任务与战斗结果回写
 - [x] 生产态稳定场景名与战斗可视层 smoke 回归
 - [x] 三大任务超时奖励清零与 0 奖励文本
+- [x] 捕快通缉犯任务生成与战斗清理第一阶段
 - [ ] 任务系统后续（通缉犯动态事件、NPC 对话事件链路、坛任务/铸剑奖励 UI）
 - [ ] 武功/学艺后续（Scene_Event 夫妻联机完整协议、技能装备/战斗联动、学艺地图背景/帧率对齐）
 - [ ] 覆盖率继续补强（优先：Game_Character 剩余移动路线分支、Game_Event、Scene_Skill、Scene_Item）

@@ -21,6 +21,8 @@ describe('Game_Temp', () => {
     expect(temp.battleCanEscape).toBe(false);
     expect(temp.battleCanLose).toBe(false);
     expect(temp.bossBattle).toBe(false);
+    expect(temp.badMan).toBeNull();
+    expect(temp.badmanPlace).toBe(0);
   });
 
   it('initializes player transfer fields to safe defaults', () => {
