@@ -47,4 +47,18 @@ describe('Game_Battler', () => {
 
     expect(damage).toBeGreaterThan(0);
   });
+
+  it('tracks skill cooldowns and removes them after their duration', () => {
+    const battler = new TestBattler({ hp: 100, maxhp: 100 });
+
+    battler.setSkillCooldown(5, 2);
+    battler.setSkillCooldown(5, 1);
+
+    expect(battler.hasSkillCooldown(5)).toBe(true);
+    expect(battler.skillCooldowns).toEqual([{ id: 5, duration: 2 }]);
+    expect(battler.updateSkillCooldowns()).toEqual([]);
+    expect(battler.skillCooldowns).toEqual([{ id: 5, duration: 1 }]);
+    expect(battler.updateSkillCooldowns()).toEqual([5]);
+    expect(battler.hasSkillCooldown(5)).toBe(false);
+  });
 });

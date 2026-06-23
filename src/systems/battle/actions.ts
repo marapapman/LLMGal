@@ -29,6 +29,7 @@ export interface ActionResult {
   escaped: boolean;
   critical: boolean;
   resourceFailure?: SkillResourceFailure;
+  skillFailure?: SkillUseFailure;
   magicState?: MagicStateResult;
 }
 
@@ -39,6 +40,7 @@ interface KungfuCapableBattler extends Game_Battler {
 }
 
 export type SkillResourceFailure = 'hp' | 'fp' | 'mp';
+export type SkillUseFailure = 'busy' | 'target-busy' | 'cooldown' | 'crash';
 
 const BASIC_INTERNAL_KUNGFU_ID = 1;
 const BASIC_HAND_KUNGFU_ID = 2;
@@ -47,6 +49,23 @@ const BASIC_DODGE_KUNGFU_ID = 9;
 const BASIC_PARRY_KUNGFU_ID = 10;
 const SPECIAL_KUNGFU_ID_MIN = 12;
 const WEAPON_KUNGFU_TYPE_OFFSET = 3;
+const STATIC_SKILL_COOLDOWNS = new Map([
+  [3, 7],
+  [4, 7],
+  [5, 7],
+  [6, 6],
+  [8, 9],
+  [11, 5],
+  [12, 7],
+  [15, 2],
+  [16, 2],
+  [19, 6],
+  [21, 6],
+  [22, 5],
+  [23, 10],
+  [25, 5],
+  [26, 11],
+]);
 
 interface KungfuData {
   type?: number;
@@ -75,6 +94,18 @@ export function executeAction(
       if (!skill) {
         return { kind: 'skill', hit: false, damage: 0, healed: 0, escaped: false, critical: false };
       }
+      const skillFailure = skillUseFailure(battler, target, skill);
+      if (skillFailure != null) {
+        return {
+          kind: 'skill',
+          hit: false,
+          damage: 0,
+          healed: 0,
+          escaped: false,
+          critical: false,
+          skillFailure,
+        };
+      }
       const resourceFailure = skillResourceFailure(battler, skill);
       if (resourceFailure != null) {
         return {
@@ -91,6 +122,7 @@ export function executeAction(
       if (skill.id === 31) {
         battler.addState(STATE_BUSY, 1);
       }
+      applySkillCooldown(battler, skill);
       const result = calculateDamage(
         { atk: battler.atk, intF: magicalSkillPower(battler, skill) },
         { pdef: target.pdef, mdef: target.mdef },
@@ -413,6 +445,44 @@ function skillResourceFailure(
     return 'mp';
   }
   return null;
+}
+
+function skillUseFailure(
+  battler: Game_Battler,
+  target: Game_Battler,
+  skill: RPG_Skill,
+): SkillUseFailure | null {
+  if (battler.hasState(STATE_BUSY)) {
+    return 'busy';
+  }
+  if (target.hasState(STATE_BUSY) && skill.skillType === 1) {
+    return 'target-busy';
+  }
+  const blockedByCrash = skill.crashSkill.some(
+    (skillId) => battler.hasState(skillId) || battler.hasSkillCooldown(skillId),
+  );
+  if (blockedByCrash) {
+    return 'crash';
+  }
+  if (battler.hasSkillCooldown(skill.id)) {
+    return 'cooldown';
+  }
+  return null;
+}
+
+function applySkillCooldown(battler: Game_Battler, skill: RPG_Skill): void {
+  const turns = skillCooldownTurns(skill);
+  if (turns > 0) {
+    battler.setSkillCooldown(skill.id, turns);
+  }
+}
+
+function skillCooldownTurns(skill: RPG_Skill): number {
+  const staticTurns = STATIC_SKILL_COOLDOWNS.get(skill.id);
+  if (staticTurns != null) {
+    return staticTurns;
+  }
+  return skill.id > 0 && skill.id < 29 ? 1 : 0;
 }
 
 function applySkillCost(battler: Game_Battler, skill: RPG_Skill): void {

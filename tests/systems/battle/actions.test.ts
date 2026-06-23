@@ -346,6 +346,51 @@ describe('executeAction', () => {
     expect(attacker.sp).toBe(80);
   });
 
+  it('records and respects Ruby skill cooldowns', () => {
+    const attacker = new TestBattler({ hp: 100, maxhp: 100, sp: 100, maxsp: 100 });
+    const defender = new TestBattler({ hp: 200, maxhp: 200, mdef: 0 });
+    const skill = new RPG_Skill({ id: 3, fp_cost: 0, int_f: 40, hit: 100 });
+
+    vi.spyOn(Math, 'random').mockReturnValue(0.5);
+    try {
+      const first = executeAction(attacker, defender, { kind: 'skill', skill });
+      const hpAfterFirst = defender.hp;
+      const second = executeAction(attacker, defender, { kind: 'skill', skill });
+
+      expect(first.skillFailure).toBeUndefined();
+      expect(attacker.skillCooldowns).toEqual([{ id: 3, duration: 7 }]);
+      expect(second.skillFailure).toBe('cooldown');
+      expect(defender.hp).toBe(hpAfterFirst);
+    } finally {
+      vi.restoreAllMocks();
+    }
+  });
+
+  it('blocks skills while busy, when control targets are busy, or crash skills are active', () => {
+    const attacker = new TestBattler({ hp: 100, maxhp: 100, sp: 100, maxsp: 100 });
+    const defender = new TestBattler({ hp: 100, maxhp: 100, mdef: 0 });
+    const skill = new RPG_Skill({ id: 10, fp_cost: 0, int_f: 40, hit: 100 });
+    const controlSkill = new RPG_Skill({ id: 11, fp_cost: 0, int_f: 40, hit: 100, type: 1 });
+    const crashSkill = new RPG_Skill({
+      id: 12,
+      fp_cost: 0,
+      int_f: 40,
+      hit: 100,
+      crash_skill: [10],
+    });
+
+    attacker.addState(STATE_BUSY, 1);
+    expect(executeAction(attacker, defender, { kind: 'skill', skill }).skillFailure).toBe('busy');
+
+    attacker.removeState(STATE_BUSY);
+    defender.addState(STATE_BUSY, 1);
+    expect(executeAction(attacker, defender, { kind: 'skill', skill: controlSkill }).skillFailure).toBe('target-busy');
+
+    defender.removeState(STATE_BUSY);
+    attacker.setSkillCooldown(10, 2);
+    expect(executeAction(attacker, defender, { kind: 'skill', skill: crashSkill }).skillFailure).toBe('crash');
+  });
+
   it('consumes Ruby special-skill hp, fp, and mp costs', () => {
     const attacker = new Game_Actor(actorsJson[1] as NonNullable<(typeof actorsJson)[1]>);
     attacker.gainMaxSp(500);

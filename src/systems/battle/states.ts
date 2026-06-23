@@ -60,7 +60,9 @@ export class StateManager {
   }
 
   update(): number[] {
-    return this._battler.updateStates();
+    const removed = this._battler.updateStates();
+    this._battler.updateSkillCooldowns();
+    return removed;
   }
 
   isParalyzed(): boolean {

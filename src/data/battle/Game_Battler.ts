@@ -4,6 +4,11 @@ export interface BattlerState {
   hitModifier?: number;
 }
 
+export interface BattlerCooldown {
+  id: number;
+  duration: number;
+}
+
 export interface BattlerSnapshot {
   hp: number;
   maxhp: number;
@@ -37,6 +42,7 @@ export abstract class Game_Battler {
   protected _mdef = 0;
   protected _agi = 0;
   protected _states: BattlerState[] = [];
+  protected _skillCooldowns: BattlerCooldown[] = [];
 
   constructor(init: BattlerInit = {}) {
     this._maxhp = init.maxhp ?? init.hp ?? 0;
@@ -95,6 +101,10 @@ export abstract class Game_Battler {
     return this._states;
   }
 
+  get skillCooldowns(): readonly BattlerCooldown[] {
+    return this._skillCooldowns;
+  }
+
   get stateHitModifier(): number {
     return this._states.reduce(
       (sum, state) => sum + (state.hitModifier ?? 0),
@@ -126,6 +136,43 @@ export abstract class Game_Battler {
 
   hasState(stateId: number): boolean {
     return this._states.some((s) => s.id === stateId);
+  }
+
+  setSkillCooldown(skillId: number, turns: number): void {
+    const id = Math.floor(skillId);
+    const duration = Math.floor(turns);
+    if (!Number.isFinite(id) || !Number.isFinite(duration) || id <= 0 || duration <= 0) {
+      return;
+    }
+    const existing = this._skillCooldowns.find((cooldown) => cooldown.id === id);
+    if (existing) {
+      existing.duration = Math.max(existing.duration, duration);
+    } else {
+      this._skillCooldowns.push({ id, duration });
+    }
+  }
+
+  removeSkillCooldown(skillId: number): void {
+    this._skillCooldowns = this._skillCooldowns.filter(
+      (cooldown) => cooldown.id !== skillId,
+    );
+  }
+
+  hasSkillCooldown(skillId: number): boolean {
+    return this._skillCooldowns.some((cooldown) => cooldown.id === skillId);
+  }
+
+  updateSkillCooldowns(): number[] {
+    const removed: number[] = [];
+    this._skillCooldowns = this._skillCooldowns.filter((cooldown) => {
+      cooldown.duration -= 1;
+      if (cooldown.duration <= 0) {
+        removed.push(cooldown.id);
+        return false;
+      }
+      return true;
+    });
+    return removed;
   }
 
   updateStates(): number[] {

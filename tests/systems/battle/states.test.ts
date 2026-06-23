@@ -46,6 +46,16 @@ describe('StateManager', () => {
     expect(battler.hasState(STATE_POISON)).toBe(false);
   });
 
+  it('decrements skill cooldowns on update', () => {
+    const battler = new TestBattler({ maxhp: 100 });
+    const manager = new StateManager(battler);
+
+    battler.setSkillCooldown(5, 1);
+    manager.update();
+
+    expect(battler.hasSkillCooldown(5)).toBe(false);
+  });
+
   it('applies poison damage as 10% maxhp', () => {
     const battler = new TestBattler({ hp: 100, maxhp: 100 });
     const manager = new StateManager(battler);
