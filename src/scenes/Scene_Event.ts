@@ -106,6 +106,11 @@ interface GmudTextData {
 	bad_undo_text?: string;
 	no_bad_task?: string;
 	give_bad_text?: string;
+	have_sword?: string;
+	welcome_sword?: string;
+	choose_type?: string;
+	sword_is_making?: string;
+	sword_status?: string;
 	sword_ask?: string;
 	enter_sword?: string;
 }
@@ -113,6 +118,7 @@ interface GmudTextData {
 interface GmudSystemData {
 	game_choice?: unknown;
 	home_position?: unknown;
+	sword_menu?: unknown;
 }
 
 class WindowNpcStatus extends WindowBase {
@@ -190,6 +196,7 @@ export class Scene_Event extends Scene {
 	private _npcMenu?: WindowCommand;
 	private _confirmWindow?: WindowCommand;
 	private _gameWindow?: WindowCommand;
+	private _swordWindow?: WindowCommand;
 	private _helpWindow?: WindowHelp;
 	private _statusWindow?: WindowNpcStatus;
 	private _statusLines: string[] = [];
@@ -247,6 +254,13 @@ export class Scene_Event extends Scene {
 			throw new Error("game window has not been created");
 		}
 		return this._gameWindow;
+	}
+
+	get swordWindow(): WindowCommand {
+		if (!this._swordWindow) {
+			throw new Error("sword window has not been created");
+		}
+		return this._swordWindow;
 	}
 
 	get helpWindow(): WindowHelp {
@@ -318,6 +332,7 @@ export class Scene_Event extends Scene {
 		this._npcMenu?.update();
 		this._confirmWindow?.update();
 		this._gameWindow?.update();
+		this._swordWindow?.update();
 		if (this._mapTransferOnUpdate) {
 			const transfer = this._mapTransferOnUpdate;
 			this._mapTransferOnUpdate = null;
@@ -369,6 +384,8 @@ export class Scene_Event extends Scene {
 		this._confirmWindow = undefined;
 		this._gameWindow?.dispose();
 		this._gameWindow = undefined;
+		this._swordWindow?.dispose();
+		this._swordWindow = undefined;
 	}
 
 	private _menuCommands(): string[] {
@@ -425,6 +442,9 @@ export class Scene_Event extends Scene {
 				return;
 			case 13:
 				this._startTanTransferEvent();
+				return;
+			case 14:
+				this._startMakeSwordEvent();
 				return;
 			case 16:
 				this._startHomeTransferEvent();
@@ -562,6 +582,26 @@ export class Scene_Event extends Scene {
 		};
 	}
 
+	private _startMakeSwordEvent(): void {
+		const actor = this._actor ?? $game_actor;
+		if (!actor) {
+			this._returnToMapOnUpdate = true;
+			return;
+		}
+		if (actor.inputName) {
+			this._talkStep = 3;
+			this._setHelpText(GMUD_TEXT.have_sword ?? "你已经有一个了，别太贪心了。");
+			return;
+		}
+		this._setHelpText(this._makeSwordText(actor));
+		if (actor.swordType === -1) {
+			this._talkStep = 11;
+			this._showSwordWindow();
+			return;
+		}
+		this._talkStep = 3;
+	}
+
 	private _startBossEvent(): void {
 		const bossId = this._bossId();
 		const troopId = bossId + 195;
@@ -690,6 +730,10 @@ export class Scene_Event extends Scene {
 			this._updateGameHall(input);
 			return;
 		}
+		if (this._talkStep === 11) {
+			this._updateMakeSword(input);
+			return;
+		}
 		if (!input.trigger("B") && !input.trigger("C")) {
 			return;
 		}
@@ -786,6 +830,29 @@ export class Scene_Event extends Scene {
 			return;
 		}
 		this._returnToMap();
+	}
+
+	private _updateMakeSword(input: Input): void {
+		if (input.trigger("B")) {
+			this._returnToMap();
+			return;
+		}
+		if (!input.trigger("C")) {
+			return;
+		}
+		const actor = this._actor ?? $game_actor;
+		if (!actor || actor.swordType !== -1) {
+			this._returnToMap();
+			return;
+		}
+		actor.swordType = this._swordWindow?.index ?? 0;
+		actor.inputName = true;
+		if (this._swordWindow) {
+			this._swordWindow.active = false;
+			this._swordWindow.visible = false;
+		}
+		this._talkStep = 3;
+		this._setHelpText(GMUD_TEXT.sword_is_making ?? "你的武器正在铸造！");
 	}
 
 	private _updateSuicide(input: Input): void {
@@ -1189,6 +1256,18 @@ export class Scene_Event extends Scene {
 		return template.replace("name", name).replace("place", place);
 	}
 
+	private _makeSwordText(actor: Game_Actor): string {
+		const welcome = GMUD_TEXT.welcome_sword ?? "欢迎来到铸剑谷！";
+		if (actor.swordType === -1) {
+			return `${welcome}${GMUD_TEXT.choose_type ?? "你想要铸造什么兵器？"}`;
+		}
+		const status = GMUD_TEXT.sword_status ?? "你的『name』\n铸造需要经验：exp\n铸造需要金钱：gold";
+		return `${welcome}${status}`
+			.replace("name", actor.swordName || "自制武器")
+			.replace("exp", String((actor.swordTimes + 1) * 100000))
+			.replace("gold", String(Math.floor(actor.exp / 2)));
+	}
+
 	private _showConfirmWindow(): void {
 		this._ensureConfirmWindow();
 		if (this._confirmWindow) {
@@ -1240,6 +1319,33 @@ export class Scene_Event extends Scene {
 			}
 		}
 		return this._gameWindow;
+	}
+
+	private _showSwordWindow(): void {
+		const window = this._ensureSwordWindow();
+		window.index = 0;
+		window.visible = true;
+		window.active = true;
+	}
+
+	private _ensureSwordWindow(): WindowCommand {
+		if (!this._swordWindow) {
+			this._swordWindow = new WindowCommand(
+				80,
+				416,
+				480,
+				64,
+				this._systemTextList(GMUD_SYSTEM.sword_menu, ["剑", "刀", "杖", "鞭"]),
+			);
+			this._swordWindow.column_max = 4;
+			this._swordWindow.active = false;
+			this._swordWindow.visible = false;
+			this._swordWindow.z = 800;
+			if (this.phaserScene) {
+				this._swordWindow.bindScene(this.phaserScene);
+			}
+		}
+		return this._swordWindow;
 	}
 
 	private _setHelpText(text: string): void {

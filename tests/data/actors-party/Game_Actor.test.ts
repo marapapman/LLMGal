@@ -106,6 +106,13 @@ describe("Game_Actor", () => {
 		actor.swordBattle = true;
 		actor.haveNewHome = true;
 		actor.roomLevel = 2;
+		actor.swordType = 1;
+		actor.inputName = true;
+		actor.swordName = "青锋";
+		actor.swordTimes = 2;
+		actor.sword1 = 30;
+		actor.sword2 = 103;
+		actor.sword3 = 205;
 		actor.gainMaxSp(150);
 
 		const restored = new Game_Actor(actorOne);
@@ -122,6 +129,13 @@ describe("Game_Actor", () => {
 		expect(restored.swordBattle).toBe(true);
 		expect(restored.haveNewHome).toBe(true);
 		expect(restored.roomLevel).toBe(2);
+		expect(restored.swordType).toBe(1);
+		expect(restored.inputName).toBe(true);
+		expect(restored.swordName).toBe("青锋");
+		expect(restored.swordTimes).toBe(2);
+		expect(restored.sword1).toBe(30);
+		expect(restored.sword2).toBe(103);
+		expect(restored.sword3).toBe(205);
 		expect(restored.maxsp).toBe(actor.maxsp);
 	});
 

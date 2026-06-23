@@ -1286,4 +1286,37 @@ describe("Scene_Event", () => {
 		expect($game_player.x).toBe(10);
 		expect($game_player.y).toBe(12);
 	});
+
+	it("handles the first non-NPC make sword type selection", () => {
+		const actor = $game_actors.get(1);
+		if (!actor) throw new Error("actor 1 not found");
+		actor.swordType = -1;
+		actor.inputName = false;
+
+		const registry = new SceneRegistry(new Graphics(), $input);
+		const scene = new Scene_Event({
+			eventType: 14,
+			input: $input,
+			registry,
+			actor,
+			party: $game_party,
+		});
+		registry.$scene = scene;
+		registry.tick();
+
+		expect(scene.talkStep).toBe(11);
+		expect(helpText(scene)).toContain("铸剑谷");
+		expect(scene.swordWindow.visible).toBe(true);
+
+		scene.swordWindow.index = 1;
+		tap(registry);
+
+		expect(actor.swordType).toBe(1);
+		expect(actor.inputName).toBe(true);
+		expect(scene.swordWindow.visible).toBe(false);
+		expect(helpText(scene)).toContain("正在铸造");
+
+		tap(registry);
+		expect(registry.$scene?.sceneName).toBe("Scene_Map");
+	});
 });

@@ -194,6 +194,7 @@ async function appState(cdp) {
 			const helpWindow = scene?.helpWindow ?? null;
 			const confirmWindow = scene?._confirmWindow ?? null;
 			const gameWindow = scene?._gameWindow ?? null;
+			const swordWindow = scene?._swordWindow ?? null;
 			const helpText = helpWindow == null
 				? null
 				: [helpWindow.text ?? "", helpWindow.text2 ?? ""]
@@ -230,6 +231,8 @@ async function appState(cdp) {
 				actorBadmanKill: actor?.badmanKill ?? null,
 				tanId: actor?.tanId ?? null,
 				swordBattle: actor?.swordBattle ?? null,
+				swordType: actor?.swordType ?? null,
+				inputName: actor?.inputName ?? null,
 				haveNewHome: actor?.haveNewHome ?? null,
 				roomLevel: actor?.roomLevel ?? null,
 				badmanPlace: globalThis.__game_temp?.badmanPlace ?? null,
@@ -251,6 +254,7 @@ async function appState(cdp) {
 				helpText,
 				confirmWindowVisible: confirmWindow?.visible ?? false,
 				gameWindowVisible: gameWindow?.visible ?? false,
+				swordWindowVisible: swordWindow?.visible ?? false,
 				statusText: scene?.statusWindow?.contents?.textOps
 					?.map?.((op) => op.text)
 					?.join?.("\\n") ?? null,
@@ -830,10 +834,47 @@ async function run() {
 			cdp,
 			`(() => {
 				const actor = globalThis.__game_party?.actors?.[0] ?? globalThis.__game_actor;
+				if (!actor) throw new Error("game actor is not initialized");
+				actor.swordType = -1;
+				actor.inputName = false;
+				return true;
+			})()`,
+		);
+		await callGameEvent(cdp, 14, 0, 1);
+		state = await waitFor(async () => {
+			const next = await appState(cdp);
+			return next.sceneName === "Scene_Event" &&
+				next.talkStep === 11 &&
+				next.swordWindowVisible === true &&
+				String(next.helpText ?? "").includes("铸剑谷")
+				? next
+				: null;
+		}, "Non-NPC make sword event did not show the weapon type menu");
+		await screenshot(cdp, "04r-non-npc-make-sword-type");
+		await injectKeyWithTicks(cdp, "Enter", 1, 3);
+		state = await waitFor(async () => {
+			const next = await appState(cdp);
+			return next.sceneName === "Scene_Event" &&
+				next.swordType === 0 &&
+				next.inputName === true &&
+				String(next.helpText ?? "").includes("正在铸造")
+				? next
+				: null;
+		}, "Non-NPC make sword event did not save the selected weapon type");
+		await screenshot(cdp, "04s-non-npc-make-sword-making");
+		await injectKeyWithTicks(cdp, "Enter", 1, 3);
+		await waitForScene(cdp, "Scene_Map", "Non-NPC make sword event did not return to the map");
+
+		await evaluate(
+			cdp,
+			`(() => {
+				const actor = globalThis.__game_party?.actors?.[0] ?? globalThis.__game_actor;
 				actor?.equipByType?.("armor", null);
 				if (actor) {
 					actor.haveNewHome = false;
 					actor.roomLevel = 0;
+					actor.swordType = -1;
+					actor.inputName = false;
 				}
 				globalThis.__game_party.loseGold(18000);
 				globalThis.__game_party.loseGold(50);

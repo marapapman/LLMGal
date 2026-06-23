@@ -96,6 +96,13 @@ export class Game_Actor extends Game_Battler {
 	swordBattle = false;
 	haveNewHome = false;
 	roomLevel = 0;
+	swordType = -1;
+	inputName = false;
+	swordName = "";
+	swordTimes = 0;
+	sword1 = 0;
+	sword2 = 0;
+	sword3 = 0;
 
 	private readonly _parameters: number[][];
 	private readonly _finalLevel: number;
@@ -439,6 +446,13 @@ export class Game_Actor extends Game_Battler {
 			swordBattle: this.swordBattle,
 			haveNewHome: this.haveNewHome,
 			roomLevel: this.roomLevel,
+			swordType: this.swordType,
+			inputName: this.inputName,
+			swordName: this.swordName,
+			swordTimes: this.swordTimes,
+			sword1: this.sword1,
+			sword2: this.sword2,
+			sword3: this.sword3,
 			killList: [...this._killList],
 			level: this._level,
 			exp: this._exp,
@@ -491,6 +505,22 @@ export class Game_Actor extends Game_Battler {
 		this.roomLevel =
 			parseNonNegativeInteger(record.roomLevel ?? record.room_level) ??
 			this.roomLevel;
+		const swordType = Number(record.swordType ?? record.sword_type);
+		if (Number.isFinite(swordType)) {
+			this.swordType = Math.max(-1, Math.floor(swordType));
+		}
+		this.inputName =
+			parseBoolean(record.inputName ?? record.input_name) ??
+			this.inputName;
+		if (typeof (record.swordName ?? record.sword_name) === "string") {
+			this.swordName = String(record.swordName ?? record.sword_name);
+		}
+		this.swordTimes =
+			parseNonNegativeInteger(record.swordTimes ?? record.sword_times) ??
+			this.swordTimes;
+		this.sword1 = parseNonNegativeInteger(record.sword1) ?? this.sword1;
+		this.sword2 = parseNonNegativeInteger(record.sword2) ?? this.sword2;
+		this.sword3 = parseNonNegativeInteger(record.sword3) ?? this.sword3;
 		this._killList.splice(
 			0,
 			this._killList.length,
