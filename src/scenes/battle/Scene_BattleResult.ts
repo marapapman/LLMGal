@@ -5,6 +5,8 @@ import type { Game_Party } from '../../data/Game_Party';
 import { applyResult } from '../../systems/battle/result';
 
 export class Scene_BattleResult extends Scene {
+  static readonly sceneName = 'Scene_BattleResult';
+
   private readonly _graphics: Graphics;
   private readonly _troop: Game_Troop;
   private readonly _party: Game_Party;

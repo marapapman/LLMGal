@@ -398,6 +398,56 @@ describe("Scene_Event", () => {
 		expect(scene.helpWindow.text).toContain("100 点实战经验");
 	});
 
+	it("rejects Ping Yizhi kill tasks for a good actor", () => {
+		const actor = $game_actors.get(1);
+		if (!actor) throw new Error("actor 1 not found");
+		$game_party.addActor(1);
+
+		const registry = new SceneRegistry(new Graphics(), $input);
+		const scene = new Scene_Event({
+			npcId: 26,
+			input: $input,
+			registry,
+			actor,
+			party: $game_party,
+		});
+		registry.$scene = scene;
+		registry.tick();
+
+		tap(registry);
+
+		expect($game_task.killId).toBe(0);
+		expect(scene.talkStep).toBe(3);
+		expect(scene.helpWindow.text).toContain("伪君子");
+	});
+
+	it("assigns a Ping Yizhi kill task from talk", () => {
+		const actor = $game_actors.get(1);
+		if (!actor) throw new Error("actor 1 not found");
+		actor.morals = 0;
+		actor.gainExp(10);
+		$game_party.addActor(1);
+
+		const registry = new SceneRegistry(new Graphics(), $input);
+		const scene = new Scene_Event({
+			npcId: 26,
+			input: $input,
+			registry,
+			actor,
+			party: $game_party,
+		});
+		registry.$scene = scene;
+		registry.tick();
+
+		tap(registry);
+
+		expect($game_task.killId).toBe(12);
+		expect($game_task.killName).not.toBe("");
+		expect(scene.talkStep).toBe(3);
+		expect(scene.helpWindow.text).toContain("阳寿已尽");
+		expect(scene.helpWindow.text).toContain($game_task.killName);
+	});
+
 	it("opens Scene_Shop from a merchant trade command", async () => {
 		const actor = $game_actors.get(1);
 		if (!actor) throw new Error("actor 1 not found");

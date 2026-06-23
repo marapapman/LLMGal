@@ -17,6 +17,8 @@ interface SkillData {
 }
 
 export class Scene_Skill extends Scene {
+  static readonly sceneName = 'Scene_Skill';
+
   private readonly _input: Input;
   private readonly _registry: SceneRegistry;
   private readonly _party: Game_Party;

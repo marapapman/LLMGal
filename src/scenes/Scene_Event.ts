@@ -69,6 +69,7 @@ interface GmudTextData {
 	task_undo_text?: unknown;
 	finish_task_text?: string;
 	no_npc_live?: string;
+	no_kill_task?: string;
 	has_reward_text?: string;
 	woman_ask?: string;
 	gu_no_reward?: string;
@@ -463,8 +464,12 @@ export class Scene_Event extends Scene {
 		if (!task) {
 			return null;
 		}
-		if (this._npcId !== 6 && this._npcId !== 10) {
+		if (this._npcId !== 6 && this._npcId !== 10 && this._npcId !== 26) {
 			return null;
+		}
+		const actor = this._actor ?? $game_actor;
+		if (this._npcId === 26 && (actor?.morals ?? 128) >= 128) {
+			return GMUD_TEXT.no_kill_task ?? "最讨厌伪君子了，马上从我面前消失！";
 		}
 		if (task.finishFlag) {
 			return GMUD_TEXT.has_reward_text ?? "看你红光满面，还是先去顾炎武处领赏吧。";
@@ -481,16 +486,31 @@ export class Scene_Event extends Scene {
 			}
 			return this._setNewTask(1, 0, "请速去拜见name！");
 		}
-		if (task.findId > 0) {
-			if (this._taskItemNumber(task.findType, task.findId) >= 1) {
-				this._talkStep = 4;
-				this._showConfirmWindow();
-				return (GMUD_TEXT.woman_ask ?? "使用item完成任务吗？")
-					.replace("item", task.findName);
+		if (this._npcId === 10) {
+			if (task.findId > 0) {
+				if (this._taskItemNumber(task.findType, task.findId) >= 1) {
+					this._talkStep = 4;
+					this._showConfirmWindow();
+					return (GMUD_TEXT.woman_ask ?? "使用item完成任务吗？")
+						.replace("item", task.findName);
+				}
+				return this._taskUnfinishedText(1, task.findName, "妾身还盼着您的name呢！");
 			}
-			return this._taskUnfinishedText(1, task.findName, "妾身还盼着您的name呢！");
+			return this._setNewTask(2, 1, "今天妾身想请人去找name，能否帮个忙？");
 		}
-		return this._setNewTask(2, 1, "今天妾身想请人去找name，能否帮个忙？");
+		if (this._npcId === 26) {
+			if (task.killId > 0) {
+				return this._taskUnfinishedText(2, task.killName, "老夫不是让你解决name吗？");
+			}
+			if (task.killId === -1) {
+				task.killId = 0;
+				task.guReward = task.killReward;
+				task.finishFlag = true;
+				return GMUD_TEXT.finish_task_text ?? "你完成了任务，去顾炎武处领赏吧。";
+			}
+			return this._setNewTask(3, 2, "老夫夜观天象，name阳寿已尽，你去解决他！");
+		}
+		return null;
 	}
 
 	private _setNewTask(type: 1 | 2 | 3, textIndex: number, fallback: string): string {

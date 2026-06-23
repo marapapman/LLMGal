@@ -60,7 +60,7 @@ async function waitForSceneName(
   for (let i = 0; i < 100; i += 1) {
     await new Promise((resolve) => setTimeout(resolve, 0));
     registry.tick();
-    if (registry.$scene?.constructor.name === expectedName) {
+    if (registry.$scene?.sceneName === expectedName) {
       return;
     }
   }
@@ -144,7 +144,7 @@ describe('Scene_Menu', () => {
       $input.update();
       await waitForSceneName(registry, testCase.expectedName);
 
-      expect(registry.$scene?.constructor.name).toBe(testCase.expectedName);
+      expect(registry.$scene?.sceneName).toBe(testCase.expectedName);
     }
   });
 

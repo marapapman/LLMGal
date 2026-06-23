@@ -25,6 +25,8 @@ export interface SceneStudyOptions {
 }
 
 export class Scene_Study extends Scene {
+	static readonly sceneName = "Scene_Study";
+
 	private readonly _input: Input;
 	private readonly _registry: SceneRegistry;
 	private readonly _actor: Game_Actor;

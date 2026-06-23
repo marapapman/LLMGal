@@ -47,6 +47,7 @@ interface MockLayer {
   y: number;
   setPosition: Mock;
   putTileAt: Mock;
+  destroy: Mock;
 }
 
 interface MockTilemap {
@@ -77,6 +78,7 @@ function createMockScene() {
           layer.y = y;
         }),
         putTileAt: vi.fn(),
+        destroy: vi.fn(),
       };
       layers.push(layer);
       return layer;
@@ -90,6 +92,7 @@ function createMockScene() {
           layer.y = y;
         }),
         putTileAt: vi.fn(),
+        destroy: vi.fn(),
       };
       layers.push(layer);
       return layer;
@@ -193,6 +196,18 @@ describe('Spriteset_Map', () => {
 
     expect($game_map.panoramaName).toBe('');
     expect(spriteset.panorama).toBeUndefined();
+  });
+
+  it('destroys tilemap layers when disposed', () => {
+    const { scene, layers } = createMockScene();
+    const spriteset = new Spriteset_Map(scene, $game_map);
+
+    spriteset.dispose();
+
+    for (const layer of layers) {
+      expect(layer.destroy).toHaveBeenCalledOnce();
+    }
+    expect(spriteset.layers.length).toBe(0);
   });
 
   it('creates a panorama sprite when the map has a panorama', () => {

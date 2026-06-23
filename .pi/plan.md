@@ -4,7 +4,7 @@
 > 源仓库：`/home/dingli/LLMGal/RMXP-Hero/`
 > 技术栈：Vite 5 + Phaser 3.80 + TypeScript 5.x（strict + noUnusedLocals）+ `@savannstm/marshal`
 
-## 总进度（截至 2026-06-22）
+## 总进度（截至 2026-06-23）
 
 | 阶段 | 内容 | 状态 | 提交 |
 |---|---|---|---|
@@ -34,9 +34,10 @@
 | P23 | Scene_Event 浏览器 smoke 与生产态可观测性 | ✅ 完成 | cdddd8d |
 | P24 | Scene_Event 交谈/隐藏任务第一阶段 | ✅ 第一阶段完成 | 0c623e6 |
 | P25 | Scene_Event 中年妇人找物任务确认 | ✅ 第一阶段完成 | 8572974 |
-| P26 | Scene_Event 顾炎武领奖入口 | ✅ 第一阶段完成 | 本轮提交 |
+| P26 | Scene_Event 顾炎武领奖入口 | ✅ 第一阶段完成 | 6ae59c5 |
+| P27 | Scene_Event 平一指击杀任务与战斗回写 | ✅ 第一阶段完成 | 本轮提交 |
 
-验收现状：`npm test` 439/439 通过；`npm run build` 干净；`npm run export` 产出 96 data + 69 地图 + manifest；`npm run verify:browser-smoke -- <url>` 已在 dev server 与 production preview 各跑通（新游戏/创建/地图/商店购买/Scene_Event 交易/交谈/隐藏任务交换/中年妇人找物确认/顾炎武领奖/拜师/夫妻传授取消/菜单/装备/任务状态/武功潜能状态存档/继续）；`npx c8 --reporter=text --reporter=lcov npm test` 全量覆盖率约 90.63% statements / 76.74% branches。
+验收现状：`npm test` 444/444 通过；`npm run build` 干净；`npm run export` 产出 96 data + 69 地图 + manifest；`npm run verify:browser-smoke -- <url>` 已在 dev server 与 production preview 各跑通（新游戏/创建/地图/商店购买/Scene_Event 交易/交谈/隐藏任务交换/中年妇人找物确认/顾炎武领奖/平一指发击杀任务/目标 NPC 战斗/战斗结果回写/拜师/夫妻传授取消/菜单/装备/任务状态/武功潜能状态存档/继续）；当前 `package.json` 未配置覆盖率脚本，本轮未重跑 c8，最近一次记录为约 90.63% statements / 76.74% branches。
 
 ---
 
@@ -799,7 +800,9 @@ project-scaffold (无依赖，最先)
 **后续范围**：
 
 - [x] 中年妇人找物任务的“给予物品完成任务”确认链路
-- [ ] 平一指击杀任务、顾炎武领奖、通缉犯动态事件与奖励 UI
+- [x] 顾炎武领奖入口与奖励发放
+- [x] 平一指击杀任务与战斗结果回写
+- [ ] 通缉犯动态事件与奖励 UI
 - [ ] `GmudSystem.json` 逐步替换仍在硬编码的菜单/文案常量
 
 ---
@@ -828,7 +831,7 @@ project-scaffold (无依赖，最先)
 **后续范围**：
 
 - [x] 顾炎武领奖入口与 `Game_Task.taskReward()` UI
-- [ ] 平一指击杀任务与战斗结果回写
+- [x] 平一指击杀任务与战斗结果回写
 - [ ] 通缉犯动态事件、奖励 UI 与真实地图 NPC 事件链路
 
 ---
@@ -856,9 +859,41 @@ project-scaffold (无依赖，最先)
 
 **后续范围**：
 
-- [ ] 平一指击杀任务与战斗结果回写
+- [x] 平一指击杀任务与战斗结果回写
 - [ ] 通缉犯动态事件、奖励 UI 与真实地图 NPC 事件链路
 - [ ] 任务超时奖励清零与更多奖励文本分支补测
+
+---
+
+# P27：Scene_Event 平一指击杀任务与战斗回写 ✅
+
+参考：`RMXP-Hero/Script/084 - Scene_Event 4.rb`、`099 - Scene_Battle 4.rb`、`024 - Game_Actor 1.rb`。
+
+**已实现**：
+
+- [x] `Game_Actor` 增加并序列化 `morals` / `killNum` / `badmanKill` / `taskKill` / `killList`
+- [x] `Scene_Event` 接入 NPC 26 平一指：高道德拒绝、低道德发布击杀任务、已有目标时提示未完成、战斗完成后可进入待领奖状态
+- [x] `systems/battle/result.ts` 增加击杀任务回写：目标敌人死亡后记录 NPC kill、`taskKill += 1`、`killId=-1`、`finishFlag=true`
+- [x] `Scene_Battle` 调用 `applyResult(..., $game_task)`，让 NPC 战斗胜利能更新三大任务状态
+- [x] 生产构建场景名稳定化：`Scene.sceneName` 优先读取静态场景名，避免类名压缩导致 browser smoke 误判
+- [x] 战斗可视层修复：地图 spriteset dispose 销毁 tilemap layers，战斗命令/状态窗口绑定 Phaser 场景且避免重叠
+- [x] 浏览器 smoke 覆盖平一指发任务、目标 NPC 战斗、战斗完成回写、保存/继续后的 `actorTaskKill=1`
+
+**验收**：
+
+- [x] `npm test -- Scene_Event battle/result Game_Actor Scene_Battle` 通过
+- [x] `npm test -- Scene_Battle Spriteset_Map` 通过（12/12）
+- [x] `npm run build` 通过
+- [x] `npm test` 通过（444/444）
+- [x] `git diff --check` 通过
+- [x] `npm run verify:browser-smoke -- http://127.0.0.1:5173/` 通过（dev）
+- [x] `npm run verify:browser-smoke -- http://127.0.0.1:4173/` 通过（production preview）
+
+**后续范围**：
+
+- [ ] 通缉犯动态事件、奖励 UI 与真实地图 NPC 事件链路
+- [ ] 任务超时奖励清零与更多奖励文本分支补测
+- [ ] 坛任务/铸剑挑战奖励分支与战斗结算继续补齐
 
 ---
 
@@ -892,6 +927,8 @@ project-scaffold (无依赖，最先)
 - [x] Scene_Event 交谈/隐藏任务交换第一阶段
 - [x] Scene_Event 中年妇人找物任务确认
 - [x] Scene_Event 顾炎武领奖入口
+- [x] Scene_Event 平一指击杀任务与战斗结果回写
+- [x] 生产态稳定场景名与战斗可视层 smoke 回归
 - [ ] 任务系统后续（通缉犯动态事件、NPC 对话事件链路、坛任务/铸剑奖励 UI）
 - [ ] 武功/学艺后续（Scene_Event 夫妻联机完整协议、技能装备/战斗联动、学艺地图背景/帧率对齐）
 - [ ] 覆盖率继续补强（优先：Game_Character 剩余移动路线分支、Game_Event、Scene_Skill、Scene_Item）

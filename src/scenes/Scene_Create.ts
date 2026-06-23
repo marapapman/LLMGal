@@ -35,6 +35,8 @@ export class Window_Create {
 }
 
 export class Scene_Create extends Scene {
+  static readonly sceneName = 'Scene_Create';
+
   private readonly _input: Input;
   private readonly _system: Game_System;
   private readonly _party: Game_Party;

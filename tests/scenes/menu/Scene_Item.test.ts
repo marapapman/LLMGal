@@ -95,7 +95,7 @@ describe("Scene_Item", () => {
 		scene.update();
 		registry.tick();
 
-		expect(registry.$scene?.constructor.name).toBe("Scene_Menu");
+		expect(registry.$scene?.sceneName).toBe("Scene_Menu");
 	});
 
 	it("opens Scene_Study when a readable kungfu book is used", () => {

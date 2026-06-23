@@ -13,6 +13,8 @@ interface PhaserText {
 }
 
 export class Scene_Begin extends Scene {
+  static readonly sceneName = 'Scene_Begin';
+
   private readonly _input: Input;
   private readonly _system: Game_System;
   private readonly _registry: SceneRegistry;

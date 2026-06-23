@@ -15,6 +15,8 @@ import * as save from '../shell/save';
 const TITLE_COMMANDS = ['新游戏', '继续', '退出'];
 
 export class Scene_Title extends Scene {
+  static readonly sceneName = 'Scene_Title';
+
   private readonly _input: Input;
   private readonly _system: Game_System;
   private readonly _registry: SceneRegistry;

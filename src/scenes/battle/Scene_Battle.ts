@@ -13,7 +13,7 @@ import { Spriteset_Battle } from './Spriteset_Battle';
 
 import { Scene_Gameover } from './Scene_Gameover';
 import { Scene_Map } from '../Scene_Map';
-import { $game_map, $game_party, $game_player } from '../../shell/globals';
+import { $game_map, $game_party, $game_player, $game_task } from '../../shell/globals';
 import { RPG_Enemy } from '../../data/rpg/RPG_Enemy';
 import { applyResult } from '../../systems/battle/result';
 import troopsJson from '../../../public/data/Troops.json';
@@ -29,6 +29,8 @@ type BattlePhase =
   | 'escape';
 
 export class Scene_Battle extends Scene {
+  static readonly sceneName = 'Scene_Battle';
+
   private readonly _graphics: Graphics;
   private readonly _input: Input;
   private readonly _registry: SceneRegistry;
@@ -84,13 +86,23 @@ export class Scene_Battle extends Scene {
       ...partyActors,
       ...this._troop.enemies,
     ]);
-    this._commandWindow = new Window_BattleCommand([
-      '攻击',
-      '防御',
-      '技能',
-      '物品',
-      '逃跑',
-    ]);
+    this._commandWindow = new Window_BattleCommand(
+      [
+        '攻击',
+        '防御',
+        '技能',
+        '物品',
+        '逃跑',
+      ],
+      0,
+      320,
+      160,
+      160,
+    );
+    if (this.phaserScene) {
+      this._statusWindow.bindScene(this.phaserScene);
+      this._commandWindow.bindScene(this.phaserScene);
+    }
     this._phase = 'input';
   }
 
@@ -231,7 +243,7 @@ export class Scene_Battle extends Scene {
   }
 
   private _startVictory(): void {
-    applyResult(this._troop, $game_party);
+    applyResult(this._troop, $game_party, $game_task);
     this._registry.$scene = new Scene_Map(
       this._graphics,
       $game_map.mapId,

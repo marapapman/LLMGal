@@ -35,6 +35,8 @@ const GENDER_FEMALE = 1;
 const GENDER_EUNUCH = 2;
 
 export class Scene_Item extends Scene {
+	static readonly sceneName = "Scene_Item";
+
 	private readonly _input: Input;
 	private readonly _registry: SceneRegistry;
 	private readonly _party: Game_Party;

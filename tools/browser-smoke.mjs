@@ -202,14 +202,20 @@ async function appState(cdp) {
 				taskFreeWork: task?.freeWork ?? null,
 				taskFindType: task?.findType ?? null,
 				taskFindId: task?.findId ?? null,
+				taskKillId: task?.killId ?? null,
+				taskKillName: task?.killName ?? null,
 				taskGuReward: task?.guReward ?? null,
 				taskFinishFlag: task?.finishFlag ?? null,
 				actorExp: actor?.exp ?? null,
+				actorMorals: actor?.morals ?? null,
+				actorTaskKill: actor?.taskKill ?? null,
 				pot: actor?.pot ?? null,
 				teacherId: actor?.teacherId ?? null,
 				classId: actor?.classId ?? null,
 				kungfu11Level: actor?.getKungfuLevel?.(11) ?? null,
 				sceneNpcId: scene?.npcId ?? null,
+				battlePhase: scene?.phase ?? null,
+				battleEnemyIds: scene?.troop?.enemies?.map?.((enemy) => enemy.id) ?? [],
 				marryStep: scene?.marryStep ?? null,
 				talkStep: scene?.talkStep ?? null,
 				item1Count: party?.itemNumber?.(1) ?? 0,
@@ -233,6 +239,21 @@ async function waitForScene(cdp, name, message, timeoutMs = 10000) {
 	}, message ?? `Scene did not switch to ${name}`, timeoutMs);
 }
 
+async function waitForSceneWithTicks(cdp, name, message, timeoutMs = 10000) {
+	return waitFor(async () => {
+		await tickFrames(cdp, 1);
+		const state = await appState(cdp);
+		return state.sceneName === name ? state : null;
+	}, message ?? `Scene did not switch to ${name}`, timeoutMs);
+}
+
+async function waitForStateWithTicks(cdp, fn, message, timeoutMs = 10000) {
+	return waitFor(async () => {
+		await tickFrames(cdp, 1);
+		return fn();
+	}, message, timeoutMs);
+}
+
 async function callSceneEvent(cdp, npcId) {
 	await evaluate(
 		cdp,
@@ -250,6 +271,38 @@ async function callSceneEvent(cdp, npcId) {
 			? state
 			: null;
 	}, `Scene_Event did not open for NPC ${npcId}`);
+}
+
+async function tickFrames(cdp, count = 1) {
+	const ticked = await evaluate(
+		cdp,
+		`(() => {
+			const registry = globalThis.__scene_registry;
+			if (!registry?.tick) return false;
+			for (let i = 0; i < ${JSON.stringify(count)}; i += 1) registry.tick();
+			return true;
+		})()`,
+	);
+	assert(ticked === true, "Scene registry tick helper is not available");
+}
+
+async function injectKeyWithTicks(cdp, code, ticksWhileDown = 1, ticksAfterUp = 2) {
+	const injected = await evaluate(
+		cdp,
+		`(() => {
+			const input = globalThis.__input;
+			const registry = globalThis.__scene_registry;
+			if (!input?.injectKeyDown || !input?.injectKeyUp || !registry?.tick) {
+				return false;
+			}
+			input.injectKeyDown(${JSON.stringify(code)});
+			for (let i = 0; i < ${JSON.stringify(ticksWhileDown)}; i += 1) registry.tick();
+			input.injectKeyUp(${JSON.stringify(code)});
+			for (let i = 0; i < ${JSON.stringify(ticksAfterUp)}; i += 1) registry.tick();
+			return true;
+		})()`,
+	);
+	assert(injected === true, "Input injection helper is not available");
 }
 
 async function confirmMenuIndex(cdp, index) {
@@ -476,6 +529,85 @@ async function run() {
 		await press(cdp, "Enter");
 		await waitForScene(cdp, "Scene_Map", "Scene_Event Gu Yanwu reward did not return to the map");
 
+		await evaluate(
+			cdp,
+			`(() => {
+				const actors = [...new Set([
+					globalThis.__game_actor,
+					globalThis.__game_party?.actors?.[0],
+				].filter(Boolean))];
+				if (actors.length === 0) throw new Error("game actor is not initialized");
+				for (const actor of actors) {
+					actor.morals = 0;
+					actor.gainExp(10);
+				}
+				globalThis.__game_task.killId = 0;
+				globalThis.__game_task.finishFlag = false;
+				return true;
+			})()`,
+		);
+		await callSceneEvent(cdp, 26);
+		await screenshot(cdp, "18-scene-event-ping-yizhi");
+		await press(cdp, "Enter");
+		state = await waitFor(async () => {
+			const next = await appState(cdp);
+			return next.sceneName === "Scene_Event" &&
+				next.talkStep === 3 &&
+				next.taskKillId > 0 &&
+				next.taskKillName
+				? next
+				: null;
+		}, "Scene_Event Ping Yizhi kill task was not assigned");
+		const pingTargetId = state.taskKillId;
+		await screenshot(cdp, "18b-scene-event-ping-yizhi-task");
+		await press(cdp, "Enter");
+		await waitForScene(cdp, "Scene_Map", "Scene_Event Ping Yizhi task did not return to the map");
+
+		await callSceneEvent(cdp, pingTargetId);
+		await screenshot(cdp, "18c-scene-event-ping-yizhi-target");
+		await evaluate(
+			cdp,
+			`(() => {
+				const scene = globalThis.__scene_registry?.$scene;
+				if (typeof scene?._startBattle !== "function") {
+					throw new Error("target Scene_Event battle entry is not initialized");
+				}
+				scene._startBattle();
+				return true;
+			})()`,
+		);
+		await delay(500);
+		state = await waitForSceneWithTicks(
+			cdp,
+			"Scene_Battle",
+			"Ping Yizhi target battle did not open",
+		);
+		assert(
+			state.battleEnemyIds.includes(state.taskKillId),
+			"Ping Yizhi target battle did not contain the target enemy",
+		);
+		await screenshot(cdp, "18d-scene-event-ping-yizhi-battle");
+		await evaluate(
+			cdp,
+			`(() => {
+				const scene = globalThis.__scene_registry?.$scene;
+				if (!scene?.troop?.enemies) throw new Error("battle troop is not initialized");
+				for (const enemy of scene.troop.enemies) enemy.hp = 0;
+				return true;
+			})()`,
+		);
+		await injectKeyWithTicks(cdp, "Enter", 1, 5);
+		state = await waitForStateWithTicks(cdp, async () => {
+			const next = await appState(cdp);
+			return next.sceneName === "Scene_Map" &&
+				next.taskKillId === -1 &&
+				next.taskFinishFlag === true &&
+				next.actorTaskKill === 1
+				? next
+				: null;
+		}, "Ping Yizhi target battle did not mark task as complete");
+		await screenshot(cdp, "18e-scene-event-ping-yizhi-complete");
+
 		await callSceneEvent(cdp, 39);
 		await screenshot(cdp, "18-scene-event-teacher");
 		await confirmMenuIndex(cdp, 3);
@@ -545,10 +677,16 @@ async function run() {
 				globalThis.__game_task.freeWork = 2;
 				globalThis.__game_task.findId = 6;
 				globalThis.__game_task.finishFlag = true;
-				const actor = globalThis.__game_actor ?? globalThis.__game_party?.actors?.[0];
-				if (!actor) throw new Error("game actor is not initialized");
-				actor.gainPot(12);
-				actor.learnKungfu(11, 3, 4);
+				const actors = [...new Set([
+					globalThis.__game_actor,
+					globalThis.__game_party?.actors?.[0],
+				].filter(Boolean))];
+				if (actors.length === 0) throw new Error("game actor is not initialized");
+				for (const actor of actors) {
+					actor.pot = 0;
+					actor.gainPot(12);
+					actor.learnKungfu(11, 3, 4);
+				}
 				return true;
 			})()`,
 		);
@@ -578,21 +716,29 @@ async function run() {
 		await screenshot(cdp, "28-title-with-save");
 		await press(cdp, "ArrowDown");
 		await press(cdp, "Enter");
-		state = await waitFor(async () => {
-			const next = await appState(cdp);
-			return next.actorCount === 1 &&
-				next.mapId > 0 &&
-				next.taskFreeWork === 2 &&
-				next.taskFindId === 6 &&
-				next.taskFinishFlag === true &&
-				next.pot === 12 &&
-				next.teacherId === 39 &&
-				next.classId === 1 &&
-				next.armor2Count === 1 &&
-				next.kungfu11Level === 3
-				? next
-				: null;
-		}, "Continue did not load saved game");
+		try {
+			state = await waitFor(async () => {
+				const next = await appState(cdp);
+				return next.actorCount === 1 &&
+					next.mapId > 0 &&
+					next.taskFreeWork === 2 &&
+					next.taskFindId === 6 &&
+					next.taskFinishFlag === true &&
+					next.actorTaskKill === 1 &&
+					next.pot === 12 &&
+					next.teacherId === 39 &&
+					next.classId === 1 &&
+					next.armor2Count === 1 &&
+					next.kungfu11Level === 3
+					? next
+					: null;
+			}, "Continue did not load saved game");
+		} catch (error) {
+			const debugState = await appState(cdp);
+			throw new Error(
+				`${error.message}\nContinue state: ${JSON.stringify(debugState, null, 2)}`,
+			);
+		}
 		await screenshot(cdp, "29-continue-loaded");
 
 		assert(

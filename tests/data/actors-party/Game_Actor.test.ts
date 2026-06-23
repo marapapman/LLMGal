@@ -94,6 +94,27 @@ describe("Game_Actor", () => {
 		expect(actor.isEquipped(999)).toBe(false);
 	});
 
+	it("tracks NPC kill statistics and restores them from save data", () => {
+		const actor = new Game_Actor(actorOne);
+
+		actor.recordNpcKill(12);
+		actor.recordNpcKill(12);
+		actor.taskKill = 2;
+		actor.badmanKill = 1;
+		actor.morals = 80;
+
+		const restored = new Game_Actor(actorOne);
+		restored.restore(actor.toJSON());
+
+		expect(actor.killNum).toBe(2);
+		expect(actor.killList).toEqual([12]);
+		expect(restored.killNum).toBe(2);
+		expect(restored.killList).toEqual([12]);
+		expect(restored.taskKill).toBe(2);
+		expect(restored.badmanKill).toBe(1);
+		expect(restored.morals).toBe(80);
+	});
+
 	it("tracks kungfu progress and levels up at the Ruby threshold", () => {
 		const actor = new Game_Actor(actorOne);
 

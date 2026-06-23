@@ -81,6 +81,10 @@ export class Game_Actor extends Game_Battler {
 	classId: number;
 	teacherId: number;
 	gender: number;
+	morals = 128;
+	killNum = 0;
+	badmanKill = 0;
+	taskKill = 0;
 
 	private readonly _parameters: number[][];
 	private readonly _finalLevel: number;
@@ -97,6 +101,7 @@ export class Game_Actor extends Game_Battler {
 	private readonly _skills: number[] = [];
 	private readonly _kungfuList: KungfuProgress[] = [];
 	private readonly _coupleKungfuList: KungfuTeachingTuple[] = [];
+	private readonly _killList: number[] = [];
 
 	private _level: number;
 	private _exp: number;
@@ -210,6 +215,20 @@ export class Game_Actor extends Game_Battler {
 
 	get coupleKungfuList(): readonly KungfuTeachingTuple[] {
 		return this._coupleKungfuList;
+	}
+
+	get killList(): readonly number[] {
+		return this._killList;
+	}
+
+	recordNpcKill(npcId: number): void {
+		if (npcId <= 0) {
+			return;
+		}
+		this.killNum += 1;
+		if (!this._killList.includes(npcId)) {
+			this._killList.push(npcId);
+		}
 	}
 
 	gainHp(amount: number): void {
@@ -380,6 +399,11 @@ export class Game_Actor extends Game_Battler {
 			classId: this.classId,
 			teacherId: this.teacherId,
 			gender: this.gender,
+			morals: this.morals,
+			killNum: this.killNum,
+			badmanKill: this.badmanKill,
+			taskKill: this.taskKill,
+			killList: [...this._killList],
 			level: this._level,
 			exp: this._exp,
 			pot: this._pot,
@@ -407,6 +431,24 @@ export class Game_Actor extends Game_Battler {
 		if (Number.isFinite(gender)) {
 			this.gender = Math.max(0, Math.floor(gender));
 		}
+		const morals = Number(record.morals);
+		if (Number.isFinite(morals)) {
+			this.morals = Math.floor(morals);
+		}
+		this.killNum = parseNonNegativeInteger(record.killNum ?? record.kill_num) ?? this.killNum;
+		this.badmanKill =
+			parseNonNegativeInteger(record.badmanKill ?? record.badman_kill) ??
+			this.badmanKill;
+		this.taskKill =
+			parseNonNegativeInteger(record.taskKill ?? record.task_kill) ??
+			this.taskKill;
+		this._killList.splice(
+			0,
+			this._killList.length,
+			...((record.killList as number[] | undefined) ?? (record.kill_list as number[] | undefined) ?? [])
+				.map((id) => parseNonNegativeInteger(id))
+				.filter((id): id is number => id != null && id > 0),
+		);
 		this._level = (record.level as number) ?? this._level;
 		this._exp = (record.exp as number) ?? this._exp;
 		this._pot = (record.pot as number) ?? this._pot;

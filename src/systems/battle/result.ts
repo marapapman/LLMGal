@@ -1,5 +1,6 @@
 import type { Game_Troop } from '../../data/battle/Game_Troop';
 import type { Game_Party } from '../../data/Game_Party';
+import type { Game_Task } from '../../data/Game_Task';
 import type { RPG_Enemy } from '../../data/rpg/RPG_Enemy';
 
 export interface DropItem {
@@ -39,7 +40,11 @@ export function calcDrops(
   return drops;
 }
 
-export function applyResult(troop: Game_Troop, party: Game_Party): BattleResult {
+export function applyResult(
+  troop: Game_Troop,
+  party: Game_Party,
+  task?: Game_Task,
+): BattleResult {
   const reward: BattleReward = {
     exp: calcExp(troop),
     gold: calcGold(troop),
@@ -57,5 +62,34 @@ export function applyResult(troop: Game_Troop, party: Game_Party): BattleResult 
     }
   }
 
+  applyTaskKillResult(troop, party, task);
+
   return { reward, leveledUp };
+}
+
+export function applyTaskKillResult(
+  troop: Game_Troop,
+  party: Game_Party,
+  task?: Game_Task,
+): number | null {
+  if (!task || task.killId <= 0) {
+    return null;
+  }
+  const actor = party.actors[0];
+  if (!actor) {
+    return null;
+  }
+  const target = troop.enemies.find(
+    (enemy) => enemy.id === task.killId && enemy.dead,
+  );
+  if (!target) {
+    return null;
+  }
+  actor.recordNpcKill(target.id);
+  actor.taskKill += 1;
+  task.markNpcKilled(target.id);
+  task.killId = -1;
+  task.guReward = task.killReward;
+  task.finishFlag = true;
+  return target.id;
 }

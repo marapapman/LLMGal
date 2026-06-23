@@ -8,6 +8,7 @@ import { Sprite_Character } from './Sprite_Character';
 interface PhaserLayer {
   setPosition?: (x: number, y: number) => void;
   putTileAt?: (tileId: number, x: number, y: number) => void;
+  destroy?: () => void;
 }
 
 interface PhaserTilemap {
@@ -32,6 +33,10 @@ interface PhaserTilemap {
 
 interface ScrollableLayer {
   setPosition?: (x: number, y: number) => void;
+}
+
+interface DisposableLayer {
+  destroy?: () => void;
 }
 
 export class Spriteset_Map {
@@ -79,6 +84,10 @@ export class Spriteset_Map {
     this._characterSprites = [];
     this._panorama?.dispose();
     this._panorama = undefined;
+    for (const layer of this._layers) {
+      const disposable = layer as DisposableLayer | null;
+      disposable?.destroy?.();
+    }
     this._layers = [];
     this._tilemap = undefined;
   }

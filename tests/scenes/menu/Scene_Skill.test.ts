@@ -123,6 +123,6 @@ describe('Scene_Skill', () => {
     scene.update();
     registry.tick();
 
-    expect(registry.$scene?.constructor.name).toBe('Scene_Menu');
+    expect(registry.$scene?.sceneName).toBe('Scene_Menu');
   });
 });

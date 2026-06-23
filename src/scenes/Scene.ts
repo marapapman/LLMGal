@@ -10,7 +10,11 @@ export abstract class Scene {
   }
 
   get sceneName(): string {
-    return this.constructor.name;
+    const constructor = this.constructor as {
+      readonly name: string;
+      readonly sceneName?: string;
+    };
+    return constructor.sceneName ?? constructor.name;
   }
 
   abstract start(): void;

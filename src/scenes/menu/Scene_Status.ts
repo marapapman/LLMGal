@@ -7,6 +7,8 @@ import { Scene_Menu } from './Scene_Menu';
 import { Window_Status } from '../../rgss/window/Window_Status';
 
 export class Scene_Status extends Scene {
+  static readonly sceneName = 'Scene_Status';
+
   private readonly _input: Input;
   private readonly _registry: SceneRegistry;
   private readonly _party: Game_Party;

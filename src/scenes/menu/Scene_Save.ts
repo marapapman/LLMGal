@@ -10,6 +10,8 @@ import * as save from '../../shell/save';
 const SAVE_COMMANDS = ['存档 1', '存档 2', '存档 3'];
 
 export class Scene_Save extends Scene {
+  static readonly sceneName = 'Scene_Save';
+
   private readonly _input: Input;
   private readonly _registry: SceneRegistry;
   private _commandWindow?: WindowCommand;

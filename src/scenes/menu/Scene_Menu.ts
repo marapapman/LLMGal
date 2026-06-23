@@ -17,6 +17,8 @@ import { Scene_Save } from "./Scene_Save";
 import { Scene_Map } from "../Scene_Map";
 
 export class Scene_Menu extends Scene {
+	static readonly sceneName = "Scene_Menu";
+
 	private readonly _input: Input;
 	private readonly _registry: SceneRegistry;
 	private readonly _party: Game_Party;
