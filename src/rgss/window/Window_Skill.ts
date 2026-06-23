@@ -120,7 +120,7 @@ export class Window_Skill extends WindowSelectable {
           return null;
         }
         const kungfu = new RPG_Kungfu(this._kungfus[entry.id] ?? { id: entry.id });
-        if (!this._matchesKungfuType(kungfu.type, entry.id)) {
+        if (!this._matchesKungfuType(kungfu.type, entry.id, entry.equipped)) {
           return null;
         }
         const labelIndex = Math.min(Math.floor(entry.level / 5), 49);
@@ -129,7 +129,9 @@ export class Window_Skill extends WindowSelectable {
           name: kungfu.name || `武功 ${entry.id}`,
           level: entry.level,
           points: entry.points,
-          equipped: entry.equipped,
+          equipped: this._kungfuType === 4
+            ? this._actor.parryKungfuId === entry.id
+            : entry.equipped,
           kungfuType: kungfu.type,
           listIndex,
           levelLabel: this._levelLabels[labelIndex] ?? '',
@@ -138,7 +140,7 @@ export class Window_Skill extends WindowSelectable {
       .filter((entry): entry is SkillEntry => entry != null);
   }
 
-  private _matchesKungfuType(type: number, id: number): boolean {
+  private _matchesKungfuType(type: number, id: number, equipped: boolean): boolean {
     switch (this._kungfuType) {
       case 0:
         return type === 2;
@@ -149,7 +151,7 @@ export class Window_Skill extends WindowSelectable {
       case 3:
         return type === 1;
       case 4:
-        return type === 10;
+        return type === 10 || (equipped && id > 11 && [2, 3, 4, 5, 6, 7].includes(type));
       case 5:
         return type === 8;
       case 6:

@@ -123,6 +123,7 @@ export class Game_Actor extends Game_Battler {
 	private readonly _kungfuList: KungfuProgress[] = [];
 	private readonly _coupleKungfuList: KungfuTeachingTuple[] = [];
 	private readonly _killList: number[] = [];
+	private _parryKungfuId = 0;
 
 	private _level: number;
 	private _exp: number;
@@ -233,6 +234,10 @@ export class Game_Actor extends Game_Battler {
 
 	get kungfuList(): readonly KungfuProgress[] {
 		return this._kungfuList;
+	}
+
+	get parryKungfuId(): number {
+		return this._parryKungfuId;
 	}
 
 	get coupleKungfuList(): readonly KungfuTeachingTuple[] {
@@ -424,7 +429,17 @@ export class Game_Actor extends Game_Battler {
 		const entry = this._kungfuList.find((item) => item.id === kungfuId);
 		if (entry) {
 			entry.equipped = equipped;
+			if (!equipped && this._parryKungfuId === entry.id) {
+				this._parryKungfuId = 0;
+			}
 		}
+	}
+
+	setParryKungfu(kungfuId: number): void {
+		const id = parseNonNegativeInteger(kungfuId) ?? 0;
+		this._parryKungfuId = this._kungfuList.some((entry) => entry.id === id)
+			? id
+			: 0;
 	}
 
 	setCoupleKungfuList(value: unknown): void {
@@ -468,6 +483,7 @@ export class Game_Actor extends Game_Battler {
 			equips: this._equips,
 			skills: [...this._skills],
 			kungfuList: this._kungfuList.map((entry) => ({ ...entry })),
+			parryKungfuId: this._parryKungfuId,
 			coupleKungfuList: this._coupleKungfuList.map((entry) => [...entry]),
 			states: this._states.map((s) => ({ ...s })),
 		};
@@ -563,6 +579,13 @@ export class Game_Actor extends Game_Battler {
 				}),
 			),
 		);
+		const skillUse = record.skillUse ?? record.skill_use;
+		const restoredParryId = parseNonNegativeInteger(
+			record.parryKungfuId ??
+				record.parry_kungfu_id ??
+				(Array.isArray(skillUse) ? skillUse[4] : undefined),
+		);
+		this.setParryKungfu(restoredParryId ?? 0);
 		this.setCoupleKungfuList(record.coupleKungfuList ?? record.couple_kf_list);
 		this._states = ((record.states as BattlerState[] | undefined) ?? []).map(
 			(s) => ({ ...s }),

@@ -27,6 +27,7 @@ export interface ActionResult {
 interface KungfuCapableBattler extends Game_Battler {
   readonly kungfuList?: readonly KungfuProgress[];
   readonly equips?: readonly (EquipItem | null)[];
+  readonly parryKungfuId?: number;
 }
 
 const BASIC_INTERNAL_KUNGFU_ID = 1;
@@ -215,7 +216,14 @@ export function equippedParryKungfuLevel(battler: Game_Battler): number {
   }
   const basicLevel = Math.floor(levelForKungfu(list, BASIC_PARRY_KUNGFU_ID) / 2);
   const weapon = kungfuBattler.equips?.[0];
-  return basicLevel + matchedParryAttackKungfuLevel(list, weapon);
+  const parryKungfuId = kungfuBattler.parryKungfuId === undefined
+    ? undefined
+    : normalizedKungfuId(kungfuBattler.parryKungfuId);
+  return basicLevel + matchedParryAttackKungfuLevel(
+    list,
+    weapon,
+    parryKungfuId,
+  );
 }
 
 function effectiveHandKungfuLevel(list: readonly KungfuProgress[]): number {
@@ -248,16 +256,33 @@ function effectiveKungfuLevelByType(
 function matchedParryAttackKungfuLevel(
   list: readonly KungfuProgress[],
   weapon: EquipItem | null | undefined,
+  parryKungfuId?: number,
 ): number {
+  const matched = weapon == null
+    ? equippedSpecialKungfuOfType(list, BASIC_HAND_KUNGFU_ID)
+    : equippedWeaponAttackKungfu(list, weapon);
+  if (!matched) {
+    return 0;
+  }
+  if (parryKungfuId != null && matched.id !== parryKungfuId) {
+    return 0;
+  }
+  return matched.level;
+}
+
+function equippedWeaponAttackKungfu(
+  list: readonly KungfuProgress[],
+  weapon: EquipItem,
+): KungfuProgress | undefined {
   if (weapon == null) {
-    return equippedSpecialKungfuOfType(list, BASIC_HAND_KUNGFU_ID)?.level ?? 0;
+    return undefined;
   }
   const weaponType = numericType(weapon.type);
   if (weaponType == null) {
-    return 0;
+    return undefined;
   }
   const kungfuType = weaponType + WEAPON_KUNGFU_TYPE_OFFSET;
-  return equippedSpecialKungfuOfType(list, kungfuType)?.level ?? 0;
+  return equippedSpecialKungfuOfType(list, kungfuType);
 }
 
 function equippedSpecialKungfuOfType(
@@ -280,6 +305,14 @@ function numericType(value: unknown): number | null {
   const number = Number(value);
   if (!Number.isFinite(number) || number < 0) {
     return null;
+  }
+  return Math.floor(number);
+}
+
+function normalizedKungfuId(value: unknown): number {
+  const number = Number(value);
+  if (!Number.isFinite(number) || number <= 0) {
+    return 0;
   }
   return Math.floor(number);
 }

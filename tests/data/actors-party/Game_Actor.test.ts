@@ -208,4 +208,23 @@ describe("Game_Actor", () => {
 			[43, 120],
 		]);
 	});
+
+	it("stores parry kungfu separately and clears it when the source kungfu is unequipped", () => {
+		const actor = new Game_Actor(actorOne);
+		actor.learnKungfu(10, 20);
+		actor.learnKungfu(12, 5);
+		actor.setKungfuEquipped(12, true);
+		actor.setParryKungfu(12);
+
+		const restored = new Game_Actor(actorOne);
+		restored.restore(actor.toJSON());
+
+		expect(restored.parryKungfuId).toBe(12);
+
+		restored.setKungfuEquipped(12, false);
+		expect(restored.parryKungfuId).toBe(0);
+
+		restored.setParryKungfu(999);
+		expect(restored.parryKungfuId).toBe(0);
+	});
 });

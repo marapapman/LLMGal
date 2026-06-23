@@ -31,6 +31,7 @@ class KungfuTestBattler extends TestBattler {
   eva = 0;
   str = 30;
   int = 30;
+  parryKungfuId?: number;
 }
 
 describe('executeAction', () => {
@@ -137,6 +138,33 @@ describe('executeAction', () => {
     );
 
     expect(equippedParryKungfuLevel(defender)).toBe(40);
+  });
+
+  it('requires the independent parry slot to match the unarmed attack kungfu', () => {
+    const defender = new KungfuTestBattler({ atk: 30, agi: 30 });
+    defender.kungfuList.push(
+      { id: 10, level: 20, points: 0, equipped: false },
+      { id: 12, level: 30, points: 0, equipped: true },
+    );
+
+    defender.parryKungfuId = 10;
+    expect(equippedParryKungfuLevel(defender)).toBe(10);
+
+    defender.parryKungfuId = 12;
+    expect(equippedParryKungfuLevel(defender)).toBe(40);
+  });
+
+  it('does not add actor attack kungfu to parry when the parry slot is empty', () => {
+    const actor = new Game_Actor(actorsJson[1] as NonNullable<(typeof actorsJson)[1]>);
+    actor.learnKungfu(10, 20);
+    actor.learnKungfu(2, 10);
+    actor.learnKungfu(12, 30);
+    actor.setKungfuEquipped(12, true);
+
+    expect(equippedParryKungfuLevel(actor)).toBe(10);
+
+    actor.setParryKungfu(12);
+    expect(equippedParryKungfuLevel(actor)).toBe(40);
   });
 
   it('adds only weapon-matched attack kungfu to parry level while armed', () => {

@@ -150,7 +150,15 @@ export class Scene_Skill extends Scene {
     const actor = this._party.actors[0] ?? this._defaultActor();
     const skillWindow = this._skillWindow;
     const entry = skillWindow?.selectedSkill;
-    if (!skillWindow || !entry || entry.id < 12 || skillWindow.kungfuType === 6) {
+    if (!skillWindow || !entry || skillWindow.kungfuType === 6) {
+      return;
+    }
+    if (skillWindow.kungfuType === 4) {
+      actor.setParryKungfu(actor.parryKungfuId === entry.id ? 0 : entry.id);
+      this._returnToCategory();
+      return;
+    }
+    if (entry.id < 12) {
       return;
     }
     const nextEquipped = !entry.equipped;

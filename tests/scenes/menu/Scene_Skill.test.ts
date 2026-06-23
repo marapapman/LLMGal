@@ -165,4 +165,52 @@ describe('Scene_Skill', () => {
     expect(scene.skillWindow.active).toBe(false);
     expect(scene.helpWindow.visible).toBe(false);
   });
+
+  it('equips parry kungfu in a separate slot from the attack kungfu flag', () => {
+    resetGlobals([
+      null as unknown as ActorData,
+      {
+        id: 1,
+        name: 'Hero',
+        character_name: 'MainChar_Boy',
+        class_id: 1,
+        initial_level: 1,
+        parameters: [
+          [0, 0, 0, 0, 0, 0],
+          [100, 100, 10, 5, 5, 5],
+        ],
+      } as ActorData,
+    ]);
+
+    const actor = $game_actors.get(1);
+    if (!actor) throw new Error('actor 1 not found');
+    $game_party.addActor(1);
+    actor.learnKungfu(10, 10, 0);
+    actor.learnKungfu(12, 3, 4);
+    actor.setKungfuEquipped(12, true);
+
+    const input = new Input();
+    const registry = new SceneRegistry(new Graphics(), input);
+    const scene = new Scene_Skill(input, registry, $game_party, $game_actors);
+    scene.start();
+    scene.categoryWindow.index = 4;
+    scene.update();
+
+    expect(scene.skillWindow.entries.map((entry) => entry.id)).toEqual([10, 12]);
+
+    tap(scene, input);
+    tap(scene, input);
+
+    expect(actor.parryKungfuId).toBe(10);
+    expect(actor.kungfuList.find((entry) => entry.id === 10)?.equipped).toBe(false);
+    expect(actor.kungfuList.find((entry) => entry.id === 12)?.equipped).toBe(true);
+
+    scene.categoryWindow.index = 4;
+    tap(scene, input);
+    scene.skillWindow.index = 1;
+    tap(scene, input);
+
+    expect(actor.parryKungfuId).toBe(12);
+    expect(actor.kungfuList.find((entry) => entry.id === 12)?.equipped).toBe(true);
+  });
 });
