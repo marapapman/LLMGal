@@ -1,3 +1,5 @@
+import type { MapEventData } from "./map/Game_Map";
+
 export class Game_Temp {
 	public mapBgm: unknown = null;
 	private _messageText: string | null = null;
@@ -60,7 +62,7 @@ export class Game_Temp {
 	public transitionName = "";
 	public gameover = false;
 	public deadNpc: unknown = null;
-	public badMan: unknown = null;
+	public badMan: MapEventData | null = null;
 	public badmanPlace = 0;
 	public toTitle = false;
 	public toEnd = 0;

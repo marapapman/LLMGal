@@ -2,6 +2,7 @@ import { Scene } from '../Scene';
 import { Graphics } from '../../rgss/Graphics';
 import type { Input } from '../../rgss/Input';
 import { SceneRegistry } from '../scene-registry';
+import { Game_Enemy } from '../../data/battle/Game_Enemy';
 import { Game_Troop } from '../../data/battle/Game_Troop';
 import type { Game_Battler } from '../../data/battle/Game_Battler';
 import { executeAction, type ActionKind } from '../../systems/battle/actions';
@@ -75,7 +76,14 @@ export class Scene_Battle extends Scene {
 
   start(): void {
     this._troop = new Game_Troop(this._enemyTemplates);
-    this._troop.setup(this._troopId, troopsJson as unknown[]);
+    if (this._troopId === 198) {
+      const wantedData = $game_task?.wantedData ?? this._enemyTemplates[198];
+      if (wantedData != null) {
+        this._troop.enemies = [new Game_Enemy(wantedData, 198)];
+      }
+    } else {
+      this._troop.setup(this._troopId, troopsJson as unknown[]);
+    }
 
     const partyActors = $game_party.actors;
     this._spriteset = new Spriteset_Battle(

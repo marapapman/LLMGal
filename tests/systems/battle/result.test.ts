@@ -84,7 +84,7 @@ describe('battle result', () => {
     const temp = new Game_Temp();
     task.wantedPlace = 3;
     temp.badmanPlace = 3;
-    temp.badMan = { id: 198 };
+    temp.badMan = { id: 0, name: '赵梅', x: 2, y: 3, pages: [] };
 
     const enemy = new Game_Enemy(
       new RPG_Enemy({ id: 198, hp: 1, maxhp: 1, exp: 0, gold: 0 }),

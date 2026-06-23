@@ -97,6 +97,47 @@ export interface MapData {
 
 const tilesets = (tilesetsJson as (TilesetData | null)[]).slice(1) as TilesetData[];
 
+function cloneEventData(eventData: MapEventData, id: number): MapEventData {
+  return {
+    ...eventData,
+    id,
+    pages: eventData.pages.map((page) => ({
+      ...page,
+      condition: { ...page.condition },
+      graphic: { ...page.graphic },
+      move_route: {
+        ...page.move_route,
+        list: page.move_route.list.map((command) => ({
+          ...command,
+          parameters: [...command.parameters],
+        })),
+      },
+      list: page.list.map((command) => ({
+        ...command,
+        parameters: [...command.parameters],
+      })),
+    })),
+  };
+}
+
+function isBadmanEventData(value: unknown): value is MapEventData {
+  return typeof value === 'object' &&
+    value != null &&
+    Number.isFinite(Number((value as { id?: unknown }).id)) &&
+    typeof (value as { name?: unknown }).name === 'string' &&
+    Array.isArray((value as { pages?: unknown }).pages);
+}
+
+function runtimeBadmanEvent(mapId: number): MapEventData | null {
+  const temp = (globalThis as {
+    __game_temp?: { badmanPlace?: unknown; badMan?: unknown };
+  }).__game_temp;
+  if (Number(temp?.badmanPlace) !== mapId || !isBadmanEventData(temp?.badMan)) {
+    return null;
+  }
+  return temp.badMan;
+}
+
 // @ts-ignore import.meta.glob is provided by Vite at runtime
 const mapModules = import.meta.glob('../../../public/data/maps/Map*.json', {
   eager: true,
@@ -299,6 +340,12 @@ export class Game_Map {
     for (const eventData of values) {
       const event = new Game_Event(this._mapId, eventData);
       this._events.set(eventData.id, event);
+    }
+    const badmanEventData = runtimeBadmanEvent(this._mapId);
+    if (badmanEventData != null) {
+      const eventId = Math.max(0, ...this._events.keys()) + 1;
+      const eventData = cloneEventData(badmanEventData, eventId);
+      this._events.set(eventId, new Game_Event(this._mapId, eventData));
     }
   }
 }

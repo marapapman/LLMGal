@@ -413,4 +413,37 @@ describe('Scene_Map', () => {
     expect(eventScene.npcId).toBe(198);
     expect(eventScene.eventNumber).toBe(1);
   });
+
+  it('opens Scene_Event from the injected wanted badman map event', async () => {
+    const registry = new (await import('../../src/scenes/scene-registry')).SceneRegistry(new Graphics(), $input);
+    const wantedEvent = makeEventData(0, 2, 3, 0, [
+      { code: 355, indent: 0, parameters: ['$scene=Scene_Event.new(0,198)'] },
+      term(),
+    ]);
+    wantedEvent.name = '赵梅';
+    wantedEvent.pages[0].graphic.character_name = 'Bad_Woman';
+    $game_temp.badmanPlace = 3;
+    $game_temp.badMan = wantedEvent;
+    const scene = new Scene_Map(registry.graphics, 3, 2, 4, undefined, registry);
+    registry.$scene = scene;
+    registry.tick();
+    $game_player.direction = 8;
+
+    $input.injectKeyDown('Enter');
+    registry.tick();
+    $input.injectKeyUp('Enter');
+
+    for (let i = 0; i < 20; i += 1) {
+      await new Promise((resolve) => setTimeout(resolve, 0));
+      registry.tick();
+      if (registry.$scene instanceof Scene_Event) {
+        break;
+      }
+    }
+
+    expect(registry.$scene).toBeInstanceOf(Scene_Event);
+    const eventScene = registry.$scene as Scene_Event;
+    expect(eventScene.eventType).toBe(0);
+    expect(eventScene.npcId).toBe(198);
+  });
 });

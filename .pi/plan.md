@@ -37,9 +37,10 @@
 | P26 | Scene_Event 顾炎武领奖入口 | ✅ 第一阶段完成 | 6ae59c5 |
 | P27 | Scene_Event 平一指击杀任务与战斗回写 | ✅ 第一阶段完成 | 3868448 |
 | P28 | 三大任务超时奖励清零与 0 奖励文本 | ✅ 第一阶段完成 | edcc792 |
-| P29 | 捕快通缉犯任务生成与战斗清理 | ✅ 第一阶段完成 | 本轮提交 |
+| P29 | 捕快通缉犯任务生成与战斗清理 | ✅ 第一阶段完成 | ccf71fb |
+| P30 | 通缉犯动态地图事件与真实 198 战斗入口 | ✅ 第一阶段完成 | 本轮提交 |
 
-验收现状：`npm test` 452/452 通过；`npm run build` 干净；`npm run export` 产出 96 data + 69 地图 + manifest；`npm run verify:browser-smoke -- <url>` 已在 dev server 与 production preview 各跑通（新游戏/创建/地图/商店购买/Scene_Event 交易/交谈/隐藏任务交换/中年妇人找物确认/顾炎武领奖/过期找物任务奖励清零/0 奖励文本/捕快发布通缉犯/平一指发击杀任务/目标 NPC 战斗/战斗结果回写/拜师/夫妻传授取消/菜单/装备/任务状态/武功潜能状态存档/继续）；当前 `package.json` 未配置覆盖率脚本，本轮未重跑 c8，最近一次记录为约 90.63% statements / 76.74% branches。
+验收现状：`npm test` 455/455 通过；`npm run build` 干净；`npm run export` 产出 96 data + 69 地图 + manifest；`npm run verify:browser-smoke -- <url>` 已在 dev server 与 production preview 各跑通（新游戏/创建/地图/商店购买/Scene_Event 交易/交谈/隐藏任务交换/中年妇人找物确认/顾炎武领奖/过期找物任务奖励清零/0 奖励文本/捕快发布通缉犯/通缉犯真实地图事件/198 号恶人战斗/击杀清理/平一指发击杀任务/目标 NPC 战斗/战斗结果回写/拜师/夫妻传授取消/菜单/装备/任务状态/武功潜能状态存档/继续）；当前 `package.json` 未配置覆盖率脚本，本轮未重跑 c8，最近一次记录为约 90.63% statements / 76.74% branches。
 
 ---
 
@@ -950,9 +951,38 @@ project-scaffold (无依赖，最先)
 
 **后续范围**：
 
-- [ ] 将通缉犯动态数据挂到真实地图事件刷新中，而不是只通过捕快对话与运行态保存
+- [x] 将通缉犯动态数据挂到真实地图事件刷新中，而不是只通过捕快对话与运行态保存
 - [ ] 捕快领奖 UI 接入 `giveWantedReward()`，覆盖击杀恶人后的领奖流程
-- [ ] 通缉犯真实地图战斗入口与浏览器 smoke
+- [x] 通缉犯真实地图战斗入口与浏览器 smoke
+- [ ] 坛任务/铸剑挑战奖励分支与战斗结算继续补齐
+
+---
+
+# P30：通缉犯动态地图事件与真实 198 战斗入口 ✅
+
+参考：`RMXP-Hero/Script/013 - Game_Temp.rb`、`028 - Game_Task.rb#create_badman`、`031 - Game_Map.rb`、`026 - Game_Enemy.rb`、`099 - Scene_Battle 4.rb`。
+
+**已实现**：
+
+- [x] 拆分 Ruby 语义：`Game_Task.wantedData` 保持 198 号恶人的战斗数据，`Game_Temp.badMan` 改为可插入地图的 `MapEventData`
+- [x] `Game_Task.setBadman()` 按 `bad_area` 生成动态通缉犯坐标、事件图像（`Bad_Man` / `Bad_Woman`）与脚本入口 `Scene_Event.new(0,198)`
+- [x] `Game_Map._buildEvents()` 在当前地图等于 `badmanPlace` 时追加动态通缉犯事件，并分配不冲突的事件 id
+- [x] `save.loadGame()` 在任务恢复后同步 `Game_Temp.badmanPlace/badMan`，保证读档后地图 setup 仍能挂载通缉犯事件
+- [x] `Scene_Event` 的 198 号 NPC 信息读取 `Game_Task.wantedData`，`Scene_Battle` 的 troopId 198 直接构造动态恶人战斗
+- [x] 浏览器 smoke 从捕快发布任务继续到目标地图，触发动态地图事件，进入 198 战斗，击杀后确认 `wantedPlace/badmanPlace` 清零且 `actor.badmanKill` 增加
+
+**验收**：
+
+- [x] `npm test -- Game_Task Game_Temp Game_Map Scene_Map Scene_Event Scene_Battle battle/result save` 通过（84/84）
+- [x] `npm run build` 通过
+- [x] `npm test` 通过（455/455）
+- [x] `npm run verify:browser-smoke -- http://127.0.0.1:5173/` 通过，输出 `/tmp/llmgal-browser-smoke-dev-p30-r2`
+- [x] `npm run verify:browser-smoke -- http://127.0.0.1:4173/` 通过，输出 `/tmp/llmgal-browser-smoke-preview-p30`
+- [x] 人工查看 `/tmp/llmgal-browser-smoke-preview-p30/17g-wanted-badman-map-event.png` 与 `17i-wanted-badman-battle.png`，确认动态地图 NPC 与生成恶人战斗显示正常
+
+**后续范围**：
+
+- [ ] 捕快领奖 UI 接入 `giveWantedReward()`，覆盖击杀恶人后的领奖流程
 - [ ] 坛任务/铸剑挑战奖励分支与战斗结算继续补齐
 
 ---
@@ -991,6 +1021,7 @@ project-scaffold (无依赖，最先)
 - [x] 生产态稳定场景名与战斗可视层 smoke 回归
 - [x] 三大任务超时奖励清零与 0 奖励文本
 - [x] 捕快通缉犯任务生成与战斗清理第一阶段
-- [ ] 任务系统后续（通缉犯动态事件、NPC 对话事件链路、坛任务/铸剑奖励 UI）
+- [x] 通缉犯动态地图事件与真实 198 战斗入口
+- [ ] 任务系统后续（捕快领奖 UI、坛任务/铸剑奖励 UI）
 - [ ] 武功/学艺后续（Scene_Event 夫妻联机完整协议、技能装备/战斗联动、学艺地图背景/帧率对齐）
 - [ ] 覆盖率继续补强（优先：Game_Character 剩余移动路线分支、Game_Event、Scene_Skill、Scene_Item）

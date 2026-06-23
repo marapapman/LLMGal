@@ -474,9 +474,14 @@ describe("Scene_Event", () => {
 		expect($game_task.wantedPlace).toBe(3);
 		expect($game_temp.badmanPlace).toBe(3);
 		expect($game_temp.badMan).toEqual(expect.objectContaining({
-			id: 198,
 			name: "赵梅",
+			x: 2,
+			y: 3,
 		}));
+		expect($game_temp.badMan?.pages[0].graphic.character_name).toBe("Bad_Woman");
+		expect($game_temp.badMan?.pages[0].list[0].parameters).toEqual([
+			"$scene=Scene_Event.new(0,198)",
+		]);
 		expect(scene.talkStep).toBe(3);
 		expect(scene.helpWindow.text).toContain("赵梅");
 		expect(scene.helpWindow.text).toContain("平安镇西");

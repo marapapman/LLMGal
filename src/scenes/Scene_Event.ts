@@ -1046,6 +1046,14 @@ export class Scene_Event extends Scene {
 	}
 
 	private _enemyData(): EnemyData | undefined {
+		if (
+			this._npcId === 198 &&
+			$game_task?.wantedPlace > 0 &&
+			typeof $game_task.wantedData === "object" &&
+			$game_task.wantedData != null
+		) {
+			return $game_task.wantedData as EnemyData;
+		}
 		return (enemiesJson as readonly (EnemyData | null)[])[this._npcId] ?? undefined;
 	}
 

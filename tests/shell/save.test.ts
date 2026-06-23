@@ -4,6 +4,7 @@ import { Game_Switches } from '../../src/data/Game_Switches';
 import { Game_Variables } from '../../src/data/Game_Variables';
 import { Game_SelfSwitches } from '../../src/data/Game_SelfSwitches';
 import { Game_System } from '../../src/data/Game_System';
+import { Game_Temp } from '../../src/data/Game_Temp';
 import { Game_Actors } from '../../src/data/Game_Actors';
 import { Game_Party } from '../../src/data/Game_Party';
 import { Game_Task } from '../../src/data/Game_Task';
@@ -20,12 +21,14 @@ import {
   $game_self_switches,
   $game_switches,
   $game_task,
+  $game_temp,
   $game_variables,
   $game_system,
   setGameSystem,
   setGameActors,
   setGameParty,
   setGameTask,
+  setGameTemp,
   setGameSwitches,
   setGameVariables,
   setGameSelfSwitches,
@@ -39,6 +42,7 @@ function resetGlobals(): void {
   setGameVariables(new Game_Variables());
   setGameSelfSwitches(new Game_SelfSwitches());
   setGameSystem(new Game_System());
+  setGameTemp(new Game_Temp());
   const actors = new Game_Actors(actorsJson as (typeof actorsJson)[number][]);
   setGameActors(actors);
   setGameActor(actors.get(1)!);
@@ -54,6 +58,7 @@ function resetGlobals(): void {
   (globalThis as Record<string, unknown>).__game_self_switches = $game_self_switches;
   (globalThis as Record<string, unknown>).__game_party = $game_party;
   (globalThis as Record<string, unknown>).__game_actors = $game_actors;
+  (globalThis as Record<string, unknown>).__game_temp = $game_temp;
   (globalThis as Record<string, unknown>).__game_task = $game_task;
   (globalThis as Record<string, unknown>).__game_map = $game_map;
   (globalThis as Record<string, unknown>).__game_player = $game_player;
@@ -73,6 +78,7 @@ describe('save system', () => {
     $game_self_switches.set('1_2_A', true);
     $game_task.freeWork = 2;
     $game_task.findId = 6;
+    $game_task.setBadman($game_temp);
     $game_actors.get(1)?.gainPot(12);
     $game_actors.get(1)?.learnKungfu(11, 3, 4);
     $game_map.setup(1);
@@ -92,6 +98,9 @@ describe('save system', () => {
     expect($game_self_switches.get('1_2_A')).toBe(true);
     expect($game_task.freeWork).toBe(2);
     expect($game_task.findId).toBe(6);
+    expect($game_task.wantedPlace).toBeGreaterThan(0);
+    expect($game_temp.badmanPlace).toBe($game_task.wantedPlace);
+    expect($game_temp.badMan?.name).toBe($game_task.wantedName);
     expect($game_actors.get(1)?.pot).toBe(12);
     expect($game_actors.get(1)?.getKungfuLevel(11)).toBe(3);
     expect((globalThis as { __game_actor?: { pot?: number } }).__game_actor?.pot).toBe(12);

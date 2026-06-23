@@ -11,6 +11,7 @@ import weaponsJson from "../../public/data/Weapons.json";
 import armorsJson from "../../public/data/Armors.json";
 import enemiesJson from "../../public/data/Enemies.json";
 import gmudTextJson from "../../public/data/GmudText.json";
+import type { MapEventData } from "./map/Game_Map";
 
 type TaskKind = 1 | 2 | 3;
 type Rng = () => number;
@@ -22,7 +23,7 @@ interface NamedData {
 }
 
 interface BadmanRuntimeTarget {
-	badMan?: unknown;
+	badMan?: MapEventData | null;
 	badmanPlace?: number;
 }
 
@@ -97,6 +98,7 @@ export interface GameTaskState {
 	wantedReward?: number;
 	wantedName?: string;
 	wantedData?: unknown;
+	wantedEventData?: unknown;
 	wantedPlace?: number;
 	guReward?: number;
 	stoneStart?: boolean;
@@ -184,6 +186,105 @@ function parseWantedClassData(value: unknown): WantedClassData {
 	};
 }
 
+function isRecord(value: unknown): value is Record<string, unknown> {
+	return typeof value === "object" && value != null;
+}
+
+function isMapEventData(value: unknown): value is MapEventData {
+	return isRecord(value) &&
+		Number.isFinite(Number(value.id)) &&
+		typeof value.name === "string" &&
+		Number.isFinite(Number(value.x)) &&
+		Number.isFinite(Number(value.y)) &&
+		Array.isArray(value.pages);
+}
+
+function coordinateList(value: unknown): Array<readonly [number, number]> {
+	if (!Array.isArray(value)) {
+		return [];
+	}
+	return value
+		.map((entry) => {
+			if (!Array.isArray(entry) || entry.length < 2) {
+				return null;
+			}
+			const x = Number(entry[0]);
+			const y = Number(entry[1]);
+			if (!Number.isFinite(x) || !Number.isFinite(y)) {
+				return null;
+			}
+			return [Math.floor(x), Math.floor(y)] as const;
+		})
+		.filter((entry): entry is readonly [number, number] => entry != null);
+}
+
+function currentPlayerPosition(): { x: number; y: number } | null {
+	const player = (globalThis as {
+		__game_player?: { x?: unknown; y?: unknown };
+	}).__game_player;
+	const x = Number(player?.x);
+	const y = Number(player?.y);
+	if (!Number.isFinite(x) || !Number.isFinite(y)) {
+		return null;
+	}
+	return { x: Math.floor(x), y: Math.floor(y) };
+}
+
+function makeBadmanEvent(name: string, x: number, y: number, gender: number): MapEventData {
+	return {
+		id: 0,
+		name,
+		x,
+		y,
+		pages: [
+			{
+				condition: {
+					switch1_valid: false,
+					switch1_id: 0,
+					switch2_valid: false,
+					switch2_id: 0,
+					variable_valid: false,
+					variable_id: 0,
+					variable_value: 0,
+					self_switch_valid: false,
+					self_switch_ch: "",
+				},
+				graphic: {
+					tile_id: 0,
+					character_name: gender === 0 ? "Bad_Man" : "Bad_Woman",
+					character_hue: 0,
+					direction: 2,
+					pattern: 0,
+					opacity: 255,
+					blend_type: 0,
+				},
+				move_type: 0,
+				move_speed: 3,
+				move_frequency: 3,
+				move_route: {
+					list: [{ code: 0, parameters: [] }],
+					repeat: true,
+					skippable: false,
+				},
+				walk_anime: true,
+				step_anime: false,
+				direction_fix: false,
+				through: false,
+				always_on_top: false,
+				trigger: 0,
+				list: [
+					{
+						code: 355,
+						indent: 0,
+						parameters: ["$scene=Scene_Event.new(0,198)"],
+					},
+					{ code: 0, indent: 0, parameters: [] },
+				],
+			},
+		],
+	};
+}
+
 export class Game_Task {
 	private readonly _actor: Game_Actor;
 	private readonly _party: Game_Party;
@@ -216,6 +317,7 @@ export class Game_Task {
 	public wantedReward = 0;
 	public wantedName = "";
 	public wantedData: unknown = null;
+	public wantedEventData: MapEventData | null = null;
 	public wantedPlace = 0;
 	public guReward = 0;
 	public stoneStart = false;
@@ -382,25 +484,49 @@ export class Game_Task {
 			base_eva: this._actor.agi,
 			morals: 0,
 			full_hp: maxhp,
+			battler_name: gender === 0 ? "NPC_Tile_11" : "NPC_Tile_03",
 			weapon_id: classData.weaponId,
 			skill_use: classData.skillUse,
 			skill_count: classData.skillCount,
 			skill_list: classData.skillIds.map((id) => [id, level] as const),
 		};
+		const wantedEventData = this._createBadmanEvent(placeIndex, gender);
 		this.wantedData = wantedData;
+		this.wantedEventData = wantedEventData;
 		if (runtime) {
 			runtime.badmanPlace = this.wantedPlace;
-			runtime.badMan = wantedData;
+			runtime.badMan = wantedEventData;
 		}
 		return wantedData;
 	}
 
 	clearWanted(runtime?: BadmanRuntimeTarget): void {
 		this.wantedPlace = 0;
+		this.wantedEventData = null;
 		if (runtime) {
 			runtime.badmanPlace = 0;
 			runtime.badMan = null;
 		}
+	}
+
+	syncBadmanRuntime(runtime?: BadmanRuntimeTarget): void {
+		if (!runtime) {
+			return;
+		}
+		if (this.wantedPlace <= 0) {
+			runtime.badmanPlace = 0;
+			runtime.badMan = null;
+			return;
+		}
+		if (this.wantedEventData == null) {
+			const placeIndex = Math.max(0, this._tasks.badMap.indexOf(this.wantedPlace));
+			const gender = isRecord(this.wantedData)
+				? Math.max(0, Math.floor(Number(this.wantedData.gender ?? 0)))
+				: 0;
+			this.wantedEventData = this._createBadmanEvent(placeIndex, gender);
+		}
+		runtime.badmanPlace = this.wantedPlace;
+		runtime.badMan = this.wantedEventData;
 	}
 
 	wantedExpired(maxAgeSeconds = TASK_REWARD_GRACE_SECONDS): boolean {
@@ -547,6 +673,7 @@ export class Game_Task {
 			wantedReward: this.wantedReward,
 			wantedName: this.wantedName,
 			wantedData: this.wantedData,
+			wantedEventData: this.wantedEventData,
 			wantedPlace: this.wantedPlace,
 			guReward: this.guReward,
 			stoneStart: this.stoneStart,
@@ -581,6 +708,9 @@ export class Game_Task {
 		this.wantedReward = record.wantedReward ?? this.wantedReward;
 		this.wantedName = record.wantedName ?? this.wantedName;
 		this.wantedData = record.wantedData ?? this.wantedData;
+		this.wantedEventData = isMapEventData(record.wantedEventData)
+			? record.wantedEventData
+			: this.wantedEventData;
 		this.wantedPlace = record.wantedPlace ?? this.wantedPlace;
 		this.guReward = record.guReward ?? this.guReward;
 		this.stoneStart = record.stoneStart ?? this.stoneStart;
@@ -632,6 +762,26 @@ export class Game_Task {
 			0,
 			...this._actor.kungfuList.map((entry) => entry.level),
 		);
+	}
+
+	private _createBadmanEvent(placeIndex: number, gender: number): MapEventData {
+		const coordinates = coordinateList(this._tasks.badArea[placeIndex]);
+		const choices = coordinates.length > 0 ? coordinates : [[0, 0] as const];
+		const player = currentPlayerPosition();
+		let selected = choices[this._randomInt(choices.length)] ?? choices[0];
+		const maxAttempts = Math.max(choices.length * 2, 1);
+		for (let attempt = 0; attempt < maxAttempts; attempt += 1) {
+			if (
+				this.wantedPlace !== 10 ||
+				player == null ||
+				selected[0] !== player.x ||
+				selected[1] !== player.y
+			) {
+				break;
+			}
+			selected = choices[this._randomInt(choices.length)] ?? selected;
+		}
+		return makeBadmanEvent(this.wantedName, selected[0], selected[1], gender);
 	}
 
 	private _actorMinKungfuLevel(): number {

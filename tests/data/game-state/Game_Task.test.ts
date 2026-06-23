@@ -140,14 +140,26 @@ describe("Game_Task", () => {
 		expect(badman).not.toBeNull();
 		expect(task.wantedPlace).toBe(3);
 		expect(temp.badmanPlace).toBe(3);
-		expect(temp.badMan).toBe(badman);
+		expect(temp.badMan).toBe(task.wantedEventData);
 		expect(task.wantedName).toBe("赵梅");
 		expect(task.wantedCount).toBe(1);
 		expect(task.wantedTurn).toBe(1);
 		expect(task.wantedReward).toBe(80);
+		expect(temp.badMan).toEqual(expect.objectContaining({
+			name: "赵梅",
+			x: 2,
+			y: 3,
+		}));
+		expect(temp.badMan?.pages[0].graphic.character_name).toBe("Bad_Woman");
+		expect(temp.badMan?.pages[0].list[0]).toEqual({
+			code: 355,
+			indent: 0,
+			parameters: ["$scene=Scene_Event.new(0,198)"],
+		});
 		expect(badman?.name).toBe("赵梅");
 		expect(badman?.gender).toBe(1);
 		expect(badman?.id).toBe(198);
+		expect(badman?.battler_name).toBe("NPC_Tile_03");
 		expect(badman?.exp).toBe(Math.floor(actor.exp * 0.8));
 		expect(badman?.hp).toBe(Math.floor(actor.maxhp * 0.8));
 		expect(badman?.skill_use).toEqual([12, 14, 15, 16, 14, 0]);

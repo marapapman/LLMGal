@@ -4,7 +4,15 @@ import { Graphics } from '../../../src/rgss/Graphics';
 import { Input } from '../../../src/rgss/Input';
 import { SceneRegistry } from '../../../src/scenes/scene-registry';
 import { Scene_Map } from '../../../src/scenes/Scene_Map';
-import { initGlobals, $game_party, setGameMap, setGamePlayer, setInput } from '../../../src/shell/globals';
+import {
+  initGlobals,
+  $game_party,
+  $game_task,
+  $game_temp,
+  setGameMap,
+  setGamePlayer,
+  setInput,
+} from '../../../src/shell/globals';
 import { Game_Map } from '../../../src/data/map/Game_Map';
 import { Game_Player } from '../../../src/data/map/Game_Player';
 
@@ -72,5 +80,38 @@ describe('Scene_Battle', () => {
     registry.tick();
 
     expect(registry.$scene).toBeInstanceOf(Scene_Map);
+  });
+
+  it('uses wanted badman data for battle 198 and clears the wanted event on victory', () => {
+    const graphics = new Graphics();
+    const input = new Input();
+    setInput(input);
+    const registry = new SceneRegistry(graphics, input);
+    $game_task.setBadman($game_temp);
+    const scene = new Scene_Battle(graphics, input, registry, 198);
+
+    registry.$scene = scene;
+    scene.start();
+
+    expect(scene.troop.enemies).toHaveLength(1);
+    expect(scene.troop.enemies[0].id).toBe(198);
+    expect(scene.troop.enemies[0].name).toBe($game_task.wantedName);
+
+    scene.troop.enemies[0].hp = 0;
+    input.injectKeyDown('Enter');
+    input.update();
+    scene.update();
+    scene.update();
+    scene.update();
+    scene.update();
+    input.injectKeyUp('Enter');
+    input.update();
+    registry.tick();
+
+    expect(registry.$scene).toBeInstanceOf(Scene_Map);
+    expect($game_party.actors[0].badmanKill).toBe(1);
+    expect($game_task.wantedPlace).toBe(0);
+    expect($game_temp.badmanPlace).toBe(0);
+    expect($game_temp.badMan).toBeNull();
   });
 });

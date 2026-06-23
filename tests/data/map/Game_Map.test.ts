@@ -1,5 +1,5 @@
 import { describe, expect, it, beforeEach } from 'vitest';
-import { Game_Map } from '../../../src/data/map/Game_Map';
+import { Game_Map, type MapEventData } from '../../../src/data/map/Game_Map';
 import { Game_Switches } from '../../../src/data/Game_Switches';
 import { Game_Variables } from '../../../src/data/Game_Variables';
 import { Game_SelfSwitches } from '../../../src/data/Game_SelfSwitches';
@@ -44,6 +44,57 @@ function resetGlobals(): void {
   setGameMap(map);
   $game_map.setup(1);
   $game_player.moveto(5, 5);
+}
+
+function makeBadmanEvent(): MapEventData {
+  return {
+    id: 0,
+    name: '赵梅',
+    x: 2,
+    y: 3,
+    pages: [
+      {
+        condition: {
+          switch1_valid: false,
+          switch1_id: 0,
+          switch2_valid: false,
+          switch2_id: 0,
+          variable_valid: false,
+          variable_id: 0,
+          variable_value: 0,
+          self_switch_valid: false,
+          self_switch_ch: '',
+        },
+        graphic: {
+          tile_id: 0,
+          character_name: 'Bad_Woman',
+          character_hue: 0,
+          direction: 2,
+          pattern: 0,
+          opacity: 255,
+          blend_type: 0,
+        },
+        move_type: 0,
+        move_speed: 3,
+        move_frequency: 3,
+        move_route: {
+          list: [{ code: 0, parameters: [] }],
+          repeat: true,
+          skippable: false,
+        },
+        walk_anime: true,
+        step_anime: false,
+        direction_fix: false,
+        through: false,
+        always_on_top: false,
+        trigger: 0,
+        list: [
+          { code: 355, indent: 0, parameters: ['$scene=Scene_Event.new(0,198)'] },
+          { code: 0, indent: 0, parameters: [] },
+        ],
+      },
+    ],
+  };
 }
 
 function expectedTilePassable(
@@ -123,6 +174,28 @@ describe('Game_Map', () => {
     expect($game_map.width).toBe(40);
     expect($game_map.height).toBe(40);
     expect($game_map.events.size).toBeGreaterThan(0);
+  });
+
+  it('injects the active wanted badman event on the wanted map only', () => {
+    $game_temp.badmanPlace = 3;
+    $game_temp.badMan = makeBadmanEvent();
+
+    $game_map.setup(3);
+
+    const badman = [...$game_map.events.values()].find(
+      (event) => event.characterName === 'Bad_Woman',
+    );
+    expect(badman).toBeDefined();
+    expect(badman?.id).toBeGreaterThan(0);
+    expect(badman?.x).toBe(2);
+    expect(badman?.y).toBe(3);
+    expect(badman?.list[0].parameters).toEqual(['$scene=Scene_Event.new(0,198)']);
+
+    $game_map.setup(4);
+
+    expect([...$game_map.events.values()].some(
+      (event) => event.characterName === 'Bad_Woman',
+    )).toBe(false);
   });
 
   it('keeps display coordinates scaled by 128 and initialised to zero', () => {

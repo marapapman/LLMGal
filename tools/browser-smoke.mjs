@@ -189,6 +189,8 @@ async function appState(cdp) {
 			const player = globalThis.__game_player;
 			const scene = globalThis.__scene_registry?.$scene ?? null;
 			const actor = party?.actors?.[0] ?? globalThis.__game_actor ?? null;
+			const badMan = globalThis.__game_temp?.badMan ?? null;
+			const mapEvents = map?.events?.values ? [...map.events.values()] : [];
 			return {
 				sceneName: scene?.sceneName ?? globalThis.__current_scene_name ?? null,
 				canvasCount: document.querySelectorAll("canvas").length,
@@ -214,7 +216,14 @@ async function appState(cdp) {
 				actorTaskKill: actor?.taskKill ?? null,
 				actorBadmanKill: actor?.badmanKill ?? null,
 				badmanPlace: globalThis.__game_temp?.badmanPlace ?? null,
-				badmanName: globalThis.__game_temp?.badMan?.name ?? null,
+				badmanName: badMan?.name ?? null,
+				badmanX: badMan?.x ?? null,
+				badmanY: badMan?.y ?? null,
+				badmanEventOnMap: mapEvents.some((event) =>
+					event.x === badMan?.x &&
+					event.y === badMan?.y &&
+					event.characterName === badMan?.pages?.[0]?.graphic?.character_name
+				),
 				pot: actor?.pot ?? null,
 				teacherId: actor?.teacherId ?? null,
 				classId: actor?.classId ?? null,
@@ -223,6 +232,7 @@ async function appState(cdp) {
 				helpText: scene?.helpWindow?.text ?? null,
 				battlePhase: scene?.phase ?? null,
 				battleEnemyIds: scene?.troop?.enemies?.map?.((enemy) => enemy.id) ?? [],
+				battleEnemyNames: scene?.troop?.enemies?.map?.((enemy) => enemy.name) ?? [],
 				marryStep: scene?.marryStep ?? null,
 				talkStep: scene?.talkStep ?? null,
 				item1Count: party?.itemNumber?.(1) ?? 0,
@@ -604,6 +614,90 @@ async function run() {
 		await screenshot(cdp, "17f-scene-event-catcher-wanted");
 		await press(cdp, "Enter");
 		await waitForScene(cdp, "Scene_Map", "Scene_Event catcher did not return to the map");
+
+		const wantedBeforeBattle = await appState(cdp);
+		await evaluate(
+			cdp,
+			`(() => {
+				const registry = globalThis.__scene_registry;
+				const task = globalThis.__game_task;
+				const temp = globalThis.__game_temp;
+				const map = globalThis.__game_map;
+				const player = globalThis.__game_player;
+				if (!registry?.tick || !task?.wantedPlace || !temp?.badMan || !map || !player) {
+					throw new Error("wanted badman runtime state is not initialized");
+				}
+				map.setup(task.wantedPlace);
+				const badMan = temp.badMan;
+				const candidates = [
+					{ x: badMan.x, y: badMan.y + 1, direction: 8 },
+					{ x: badMan.x, y: badMan.y - 1, direction: 2 },
+					{ x: badMan.x + 1, y: badMan.y, direction: 4 },
+					{ x: badMan.x - 1, y: badMan.y, direction: 6 },
+				];
+				const stand = candidates.find((candidate) => map.valid(candidate.x, candidate.y)) ??
+					{ x: badMan.x, y: badMan.y, direction: 2 };
+				temp.playerTransferring = true;
+				temp.playerNewMapId = task.wantedPlace;
+				temp.playerNewX = stand.x;
+				temp.playerNewY = stand.y;
+				temp.playerNewDirection = stand.direction;
+				return true;
+			})()`,
+		);
+		state = await waitForStateWithTicks(cdp, async () => {
+			const next = await appState(cdp);
+			return next.sceneName === "Scene_Map" &&
+				next.mapId === next.taskWantedPlace &&
+				next.badmanEventOnMap === true
+				? next
+				: null;
+		}, "Wanted badman map event was not injected on the target map");
+		await screenshot(cdp, "17g-wanted-badman-map-event");
+		await injectKeyWithTicks(cdp, "Enter", 1, 3);
+		state = await waitForSceneWithTicks(
+			cdp,
+			"Scene_Event",
+			"Wanted badman map event did not open Scene_Event",
+		);
+		assert(state.sceneNpcId === 198, "Wanted badman event did not open NPC 198");
+		await screenshot(cdp, "17h-wanted-badman-scene-event");
+		await confirmMenuIndex(cdp, 2);
+		state = await waitForSceneWithTicks(
+			cdp,
+			"Scene_Battle",
+			"Wanted badman battle did not open",
+		);
+		assert(
+			state.battleEnemyIds.includes(198),
+			"Wanted badman battle did not include enemy 198",
+		);
+		assert(
+			state.battleEnemyNames.includes(wantedBeforeBattle.taskWantedName),
+			"Wanted badman battle did not use generated enemy data",
+		);
+		await screenshot(cdp, "17i-wanted-badman-battle");
+		await evaluate(
+			cdp,
+			`(() => {
+				const scene = globalThis.__scene_registry?.$scene;
+				if (!scene?.troop?.enemies) throw new Error("wanted battle troop is not initialized");
+				for (const enemy of scene.troop.enemies) enemy.hp = 0;
+				return true;
+			})()`,
+		);
+		await injectKeyWithTicks(cdp, "Enter", 1, 5);
+		state = await waitForStateWithTicks(cdp, async () => {
+			const next = await appState(cdp);
+			return next.sceneName === "Scene_Map" &&
+				next.taskWantedPlace === 0 &&
+				next.badmanPlace === 0 &&
+				next.badmanName == null &&
+				next.actorBadmanKill === wantedBeforeBattle.actorBadmanKill + 1
+				? next
+				: null;
+		}, "Wanted badman battle did not clear the wanted task");
+		await screenshot(cdp, "17j-wanted-badman-complete");
 
 		await evaluate(
 			cdp,
