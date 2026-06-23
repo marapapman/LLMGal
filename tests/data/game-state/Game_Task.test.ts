@@ -172,6 +172,32 @@ describe("Game_Task", () => {
 		expect(temp.badMan).toBeNull();
 	});
 
+	it("applies tan boss rewards and advances the tan id", () => {
+		const { actor, party, task } = fixture;
+		actor.tanId = 1;
+
+		const text = task.giveTanReward();
+
+		expect(text).toBe("你得到了50000经验值。");
+		expect(actor.exp).toBe(50000);
+		expect(actor.tanId).toBe(2);
+		expect(party.gold).toBe(0);
+	});
+
+	it("raises kungfu and maxsp for later tan rewards", () => {
+		const { actor, task } = fixture;
+		actor.learnKungfu(11, 50);
+		const beforeSp = actor.maxsp;
+		actor.tanId = 8;
+
+		const text = task.giveTanReward();
+
+		expect(text).toBe("你的功夫增加了3级，得到200点内力。");
+		expect(actor.getKungfuLevel(11)).toBe(53);
+		expect(actor.maxsp).toBe(beforeSp + 200);
+		expect(actor.tanId).toBe(9);
+	});
+
 	it("checks hidden quest completion against inventory and bag fullness", () => {
 		const { party, task, taskData } = fixture;
 		const quest = taskData.questForNpc(2);

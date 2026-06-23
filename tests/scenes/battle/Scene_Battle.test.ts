@@ -125,4 +125,37 @@ describe('Scene_Battle', () => {
     expect($game_temp.badmanPlace).toBe(0);
     expect($game_temp.badMan).toBeNull();
   });
+
+  it('falls back to a single NPC enemy and shows tan reward text', () => {
+    const graphics = new Graphics();
+    const input = new Input();
+    setInput(input);
+    const registry = new SceneRegistry(graphics, input);
+    const actor = $game_party.actors[0];
+    if (!actor) throw new Error('actor 1 not found');
+    actor.tanId = 1;
+    $game_party.gainItem(21, 1);
+    const scene = new Scene_Battle(graphics, input, registry, 163);
+
+    registry.$scene = scene;
+    registry.tick();
+
+    expect(scene.troop.enemies).toHaveLength(1);
+    expect(scene.troop.enemies[0].id).toBe(163);
+
+    scene.troop.enemies[0].hp = 0;
+    input.injectKeyDown('Enter');
+    input.update();
+    scene.update();
+    scene.update();
+    scene.update();
+    scene.update();
+    input.injectKeyUp('Enter');
+    input.update();
+
+    expect(scene.phase).toBe('reward');
+    expect(scene.helpWindow?.text).toBe('你得到了50000经验值。');
+    expect(actor.tanId).toBe(2);
+    expect(actor.exp).toBeGreaterThan(50000);
+  });
 });

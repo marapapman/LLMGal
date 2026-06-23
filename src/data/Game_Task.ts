@@ -622,6 +622,50 @@ export class Game_Task {
 		return this.giveReward(this.wantedReward, Math.floor(this.wantedReward / 4), -1);
 	}
 
+	giveTanReward(): string {
+		const tanId = this._actor.tanId;
+		if (tanId === 9) {
+			return this._tasks.tanFinish;
+		}
+		const text = this._tasks.tanReward[tanId] ?? "";
+		switch (tanId) {
+			case 1:
+				this.gainExp(50000);
+				break;
+			case 2:
+				this.gainExp(50000);
+				this._party.gainGold(60000);
+				break;
+			case 3:
+				this._actor.gainMaxSp(150);
+				break;
+			case 4:
+				this._party.gainGold(60000);
+				this._actor.gainMaxSp(200);
+				break;
+			case 5:
+				this.gainExp(60000);
+				this._actor.gainMaxSp(200);
+				break;
+			case 6:
+				this._actor.raiseKungfuLevels(3);
+				this._party.gainGold(60000);
+				break;
+			case 7:
+				this._actor.raiseKungfuLevels(3);
+				this.gainExp(60000);
+				break;
+			case 8:
+				this._actor.raiseKungfuLevels(3);
+				this._actor.gainMaxSp(200);
+				break;
+			default:
+				return text;
+		}
+		this._actor.tanId += 1;
+		return text;
+	}
+
 	checkQuest(quest: QuestTuple, inventoryFull = false): boolean {
 		const [need, reward] = quest;
 		const questType = need[0];

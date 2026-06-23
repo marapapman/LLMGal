@@ -102,6 +102,8 @@ describe("Game_Actor", () => {
 		actor.taskKill = 2;
 		actor.badmanKill = 1;
 		actor.morals = 80;
+		actor.tanId = 3;
+		actor.gainMaxSp(150);
 
 		const restored = new Game_Actor(actorOne);
 		restored.restore(actor.toJSON());
@@ -113,6 +115,8 @@ describe("Game_Actor", () => {
 		expect(restored.taskKill).toBe(2);
 		expect(restored.badmanKill).toBe(1);
 		expect(restored.morals).toBe(80);
+		expect(restored.tanId).toBe(3);
+		expect(restored.maxsp).toBe(actor.maxsp);
 	});
 
 	it("tracks kungfu progress and levels up at the Ruby threshold", () => {

@@ -91,6 +91,12 @@ export class Scene_Battle extends Scene {
       }
     } else {
       this._troop.setup(this._troopId, troopsJson as unknown[]);
+      if (this._troop.enemies.length === 0) {
+        const enemyData = this._enemyTemplates[this._troopId];
+        if (enemyData != null) {
+          this._troop.enemies = [new Game_Enemy(enemyData, this._troopId)];
+        }
+      }
     }
 
     const partyActors = $game_party.actors;
@@ -268,19 +274,27 @@ export class Scene_Battle extends Scene {
   private _startVictory(): void {
     const result = applyResult(this._troop, $game_party, $game_task, $game_temp);
     if (result.wantedReward != null) {
-      this._commandWindow?.dispose();
-      this._commandWindow = undefined;
-      if (this._statusWindow) {
-        this._statusWindow.visible = false;
-      }
-      this._resultWindow?.set_text(formatRewardText(result.wantedReward));
-      if (this._resultWindow) {
-        this._resultWindow.visible = true;
-      }
-      this._phase = 'reward';
+      this._showReward(formatRewardText(result.wantedReward));
+      return;
+    }
+    if (result.tanRewardText != null) {
+      this._showReward(result.tanRewardText);
       return;
     }
     this._returnToMap();
+  }
+
+  private _showReward(text: string): void {
+    this._commandWindow?.dispose();
+    this._commandWindow = undefined;
+    if (this._statusWindow) {
+      this._statusWindow.visible = false;
+    }
+    this._resultWindow?.set_text(text);
+    if (this._resultWindow) {
+      this._resultWindow.visible = true;
+    }
+    this._phase = 'reward';
   }
 
   private _updateReward(): void {

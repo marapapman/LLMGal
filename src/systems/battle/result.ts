@@ -19,6 +19,7 @@ export interface BattleResult {
   reward: BattleReward;
   leveledUp: number[];
   wantedReward: RewardResult | null;
+  tanRewardText: string | null;
 }
 
 export function calcExp(troop: Game_Troop): number {
@@ -67,8 +68,9 @@ export function applyResult(
 
   applyTaskKillResult(troop, party, task);
   const wantedReward = applyWantedResult(troop, party, task, temp);
+  const tanRewardText = applyTanResult(troop, party, task);
 
-  return { reward, leveledUp, wantedReward };
+  return { reward, leveledUp, wantedReward, tanRewardText };
 }
 
 export function applyTaskKillResult(
@@ -118,4 +120,28 @@ export function applyWantedResult(
   actor.badmanKill += 1;
   task.clearWanted(temp);
   return reward;
+}
+
+export function applyTanResult(
+  troop: Game_Troop,
+  party: Game_Party,
+  task?: Game_Task,
+): string | null {
+  if (!task) {
+    return null;
+  }
+  const actor = party.actors[0];
+  if (!actor || actor.tanId <= 0) {
+    return null;
+  }
+  const target = troop.enemies.find(
+    (enemy) => enemy.id > 162 && enemy.id < 171 && enemy.dead,
+  );
+  if (!target) {
+    return null;
+  }
+  actor.recordNpcKill(target.id);
+  task.markNpcKilled(target.id);
+  party.loseItem(20 + actor.tanId, 1);
+  return task.giveTanReward();
 }

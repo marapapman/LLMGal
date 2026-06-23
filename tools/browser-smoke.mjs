@@ -215,6 +215,7 @@ async function appState(cdp) {
 				actorMorals: actor?.morals ?? null,
 				actorTaskKill: actor?.taskKill ?? null,
 				actorBadmanKill: actor?.badmanKill ?? null,
+				tanId: actor?.tanId ?? null,
 				badmanPlace: globalThis.__game_temp?.badmanPlace ?? null,
 				badmanName: badMan?.name ?? null,
 				badmanX: badMan?.x ?? null,
@@ -237,6 +238,7 @@ async function appState(cdp) {
 				talkStep: scene?.talkStep ?? null,
 				item1Count: party?.itemNumber?.(1) ?? 0,
 				item6Count: party?.itemNumber?.(6) ?? 0,
+				item21Count: party?.itemNumber?.(21) ?? 0,
 				weaponCount: party?.weaponNumber?.(1) ?? 0,
 				armorCount: party?.armorNumber?.(1) ?? 0,
 				armor2Count: party?.armorNumber?.(2) ?? 0,
@@ -712,6 +714,65 @@ async function run() {
 				: null;
 		}, "Wanted badman battle did not clear the wanted task");
 		await screenshot(cdp, "17k-wanted-badman-complete");
+
+		await evaluate(
+			cdp,
+			`(() => {
+				const actor = globalThis.__game_party?.actors?.[0] ?? globalThis.__game_actor;
+				if (!actor) throw new Error("game actor is not initialized");
+				actor.tanId = 1;
+				globalThis.__game_party.gainItem(21, 1);
+				return true;
+			})()`,
+		);
+		const tanBeforeBattle = await appState(cdp);
+		await callSceneEvent(cdp, 163);
+		await screenshot(cdp, "17l-tan-leader-scene-event");
+		await evaluate(
+			cdp,
+			`(() => {
+				const scene = globalThis.__scene_registry?.$scene;
+				if (typeof scene?._startBattle !== "function") {
+					throw new Error("tan leader Scene_Event battle entry is not initialized");
+				}
+				scene._startBattle();
+				return true;
+			})()`,
+		);
+		state = await waitForSceneWithTicks(
+			cdp,
+			"Scene_Battle",
+			"Tan leader battle did not open",
+		);
+		assert(
+			state.battleEnemyIds.includes(163),
+			"Tan leader battle did not include enemy 163",
+		);
+		await screenshot(cdp, "17m-tan-leader-battle");
+		await evaluate(
+			cdp,
+			`(() => {
+				const scene = globalThis.__scene_registry?.$scene;
+				if (!scene?.troop?.enemies) throw new Error("tan battle troop is not initialized");
+				for (const enemy of scene.troop.enemies) enemy.hp = 0;
+				return true;
+			})()`,
+		);
+		await injectKeyWithTicks(cdp, "Enter", 1, 5);
+		state = await waitForStateWithTicks(cdp, async () => {
+			const next = await appState(cdp);
+			return next.sceneName === "Scene_Battle" &&
+				next.battlePhase === "reward" &&
+				String(next.helpText ?? "").includes("50000经验值") &&
+				next.tanId === 2 &&
+				next.item21Count === 0 &&
+				next.actorExp > tanBeforeBattle.actorExp
+				? next
+				: null;
+		}, "Tan leader battle did not apply the tan reward");
+		await screenshot(cdp, "17n-tan-leader-reward");
+		await injectKeyWithTicks(cdp, "Enter", 1, 5);
+		await waitForScene(cdp, "Scene_Map", "Tan leader reward did not return to the map");
 
 		await evaluate(
 			cdp,

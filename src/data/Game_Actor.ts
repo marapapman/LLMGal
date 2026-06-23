@@ -85,6 +85,7 @@ export class Game_Actor extends Game_Battler {
 	killNum = 0;
 	badmanKill = 0;
 	taskKill = 0;
+	tanId = 0;
 
 	private readonly _parameters: number[][];
 	private readonly _finalLevel: number;
@@ -108,6 +109,7 @@ export class Game_Actor extends Game_Battler {
 	private _pot = 0;
 	private _baseInt = 20;
 	private _baseLuck = 20;
+	private _maxspBonus = 0;
 
 	constructor(actorData: ActorData, coreData?: unknown) {
 		const init: BattlerInit = {};
@@ -239,6 +241,16 @@ export class Game_Actor extends Game_Battler {
 		this.sp += amount;
 	}
 
+	gainMaxSp(amount: number): void {
+		const value = Math.floor(amount);
+		if (!Number.isFinite(value) || value === 0) {
+			return;
+		}
+		this._maxspBonus = Math.max(0, this._maxspBonus + value);
+		this._maxsp = Math.max(0, this._maxsp + value);
+		this._sp = Math.max(0, Math.min(this._sp + Math.max(0, value), this._maxsp));
+	}
+
 	gainPot(amount: number): void {
 		this._pot = Math.max(0, Math.min(this._pot + amount, MAX_POT));
 	}
@@ -253,6 +265,16 @@ export class Game_Actor extends Game_Battler {
 		const index = this._skills.indexOf(skillId);
 		if (index >= 0) {
 			this._skills.splice(index, 1);
+		}
+	}
+
+	raiseKungfuLevels(amount: number): void {
+		const value = Math.max(0, Math.floor(amount));
+		if (value === 0) {
+			return;
+		}
+		for (const entry of this._kungfuList) {
+			entry.level = Math.min(MAX_KUNGFU_LEVEL, entry.level + value);
 		}
 	}
 
@@ -403,10 +425,12 @@ export class Game_Actor extends Game_Battler {
 			killNum: this.killNum,
 			badmanKill: this.badmanKill,
 			taskKill: this.taskKill,
+			tanId: this.tanId,
 			killList: [...this._killList],
 			level: this._level,
 			exp: this._exp,
 			pot: this._pot,
+			maxspBonus: this._maxspBonus,
 			hp: this._hp,
 			sp: this._sp,
 			equips: this._equips,
@@ -442,6 +466,9 @@ export class Game_Actor extends Game_Battler {
 		this.taskKill =
 			parseNonNegativeInteger(record.taskKill ?? record.task_kill) ??
 			this.taskKill;
+		this.tanId =
+			parseNonNegativeInteger(record.tanId ?? record.tan_id) ??
+			this.tanId;
 		this._killList.splice(
 			0,
 			this._killList.length,
@@ -452,6 +479,9 @@ export class Game_Actor extends Game_Battler {
 		this._level = (record.level as number) ?? this._level;
 		this._exp = (record.exp as number) ?? this._exp;
 		this._pot = (record.pot as number) ?? this._pot;
+		this._maxspBonus =
+			parseNonNegativeInteger(record.maxspBonus ?? record.maxsp_bonus) ??
+			this._maxspBonus;
 		this._equips.splice(
 			0,
 			this._equips.length,
@@ -489,7 +519,7 @@ export class Game_Actor extends Game_Battler {
 			this._parameters[0] ?? [0, 0, 0, 0, 0, 0];
 
 		this._maxhp = row[0] ?? 0;
-		this._maxsp = row[1] ?? 0;
+		this._maxsp = (row[1] ?? 0) + this._maxspBonus;
 		this._pdef = row[3] ?? 0;
 		this._mdef = row[4] ?? 0;
 		this._agi = row[5] ?? 0;
