@@ -2,6 +2,7 @@ import { Scene } from "./Scene";
 import type { Graphics } from "../rgss/Graphics";
 import { Spriteset_Map } from "../systems/Spriteset_Map";
 import { Interpreter } from "../systems/Interpreter";
+import { createConfiguredCoupleNetwork } from "@systems/couple-websocket";
 import type { SceneRegistry } from "./scene-registry";
 import { Scene_Menu } from "./menu/Scene_Menu";
 import { Scene_Battle } from "./battle/Scene_Battle";
@@ -197,6 +198,10 @@ export class Scene_Map extends Scene {
 			$game_temp.eventCalling = false;
 			void import("./Scene_Event").then((module) => {
 				if (this._registry?.$scene === this) {
+					const coupleNetwork =
+						eventId === module.COUPLE_EVENT_ID
+							? createConfiguredCoupleNetwork() ?? undefined
+							: undefined;
 					this._registry.$scene = new module.Scene_Event({
 						eventType,
 						eventNumber,
@@ -205,6 +210,7 @@ export class Scene_Map extends Scene {
 						registry: this._registry,
 						actor: $game_actor,
 						party: $game_party,
+						coupleNetwork,
 						phaserScene: this.phaserScene,
 					});
 				}

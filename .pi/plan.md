@@ -546,7 +546,7 @@ project-scaffold (无依赖，最先)
 - [x] `Scene_Event` 夫妻 NPC 菜单“请教”链路接入 `Scene_Study`
 - [x] `Scene_Event` 夫妻 NPC 菜单传授/接受与空列表接受第一阶段状态机
 - [x] `coupleNetwork` 适配器收发 `request_player_crc` / `player_crc` / `kf_list` / `success` / `error_player`
-- [ ] 联机传授/接受协议实际网络收发（当前只接本地状态机与文本）
+- [x] 联机传授/接受协议接入配置驱动 WebSocket 实际收发
 
 ---
 
@@ -798,7 +798,7 @@ project-scaffold (无依赖，最先)
 - [x] 收到 `kf_list` 后写入 `actor.coupleKungfuList` 并显示“接受成功！”
 - [x] 夫妻接受成功路径 browser smoke
 - [x] 实现 `request_player_crc` / `player_crc` 与 Ruby 兼容 CRC 校验路径
-- [ ] 接入真实 socket/WebSocket 会话层
+- [x] 接入真实 WebSocket 会话层（`globalThis.__llmgalCoupleNetwork` / `localStorage` URL 配置）
 
 ---
 
@@ -1813,7 +1813,7 @@ project-scaffold (无依赖，最先)
 - [x] 招架匹配攻击武功加成第一阶段
 - [x] 学艺地图背景/帧率对齐第一阶段
 - [x] 独立招架槽 UI/存档第一阶段
-- [ ] 武功/学艺后续（Scene_Event 夫妻 CRC/真实联机、完整内功资源/法术特殊状态）
+- [ ] 武功/学艺后续（完整内功资源/法术特殊状态）
 - [x] Game_Character 移动路线覆盖率补强
 - [x] Scene_Skill 覆盖率补强
 - [x] Scene_Item 覆盖率补强

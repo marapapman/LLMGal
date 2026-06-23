@@ -208,7 +208,7 @@ export interface CoupleNetworkAdapter {
 	send(message: string): void;
 }
 
-const COUPLE_EVENT_ID = 100000;
+export const COUPLE_EVENT_ID = 100000;
 const CATCHER_NPC_ID = 3;
 const DAXIA_NPC_ID = 7;
 const GU_YANWU_NPC_ID = 31;

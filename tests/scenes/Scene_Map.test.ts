@@ -44,7 +44,61 @@ import {
 const exportedBattleBgm = gmudSystemJson.battle_bgm as { name: string };
 const exportedBattleStartSe = gmudSystemJson.battle_start_se as { name: string };
 
+interface FakeMessageEvent {
+  data?: unknown;
+}
+
+class FakeCoupleWebSocket {
+  static instances: FakeCoupleWebSocket[] = [];
+
+  readonly url: string;
+  readyState = 0;
+  readonly sent: string[] = [];
+  private readonly listeners: Record<string, ((event: FakeMessageEvent) => void)[]> = {};
+
+  constructor(url: string) {
+    this.url = url;
+    FakeCoupleWebSocket.instances.push(this);
+  }
+
+  addEventListener(type: 'open', listener: () => void): void;
+  addEventListener(type: 'message', listener: (event: FakeMessageEvent) => void): void;
+  addEventListener(
+    type: 'open' | 'message',
+    listener: (() => void) | ((event: FakeMessageEvent) => void),
+  ): void {
+    const listeners = this.listeners[type] ?? [];
+    listeners.push(listener as (event: FakeMessageEvent) => void);
+    this.listeners[type] = listeners;
+  }
+
+  send(data: string): void {
+    this.sent.push(data);
+  }
+
+  close(): void {
+    this.readyState = 3;
+  }
+
+  open(): void {
+    this.readyState = 1;
+    this.dispatch('open', {});
+  }
+
+  emitMessage(data: string): void {
+    this.dispatch('message', { data });
+  }
+
+  private dispatch(type: string, event: FakeMessageEvent): void {
+    for (const listener of this.listeners[type] ?? []) {
+      listener(event);
+    }
+  }
+}
+
 function resetGlobals(): void {
+  delete (globalThis as Record<string, unknown>).__llmgalCoupleNetwork;
+  FakeCoupleWebSocket.instances = [];
   setGameSwitches(new Game_Switches());
   setGameVariables(new Game_Variables());
   setGameSelfSwitches(new Game_SelfSwitches());
@@ -71,6 +125,13 @@ function hasEventAt(x: number, y: number): boolean {
     }
   }
   return false;
+}
+
+function tap(registry: { tick(): void }, code = 'Enter'): void {
+  $input.injectKeyDown(code);
+  registry.tick();
+  $input.injectKeyUp(code);
+  registry.tick();
 }
 
 function expectedTilePassable(
@@ -466,6 +527,59 @@ describe('Scene_Map', () => {
     expect(eventScene.eventType).toBe(0);
     expect(eventScene.npcId).toBe(198);
     expect(eventScene.eventNumber).toBe(1);
+  });
+
+  it('wires configured WebSocket transport into the couple event scene', async () => {
+    const globalState = globalThis as Record<string, unknown>;
+    globalState.__llmgalCoupleNetwork = {
+      url: 'ws://127.0.0.1:8787/couple',
+      channel: 'room-a',
+      WebSocketCtor: FakeCoupleWebSocket,
+    };
+    $game_actor.learnKungfu(12, 80);
+
+    const registry = new (await import('../../src/scenes/scene-registry')).SceneRegistry(new Graphics(), $input);
+    const scene = new Scene_Map(registry.graphics, 1, 0, 0, undefined, registry);
+    registry.$scene = scene;
+    registry.tick();
+
+    $game_temp.eventCalling = true;
+    $game_temp.eventType = 0;
+    $game_temp.eventId = 100000;
+    $game_temp.eventNumber = 1;
+    registry.tick();
+
+    for (let i = 0; i < 20; i += 1) {
+      await new Promise((resolve) => setTimeout(resolve, 0));
+      registry.tick();
+      if (registry.$scene instanceof Scene_Event) {
+        break;
+      }
+    }
+
+    expect(registry.$scene).toBeInstanceOf(Scene_Event);
+    const socket = FakeCoupleWebSocket.instances[0];
+    expect(socket.url).toBe('ws://127.0.0.1:8787/couple');
+    socket.open();
+
+    const eventScene = registry.$scene as Scene_Event;
+    eventScene.npcMenu.index = 1;
+    tap(registry);
+
+    socket.emitMessage(JSON.stringify({
+      type: 'llmgal-couple',
+      channel: 'room-a',
+      message: 'kf_list',
+    }));
+    registry.tick();
+
+    expect(socket.sent.map((message) => JSON.parse(message))).toEqual([
+      {
+        type: 'llmgal-couple',
+        channel: 'room-a',
+        message: 'kf_list|12080',
+      },
+    ]);
   });
 
   it('opens Scene_Event from the injected wanted badman map event', async () => {
