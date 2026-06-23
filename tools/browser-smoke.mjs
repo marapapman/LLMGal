@@ -425,6 +425,66 @@ async function openRealMapNpcEvent(cdp, { mapId, x, y, direction, npcId }) {
 	}, `Real map NPC ${npcId} did not open Scene_Event`);
 }
 
+async function openRealMapScriptedNpcEvent(cdp, { mapId, npcId }) {
+	const stand = await evaluate(
+		cdp,
+		`(() => {
+			const temp = globalThis.__game_temp;
+			const map = globalThis.__game_map;
+			if (!temp || !map) throw new Error("map runtime is not initialized");
+			map.setup(${JSON.stringify(mapId)});
+			const pattern = "Scene_Event.new(0,${String(npcId)})";
+			const events = map?.events?.values ? [...map.events.values()] : [];
+			const target = events.find((event) =>
+				event.list?.some?.((command) =>
+					command.parameters?.some?.((parameter) => String(parameter).includes(pattern))
+				)
+			);
+			if (!target) throw new Error("scripted NPC event ${String(npcId)} was not found on map ${String(mapId)}");
+			const candidates = [
+				{ x: target.x, y: target.y + 1, direction: 8 },
+				{ x: target.x, y: target.y - 1, direction: 2 },
+				{ x: target.x + 1, y: target.y, direction: 4 },
+				{ x: target.x - 1, y: target.y, direction: 6 },
+			];
+			const stand = candidates.find((candidate) =>
+				map.valid(candidate.x, candidate.y) &&
+				map.passable(candidate.x, candidate.y, 0) &&
+				!events.some((event) =>
+					event !== target &&
+					event.x === candidate.x &&
+					event.y === candidate.y &&
+					event.characterName !== ""
+				)
+			);
+			if (!stand) throw new Error("scripted NPC event ${String(npcId)} has no adjacent trigger tile");
+			temp.playerTransferring = true;
+			temp.playerNewMapId = ${JSON.stringify(mapId)};
+			temp.playerNewX = stand.x;
+			temp.playerNewY = stand.y;
+			temp.playerNewDirection = stand.direction;
+			return stand;
+		})()`,
+	);
+	await waitForStateWithTicks(cdp, async () => {
+		const state = await appState(cdp);
+		return state.sceneName === "Scene_Map" &&
+			state.mapId === mapId &&
+			state.player?.x === stand.x &&
+			state.player?.y === stand.y &&
+			state.player?.direction === stand.direction
+			? state
+			: null;
+	}, `Scripted NPC ${npcId} setup did not transfer to map ${mapId}`);
+	await injectKeyWithTicks(cdp, "Enter", 1, 3);
+	return waitForStateWithTicks(cdp, async () => {
+		const state = await appState(cdp);
+		return state.sceneName === "Scene_Event" && state.sceneNpcId === npcId
+			? state
+			: null;
+	}, `Scripted NPC ${npcId} did not open Scene_Event`);
+}
+
 async function tickFrames(cdp, count = 1) {
 	const ticked = await evaluate(
 		cdp,
@@ -2052,19 +2112,33 @@ async function run() {
 		}, "Ping Yizhi target battle did not mark task as complete");
 		await screenshot(cdp, "18e-scene-event-ping-yizhi-complete");
 
-		await callSceneEvent(cdp, 39);
-		await screenshot(cdp, "18-scene-event-teacher");
+		await openRealMapScriptedNpcEvent(cdp, { mapId: 34, npcId: 39 });
+		await screenshot(cdp, "18-real-map-teacher");
 		await confirmMenuIndex(cdp, 3);
 		state = await waitFor(async () => {
 			const next = await appState(cdp);
 			return next.sceneName === "Scene_Event" &&
 				next.teacherId === 39 &&
-				next.classId === 1
+				next.classId === 1 &&
+				next.talkStep === 8 &&
+				String(next.helpText ?? "").includes("我爹的功夫") &&
+				String(next.helpText ?? "").includes("学会三成")
 				? next
 				: null;
 		}, "Scene_Event apprentice command did not update actor teacher/class");
-		await screenshot(cdp, "19-scene-event-teacher-accepted");
-		await press(cdp, "Escape");
+		await screenshot(cdp, "19-real-map-teacher-response");
+		await injectKeyWithTicks(cdp, "Enter", 1, 3);
+		await waitFor(async () => {
+			const next = await appState(cdp);
+			return next.sceneName === "Scene_Event" &&
+				next.talkStep === 8 &&
+				String(next.helpText ?? "").includes("磕了四个") &&
+				String(next.helpText ?? "").includes("响头")
+				? next
+				: null;
+		}, "Scene_Event apprentice command did not show the success text");
+		await screenshot(cdp, "19b-real-map-teacher-success");
+		await injectKeyWithTicks(cdp, "Enter", 1, 3);
 		await waitForScene(cdp, "Scene_Map", "Scene_Event apprentice did not return to the map");
 
 		await callSceneEvent(cdp, 100000);

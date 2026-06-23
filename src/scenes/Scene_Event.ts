@@ -2511,10 +2511,11 @@ export class Scene_Event extends Scene {
 		actor.teacherId = this._npcId;
 		actor.classId = schoolType;
 		const successText = GMUD_TEXT.baishi_suc ?? BAISHI_SUCCESS_TEXT;
-		this._helpWindow?.set_text(
+		this._hideNpcMenu();
+		this._startTextQueue([
 			result.text,
 			successText.replace("name", enemy.name ?? ""),
-		);
+		]);
 	}
 
 	private _teacherResult(actor: Game_Actor): { success: boolean; text: string } {

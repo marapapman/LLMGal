@@ -1299,12 +1299,20 @@ describe("Scene_Event", () => {
 		expect(scene.npcMenu.get_command_name(3)).toBe("拜师");
 		scene.npcMenu.index = 3;
 
-		$input.injectKeyDown("Enter");
-		registry.tick();
+		tap(registry);
 
 		expect(actor.teacherId).toBe(39);
 		expect(actor.classId).toBe(1);
-		expect(scene.helpWindow.text2).toContain("磕了四个响头");
+		expect(scene.talkStep).toBe(8);
+		expect(helpText(scene)).toContain("我爹的功夫");
+		expect(helpText(scene)).toContain("学会三成");
+
+		tap(registry);
+		expect(helpText(scene)).toContain("磕了四个");
+		expect(helpText(scene)).toContain("响头");
+
+		tap(registry);
+		expect(registry.$scene?.sceneName).toBe("Scene_Map");
 	});
 
 	it("uses exported Ruby apprentice text for higher-rank teachers", () => {
@@ -1331,13 +1339,16 @@ describe("Scene_Event", () => {
 		expect(scene.npcMenu.get_command_name(3)).toBe("拜师");
 		scene.npcMenu.index = 3;
 
-		$input.injectKeyDown("Enter");
-		registry.tick();
+		tap(registry);
 
 		expect(actor.teacherId).toBe(44);
 		expect(actor.classId).toBe(1);
-		expect(scene.helpWindow.text).toContain("你和宝震就是师兄弟");
-		expect(scene.helpWindow.text2).toContain("向商剑鸣");
+		expect(scene.talkStep).toBe(8);
+		expect(helpText(scene)).toContain("亲授你功夫");
+		expect(helpText(scene)).toContain("宝震就是师兄弟");
+
+		tap(registry);
+		expect(scene.helpWindow.text).toContain("向商剑鸣");
 	});
 
 	it("checks apprentice face requirements from actor runtime attributes", () => {
