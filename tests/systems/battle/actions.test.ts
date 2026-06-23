@@ -128,6 +128,36 @@ describe('executeAction', () => {
     );
   });
 
+  it('adds matching hand kungfu to parry level when unarmed', () => {
+    const defender = new KungfuTestBattler({ atk: 30, agi: 30 });
+    defender.kungfuList.push(
+      { id: 10, level: 20, points: 0, equipped: false },
+      { id: 2, level: 10, points: 0, equipped: false },
+      { id: 12, level: 30, points: 0, equipped: true },
+    );
+
+    expect(equippedParryKungfuLevel(defender)).toBe(40);
+  });
+
+  it('adds only weapon-matched attack kungfu to parry level while armed', () => {
+    const defender = new KungfuTestBattler({ atk: 30, agi: 30 });
+    defender.equips[0] = { id: 1, name: '菜刀', atk: 17, type: 1 };
+    defender.kungfuList.push(
+      { id: 10, level: 20, points: 0, equipped: false },
+      { id: 3, level: 10, points: 0, equipped: false },
+      { id: 33, level: 30, points: 0, equipped: true },
+    );
+
+    expect(equippedParryKungfuLevel(defender)).toBe(10);
+
+    defender.kungfuList.push(
+      { id: 4, level: 10, points: 0, equipped: false },
+      { id: 18, level: 25, points: 0, equipped: true },
+    );
+
+    expect(equippedParryKungfuLevel(defender)).toBe(35);
+  });
+
   it('misses physical attacks when dodge and parry beat attack power', () => {
     const attacker = new KungfuTestBattler({ hp: 100, maxhp: 100, atk: 30, agi: 30 });
     const defender = new KungfuTestBattler({

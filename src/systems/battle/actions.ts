@@ -213,7 +213,9 @@ export function equippedParryKungfuLevel(battler: Game_Battler): number {
   if (!Array.isArray(list)) {
     return 0;
   }
-  return Math.floor(levelForKungfu(list, BASIC_PARRY_KUNGFU_ID) / 2);
+  const basicLevel = Math.floor(levelForKungfu(list, BASIC_PARRY_KUNGFU_ID) / 2);
+  const weapon = kungfuBattler.equips?.[0];
+  return basicLevel + matchedParryAttackKungfuLevel(list, weapon);
 }
 
 function effectiveHandKungfuLevel(list: readonly KungfuProgress[]): number {
@@ -241,6 +243,21 @@ function effectiveKungfuLevelByType(
   const basicLevel = Math.floor(levelForKungfu(list, kungfuType) / 2);
   const equipped = equippedSpecialKungfuOfType(list, kungfuType);
   return basicLevel + (equipped?.level ?? 0);
+}
+
+function matchedParryAttackKungfuLevel(
+  list: readonly KungfuProgress[],
+  weapon: EquipItem | null | undefined,
+): number {
+  if (weapon == null) {
+    return equippedSpecialKungfuOfType(list, BASIC_HAND_KUNGFU_ID)?.level ?? 0;
+  }
+  const weaponType = numericType(weapon.type);
+  if (weaponType == null) {
+    return 0;
+  }
+  const kungfuType = weaponType + WEAPON_KUNGFU_TYPE_OFFSET;
+  return equippedSpecialKungfuOfType(list, kungfuType)?.level ?? 0;
 }
 
 function equippedSpecialKungfuOfType(
