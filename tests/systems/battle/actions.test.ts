@@ -18,6 +18,7 @@ import {
 } from '../../../src/systems/battle/actions';
 import { RPG_Item } from '../../../src/data/rpg/RPG_Item';
 import { RPG_Skill } from '../../../src/data/rpg/RPG_Skill';
+import { STATE_BUSY, STATE_MAGIC_HIT_DOWN } from '../../../src/systems/battle/states';
 import actorsJson from '../../../public/data/Actors.json';
 
 class TestBattler extends Game_Battler {
@@ -237,6 +238,40 @@ describe('executeAction', () => {
       expect(result.hit).toBe(true);
       expect(result.damage).toBe(expectedPower);
       expect(defender.hp).toBe(200 - expectedPower);
+    } finally {
+      vi.restoreAllMocks();
+    }
+  });
+
+  it('applies magic-data special states during skill actions', () => {
+    const caster = new KungfuTestBattler({ hp: 100, maxhp: 100, sp: 100, maxsp: 100, mdef: 30 });
+    caster.kungfuList.push(
+      { id: 8, level: 80, points: 0, equipped: false },
+      { id: 52, level: 40, points: 0, equipped: true },
+    );
+    const target = new KungfuTestBattler({ hp: 200, maxhp: 200, mdef: 0 });
+    const skill = new RPG_Skill({
+      id: 31,
+      name: '掌心雷',
+      sp_cost: 0,
+      int_f: 80,
+      hit: 100,
+      animation1_id: 0,
+      animation2_id: 0,
+      occasion: 1,
+      magic_data: [0, 0, 100, 100, 1, 1, 1, 0, 0, 10],
+    });
+
+    vi.spyOn(Math, 'random').mockReturnValue(0.5);
+    try {
+      const result = executeAction(caster, target, { kind: 'skill', skill });
+
+      expect(result.hit).toBe(true);
+      expect(result.magicState?.stateId).toBe(STATE_MAGIC_HIT_DOWN);
+      expect(result.magicState?.hitModifier).toBe(-4);
+      expect(target.hasState(STATE_MAGIC_HIT_DOWN)).toBe(true);
+      expect(target.stateHitModifier).toBe(-4);
+      expect(caster.hasState(STATE_BUSY)).toBe(true);
     } finally {
       vi.restoreAllMocks();
     }

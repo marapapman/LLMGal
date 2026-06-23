@@ -1,5 +1,11 @@
 import { calculateDamage, type DamageActionType } from './damage';
-import { StateManager, STATE_GUARD } from './states';
+import {
+  applyMagicStateFromSkill,
+  StateManager,
+  STATE_BUSY,
+  STATE_GUARD,
+  type MagicStateResult,
+} from './states';
 import type { Game_Battler } from '../../data/battle/Game_Battler';
 import type { EquipItem, KungfuProgress } from '../../data/Game_Actor';
 import type { RPG_Item } from '../../data/rpg/RPG_Item';
@@ -23,6 +29,7 @@ export interface ActionResult {
   escaped: boolean;
   critical: boolean;
   resourceFailure?: SkillResourceFailure;
+  magicState?: MagicStateResult;
 }
 
 interface KungfuCapableBattler extends Game_Battler {
@@ -81,6 +88,9 @@ export function executeAction(
         };
       }
       applySkillCost(battler, skill);
+      if (skill.id === 31) {
+        battler.addState(STATE_BUSY, 1);
+      }
       const result = calculateDamage(
         { atk: battler.atk, intF: magicalSkillPower(battler, skill) },
         { pdef: target.pdef, mdef: target.mdef },
@@ -90,7 +100,14 @@ export function executeAction(
       if (result.hit) {
         target.hp -= result.damage;
       }
-      return { kind: 'skill', ...result, healed: 0, escaped: false };
+      const magicState = applyMagicStateFromSkill(battler, target, skill, result.hit);
+      return {
+        kind: 'skill',
+        ...result,
+        healed: 0,
+        escaped: false,
+        magicState: magicState.applied ? magicState : undefined,
+      };
     }
     case 'item': {
       const item = action.item;
@@ -519,7 +536,8 @@ function battlerExperience(battler: Game_Battler): number {
 }
 
 function battlerHit(battler: Game_Battler): number {
-  return Math.max(0, numberProperty(battler, 'hit') ?? battler.agi);
+  const base = numberProperty(battler, 'hit') ?? battler.agi;
+  return Math.max(0, base + battler.stateHitModifier);
 }
 
 function battlerEva(battler: Game_Battler): number {

@@ -1,6 +1,7 @@
 export interface BattlerState {
   id: number;
   duration: number;
+  hitModifier?: number;
 }
 
 export interface BattlerSnapshot {
@@ -94,16 +95,28 @@ export abstract class Game_Battler {
     return this._states;
   }
 
+  get stateHitModifier(): number {
+    return this._states.reduce(
+      (sum, state) => sum + (state.hitModifier ?? 0),
+      0,
+    );
+  }
+
   get dead(): boolean {
     return this._hp === 0;
   }
 
-  addState(stateId: number, turns: number): void {
+  addState(
+    stateId: number,
+    turns: number,
+    effects: Omit<BattlerState, 'id' | 'duration'> = {},
+  ): void {
     const existing = this._states.find((s) => s.id === stateId);
     if (existing) {
       existing.duration = Math.max(existing.duration, turns);
+      existing.hitModifier = effects.hitModifier ?? existing.hitModifier;
     } else {
-      this._states.push({ id: stateId, duration: turns });
+      this._states.push({ id: stateId, duration: turns, ...effects });
     }
   }
 
