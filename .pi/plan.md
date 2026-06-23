@@ -369,6 +369,7 @@ project-scaffold (无依赖，最先)
 - [x] 师徒/夫妻/帮派等可学武功列表来源与 Ruby 事件链路接入（`Scene_Map` 按 `studyType` 从 NPC/秘籍/夫妻列表解析，`Scene_Event` 与 `Scene_Item` 入口测试覆盖教师、夫妻、秘籍三类 Ruby 链路）
 - [x] 练功规则层第一阶段接入（`practiceList` / `practiceKungfuStep` 对齐 Ruby 可练列表、武器/基础功夫/经验/内力上限检查与单步进度）
 - [x] `Scene_Practice` 练功入口第一阶段接入（主菜单入口、Ruby 文案错误提示、进度条与 browser smoke 覆盖）
+- [x] 特殊技能资源消耗第一阶段接入（HP/FP/MP 成本、Ruby 动态 FP 与 `magic_data` MP 成本、资源不足不执行）
 - [ ] 武功装备、特殊技能使用、练功与战斗公式完整联动
 - [x] 武功列表/学艺状态在菜单或任务 UI 中展示（`Scene_Skill` 显示武功列表与等级/学习点数帮助文本，browser smoke 覆盖菜单入口、列表展示与装备持久化）
 

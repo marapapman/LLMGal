@@ -12,6 +12,8 @@ import {
   magicalSkillPower,
   physicalAttackHitRate,
   physicalAttackValue,
+  skillFpCost,
+  skillMpCost,
 } from '../../../src/systems/battle/actions';
 import { RPG_Item } from '../../../src/data/rpg/RPG_Item';
 import { RPG_Skill } from '../../../src/data/rpg/RPG_Skill';
@@ -216,6 +218,7 @@ describe('executeAction', () => {
 
   it('adds equipped magic kungfu level to magical skill power', () => {
     const actor = new Game_Actor(actorsJson[1] as NonNullable<(typeof actorsJson)[1]>);
+    actor.gainMaxSp(100);
     actor.learnKungfu(8, 10);
     actor.learnKungfu(52, 20);
     actor.setKungfuEquipped(52, true);
@@ -296,6 +299,76 @@ describe('executeAction', () => {
 
     expect(result.kind).toBe('skill');
     expect(attacker.sp).toBe(80);
+  });
+
+  it('consumes Ruby special-skill hp, fp, and mp costs', () => {
+    const attacker = new Game_Actor(actorsJson[1] as NonNullable<(typeof actorsJson)[1]>);
+    attacker.gainMaxSp(500);
+    attacker.restore({ maxmp: 600, mp: 600 });
+    const hpBefore = attacker.hp;
+    const defender = new TestBattler({ hp: 500, maxhp: 500, mdef: 0 });
+    const skill = new RPG_Skill({
+      id: 35,
+      hp_cost: 50,
+      fp_cost: 150,
+      mp_cost: 300,
+      int_f: 80,
+      hit: 100,
+    });
+
+    vi.spyOn(Math, 'random').mockReturnValue(0.5);
+    try {
+      const result = executeAction(attacker, defender, { kind: 'skill', skill });
+
+      expect(result.resourceFailure).toBeUndefined();
+      expect(attacker.hp).toBe(hpBefore - 50);
+      expect(attacker.sp).toBe(350);
+      expect(attacker.mp).toBe(300);
+      expect(defender.hp).toBeLessThan(500);
+    } finally {
+      vi.restoreAllMocks();
+    }
+  });
+
+  it('does not execute a skill when fp is insufficient', () => {
+    const attacker = new TestBattler({ hp: 100, maxhp: 100, sp: 20, maxsp: 20, atk: 30 });
+    const defender = new TestBattler({ hp: 100, maxhp: 100, mdef: 0 });
+    const skill = new RPG_Skill({ fp_cost: 50, int_f: 80, hit: 100 });
+
+    const result = executeAction(attacker, defender, { kind: 'skill', skill });
+
+    expect(result.resourceFailure).toBe('fp');
+    expect(attacker.sp).toBe(20);
+    expect(defender.hp).toBe(100);
+  });
+
+  it('uses Ruby dynamic fp and magic-data mp costs', () => {
+    const attacker = new Game_Actor(actorsJson[1] as NonNullable<(typeof actorsJson)[1]>);
+    attacker.restore({ maxmp: 200, mp: 120 });
+    attacker.learnKungfu(4, 40);
+    attacker.learnKungfu(18, 70);
+    attacker.learnKungfu(8, 80);
+    attacker.learnKungfu(29, 30);
+    const willowSkill = new RPG_Skill({ id: 5, fp_cost: 200 });
+    const magicSkill = new RPG_Skill({
+      id: 29,
+      hp_cost: 50,
+      mp_cost: 0,
+      magic_data: [150, 30, 100],
+      int_f: 80,
+      hit: 100,
+    });
+    const defender = new TestBattler({ hp: 100, maxhp: 100, mdef: 0 });
+
+    expect(skillFpCost(attacker, willowSkill)).toBe(200);
+    expect(skillMpCost(attacker, magicSkill)).toBe(150);
+
+    const result = executeAction(attacker, defender, { kind: 'skill', skill: magicSkill });
+
+    expect(result.resourceFailure).toBe('mp');
+    expect(attacker.hp).toBe(attacker.maxhp);
+    expect(attacker.mp).toBe(120);
+    expect(defender.hp).toBe(100);
   });
 
   it('executes item action and heals hp', () => {

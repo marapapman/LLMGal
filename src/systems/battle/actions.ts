@@ -22,6 +22,7 @@ export interface ActionResult {
   healed: number;
   escaped: boolean;
   critical: boolean;
+  resourceFailure?: SkillResourceFailure;
 }
 
 interface KungfuCapableBattler extends Game_Battler {
@@ -29,6 +30,8 @@ interface KungfuCapableBattler extends Game_Battler {
   readonly equips?: readonly (EquipItem | null)[];
   readonly parryKungfuId?: number;
 }
+
+export type SkillResourceFailure = 'hp' | 'fp' | 'mp';
 
 const BASIC_INTERNAL_KUNGFU_ID = 1;
 const BASIC_HAND_KUNGFU_ID = 2;
@@ -64,7 +67,19 @@ export function executeAction(
       if (!skill) {
         return { kind: 'skill', hit: false, damage: 0, healed: 0, escaped: false, critical: false };
       }
-      battler.sp -= skill.spCost;
+      const resourceFailure = skillResourceFailure(battler, skill);
+      if (resourceFailure != null) {
+        return {
+          kind: 'skill',
+          hit: false,
+          damage: 0,
+          healed: 0,
+          escaped: false,
+          critical: false,
+          resourceFailure,
+        };
+      }
+      applySkillCost(battler, skill);
       const result = calculateDamage(
         { atk: battler.atk, intF: magicalSkillPower(battler, skill) },
         { pdef: target.pdef, mdef: target.mdef },
@@ -147,6 +162,38 @@ export function magicalSkillHitRate(
   }
   const evasionRate = targetPower * 100 / total;
   return normalizedHitRate(100 - evasionRate);
+}
+
+export function skillFpCost(battler: Game_Battler, skill: RPG_Skill): number {
+  switch (skill.id) {
+    case 5:
+      return effectiveKungfuLevelForId(battler, 18) < 120 ? 200 : 400;
+    case 8:
+      return effectiveKungfuLevelForId(battler, 24) < 150 ? 550 : 850;
+    case 23:
+      return Math.max(0, Math.min(
+        250 + Math.floor((effectiveKungfuLevelForId(battler, 39) - 90) / 30) * 150,
+        600,
+      ));
+    case 24:
+      return effectiveKungfuLevelForId(battler, 41) < 90 ? 150 : 250;
+    default:
+      return Math.max(0, skill.fpCost);
+  }
+}
+
+export function skillMpCost(battler: Game_Battler, skill: RPG_Skill): number {
+  if (skill.id > 0 && skill.id < 29) {
+    return 0;
+  }
+  if (skill.mpCost > 0) {
+    return skill.mpCost;
+  }
+  const baseMpCost = Number(skill.magicData[0]);
+  if (!Number.isFinite(baseMpCost) || baseMpCost <= 0) {
+    return 0;
+  }
+  return Math.max(0, battlerMpPlus(battler) + Math.floor(baseMpCost));
 }
 
 export function physicalAttackHitRate(
@@ -285,6 +332,31 @@ function equippedWeaponAttackKungfu(
   return equippedSpecialKungfuOfType(list, kungfuType);
 }
 
+function skillResourceFailure(
+  battler: Game_Battler,
+  skill: RPG_Skill,
+): SkillResourceFailure | null {
+  if (battler.hp < skill.hpCost) {
+    return 'hp';
+  }
+  if (battler.sp < skillFpCost(battler, skill)) {
+    return 'fp';
+  }
+  if (battlerMp(battler) < skillMpCost(battler, skill)) {
+    return 'mp';
+  }
+  return null;
+}
+
+function applySkillCost(battler: Game_Battler, skill: RPG_Skill): void {
+  battler.hp -= skill.hpCost;
+  battler.sp -= skillFpCost(battler, skill);
+  const mpCost = skillMpCost(battler, skill);
+  if (mpCost > 0) {
+    setBattlerMp(battler, battlerMp(battler) - mpCost);
+  }
+}
+
 function equippedSpecialKungfuOfType(
   list: readonly KungfuProgress[],
   kungfuType: number,
@@ -408,10 +480,47 @@ function numberProperty(battler: Game_Battler, key: string): number | null {
   return number;
 }
 
+function battlerMp(battler: Game_Battler): number {
+  return Math.max(0, numberProperty(battler, 'mp') ?? 0);
+}
+
+function battlerMpPlus(battler: Game_Battler): number {
+  return Math.max(
+    0,
+    numberProperty(battler, 'mpPlus') ??
+      numberProperty(battler, 'mp_plus') ??
+      0,
+  );
+}
+
+function setBattlerMp(battler: Game_Battler, value: number): void {
+  (battler as unknown as Record<string, unknown>).mp = Math.max(0, value);
+}
+
 function levelForKungfu(
   list: readonly KungfuProgress[],
   kungfuId: number,
 ): number {
   const entry = list.find((item) => item.id === kungfuId);
   return entry?.level ?? 0;
+}
+
+function effectiveKungfuLevelForId(
+  battler: Game_Battler,
+  kungfuId: number,
+): number {
+  const kungfuBattler = battler as KungfuCapableBattler;
+  const list = kungfuBattler.kungfuList;
+  if (!Array.isArray(list)) {
+    return 0;
+  }
+  const type = kungfuTypeForId(kungfuId);
+  if (type == null) {
+    return levelForKungfu(list, kungfuId);
+  }
+  const basicLevel = Math.floor(levelForKungfu(list, type) / 2);
+  const specialLevel = kungfuId >= SPECIAL_KUNGFU_ID_MIN
+    ? levelForKungfu(list, kungfuId)
+    : 0;
+  return basicLevel + specialLevel;
 }
