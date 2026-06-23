@@ -32,6 +32,7 @@ import {
 	$game_map,
 	$game_party,
 	$game_player,
+	$game_system,
 	$game_task,
 	$game_temp,
 	$input,
@@ -50,6 +51,8 @@ import {
 } from "../../src/shell/globals";
 
 const exportedNpcMenus = gmudSystemJson.menu_type as readonly (readonly string[])[];
+const exportedBattleBgm = gmudSystemJson.battle_bgm as { name: string };
+const exportedBossBgm = gmudSystemJson.boss_bgm as readonly { name: string }[];
 const exportedHaveSchoolText = gmudTextJson.have_school as readonly string[];
 
 function resetGlobals(): void {
@@ -492,6 +495,8 @@ describe("Scene_Event", () => {
 		if (!actor) throw new Error("actor 1 not found");
 		actor.morals = 160;
 		$game_party.addActor(1);
+		const mapBgm = { name: "MapTheme", volume: 90, pitch: 100 };
+		$game_system.bgmPlay(mapBgm);
 		const registry = new SceneRegistry(new Graphics(), $input);
 		const scene = new Scene_Event({
 			eventType: 8,
@@ -519,6 +524,8 @@ describe("Scene_Event", () => {
 
 		expect($game_temp.bossBattle).toBe(true);
 		expect($game_temp.battleTroopId).toBe(196);
+		expect(($game_temp.mapBgm as { name?: string } | null)?.name).toBe(mapBgm.name);
+		expect($game_system.playingBgm?.name).toBe(exportedBossBgm[1]?.name);
 		expect(registry.$scene).toBeInstanceOf(Scene_Battle);
 		const battle = registry.$scene as Scene_Battle;
 		expect(battle.troop.enemies[0]?.id).toBe(196);
@@ -1523,6 +1530,8 @@ describe("Scene_Event", () => {
 		$game_party.addActor(1);
 		$game_temp.menuCalling = true;
 		$game_temp.menuBeep = true;
+		const mapBgm = { name: "MapTheme", volume: 90, pitch: 100 };
+		$game_system.bgmPlay(mapBgm);
 
 		const registry = new SceneRegistry(new Graphics(), $input);
 		const scene = new Scene_Event({
@@ -1552,6 +1561,8 @@ describe("Scene_Event", () => {
 		expect($game_temp.menuCalling).toBe(false);
 		expect($game_temp.menuBeep).toBe(false);
 		expect($game_temp.battleTroopId).toBe(39);
+		expect(($game_temp.mapBgm as { name?: string } | null)?.name).toBe(mapBgm.name);
+		expect($game_system.playingBgm?.name).toBe(exportedBattleBgm.name);
 		expect(registry.$scene).toBeInstanceOf(Scene_Battle);
 		const battle = registry.$scene as Scene_Battle;
 		expect(battle.phase).toBe("input");

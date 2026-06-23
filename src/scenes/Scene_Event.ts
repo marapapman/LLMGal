@@ -2,6 +2,7 @@ import { Scene } from "./Scene";
 import type { Input } from "../rgss/Input";
 import type { Game_Actor, KungfuTeachingTuple } from "../data/Game_Actor";
 import type { Game_Party } from "../data/Game_Party";
+import type { AudioFile } from "../data/Game_System";
 import {
 	RPG_Task,
 	type QuestTuple,
@@ -143,6 +144,8 @@ interface GmudTextData {
 }
 
 interface GmudSystemData {
+	battle_bgm?: unknown;
+	boss_bgm?: unknown;
 	game_choice?: unknown;
 	home_position?: unknown;
 	menu_type?: unknown;
@@ -2214,6 +2217,8 @@ export class Scene_Event extends Scene {
 		$game_temp.menuCalling = false;
 		$game_temp.menuBeep = false;
 		$game_temp.battleTroopId = troopId;
+		$game_temp.mapBgm = $game_system.playingBgm;
+		$game_system.bgmPlay(this._battleBgm(troopId));
 		void import("./battle/Scene_Battle").then((module) => {
 			if (registry.$scene === this) {
 				registry.$scene = new module.Scene_Battle(
@@ -2226,6 +2231,32 @@ export class Scene_Event extends Scene {
 				);
 			}
 		});
+	}
+
+	private _battleBgm(troopId: number): AudioFile | null {
+		if ($game_temp.bossBattle && Array.isArray(GMUD_SYSTEM.boss_bgm)) {
+			const index = Math.max(0, Math.floor(troopId) - 195);
+			return this._audioFile(GMUD_SYSTEM.boss_bgm[index]);
+		}
+		return this._audioFile(GMUD_SYSTEM.battle_bgm);
+	}
+
+	private _audioFile(value: unknown): AudioFile | null {
+		if (typeof value !== "object" || value == null) {
+			return null;
+		}
+		const record = value as { name?: unknown; volume?: unknown; pitch?: unknown };
+		const name = String(record.name ?? "");
+		if (name.length === 0) {
+			return null;
+		}
+		const volume = Number(record.volume ?? 100);
+		const pitch = Number(record.pitch ?? 100);
+		return {
+			name,
+			volume: Number.isFinite(volume) ? volume : 100,
+			pitch: Number.isFinite(pitch) ? pitch : 100,
+		};
 	}
 
 	private _showNpcStatus(): void {
