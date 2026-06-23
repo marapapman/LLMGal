@@ -83,6 +83,8 @@ interface GmudTextData {
 	finish_work_text?: string;
 	wanted_text?: string;
 	no_wanted_text?: string;
+	game_hall_text?: string;
+	play_what_text?: string;
 	drink_wine_text?: string;
 	boss_text?: unknown;
 	suicide_text?: string;
@@ -109,6 +111,7 @@ interface GmudTextData {
 }
 
 interface GmudSystemData {
+	game_choice?: unknown;
 	home_position?: unknown;
 }
 
@@ -186,6 +189,7 @@ export class Scene_Event extends Scene {
 	private readonly _rng: () => number;
 	private _npcMenu?: WindowCommand;
 	private _confirmWindow?: WindowCommand;
+	private _gameWindow?: WindowCommand;
 	private _helpWindow?: WindowHelp;
 	private _statusWindow?: WindowNpcStatus;
 	private _statusLines: string[] = [];
@@ -193,6 +197,7 @@ export class Scene_Event extends Scene {
 	private _marryStep = 1;
 	private _talkStep = 0;
 	private _fishStep = 0;
+	private _gameStep = 0;
 	private _suicideStep = 0;
 	private _textQueue: string[] = [];
 	private _textQueueDone: (() => void) | null = null;
@@ -235,6 +240,13 @@ export class Scene_Event extends Scene {
 			throw new Error("confirm window has not been created");
 		}
 		return this._confirmWindow;
+	}
+
+	get gameWindow(): WindowCommand {
+		if (!this._gameWindow) {
+			throw new Error("game window has not been created");
+		}
+		return this._gameWindow;
 	}
 
 	get helpWindow(): WindowHelp {
@@ -305,6 +317,7 @@ export class Scene_Event extends Scene {
 		this._statusWindow?.update();
 		this._npcMenu?.update();
 		this._confirmWindow?.update();
+		this._gameWindow?.update();
 		if (this._mapTransferOnUpdate) {
 			const transfer = this._mapTransferOnUpdate;
 			this._mapTransferOnUpdate = null;
@@ -354,6 +367,8 @@ export class Scene_Event extends Scene {
 		this._npcMenu = undefined;
 		this._confirmWindow?.dispose();
 		this._confirmWindow = undefined;
+		this._gameWindow?.dispose();
+		this._gameWindow = undefined;
 	}
 
 	private _menuCommands(): string[] {
@@ -389,6 +404,9 @@ export class Scene_Event extends Scene {
 				return;
 			case 5:
 				this._startDrinkWaterEvent();
+				return;
+			case 6:
+				this._startGameHallEvent();
 				return;
 			case 7:
 				this._startFreeWorkEvent();
@@ -465,6 +483,13 @@ export class Scene_Event extends Scene {
 		this._fishStep = this._rng() < 0.5 ? 1 : 2;
 		this._talkStep = 7;
 		this._setHelpText(GMUD_TEXT.start_fish ?? "你开始钓鱼。");
+	}
+
+	private _startGameHallEvent(): void {
+		this._gameStep = 1;
+		this._talkStep = 10;
+		this._setHelpText(GMUD_TEXT.game_hall_text ?? "想进去看看吗？");
+		this._showConfirmWindow();
 	}
 
 	private _startFreeWorkEvent(): void {
@@ -661,6 +686,10 @@ export class Scene_Event extends Scene {
 			this._updateSuicide(input);
 			return;
 		}
+		if (this._talkStep === 10) {
+			this._updateGameHall(input);
+			return;
+		}
 		if (!input.trigger("B") && !input.trigger("C")) {
 			return;
 		}
@@ -732,6 +761,31 @@ export class Scene_Event extends Scene {
 			return;
 		}
 		this._setHelpText(nextText);
+	}
+
+	private _updateGameHall(input: Input): void {
+		if (input.trigger("B")) {
+			this._returnToMap();
+			return;
+		}
+		if (!input.trigger("C")) {
+			return;
+		}
+		if (this._gameStep === 1) {
+			if (this._confirmWindow?.index !== 0) {
+				this._returnToMap();
+				return;
+			}
+			if (this._confirmWindow) {
+				this._confirmWindow.active = false;
+				this._confirmWindow.visible = false;
+			}
+			this._setHelpText(GMUD_TEXT.play_what_text ?? "你想玩什么？");
+			this._showGameWindow();
+			this._gameStep = 2;
+			return;
+		}
+		this._returnToMap();
 	}
 
 	private _updateSuicide(input: Input): void {
@@ -1028,6 +1082,16 @@ export class Scene_Event extends Scene {
 		return [Math.floor(mapId), Math.floor(x), Math.floor(y)];
 	}
 
+	private _systemTextList(value: unknown, fallback: readonly string[]): string[] {
+		if (!Array.isArray(value)) {
+			return [...fallback];
+		}
+		const entries = value
+			.map((entry) => String(entry ?? ""))
+			.filter((entry) => entry.length > 0);
+		return entries.length > 0 ? entries : [...fallback];
+	}
+
 	private _commonTalk(): string {
 		const talks = this._talkList(GMUD_TEXT.sp_talk_text?.[String(this._npcId)])
 			?? this._talkList(GMUD_TEXT.normal_talk)
@@ -1149,6 +1213,33 @@ export class Scene_Event extends Scene {
 			}
 		}
 		return this._confirmWindow;
+	}
+
+	private _showGameWindow(): void {
+		const window = this._ensureGameWindow();
+		window.index = 0;
+		window.visible = true;
+		window.active = true;
+	}
+
+	private _ensureGameWindow(): WindowCommand {
+		if (!this._gameWindow) {
+			this._gameWindow = new WindowCommand(
+				80,
+				416,
+				480,
+				64,
+				this._systemTextList(GMUD_SYSTEM.game_choice, ["跳舞毯", "投铅球", "放弃"]),
+			);
+			this._gameWindow.column_max = 3;
+			this._gameWindow.active = false;
+			this._gameWindow.visible = false;
+			this._gameWindow.z = 800;
+			if (this.phaserScene) {
+				this._gameWindow.bindScene(this.phaserScene);
+			}
+		}
+		return this._gameWindow;
 	}
 
 	private _setHelpText(text: string): void {

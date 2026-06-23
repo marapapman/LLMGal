@@ -193,6 +193,7 @@ async function appState(cdp) {
 			const mapEvents = map?.events?.values ? [...map.events.values()] : [];
 			const helpWindow = scene?.helpWindow ?? null;
 			const confirmWindow = scene?._confirmWindow ?? null;
+			const gameWindow = scene?._gameWindow ?? null;
 			const helpText = helpWindow == null
 				? null
 				: [helpWindow.text ?? "", helpWindow.text2 ?? ""]
@@ -249,6 +250,7 @@ async function appState(cdp) {
 				sceneEventNumber: scene?.eventNumber ?? null,
 				helpText,
 				confirmWindowVisible: confirmWindow?.visible ?? false,
+				gameWindowVisible: gameWindow?.visible ?? false,
 				statusText: scene?.statusWindow?.contents?.textOps
 					?.map?.((op) => op.text)
 					?.join?.("\\n") ?? null,
@@ -532,6 +534,33 @@ async function run() {
 		await screenshot(cdp, "04e-non-npc-drink-water");
 		await press(cdp, "Enter");
 		await waitForScene(cdp, "Scene_Map", "Non-NPC drink water did not return to the map");
+
+		await callGameEvent(cdp, 6, 0, 1);
+		state = await waitFor(async () => {
+			const next = await appState(cdp);
+			return next.sceneName === "Scene_Event" &&
+				next.talkStep === 10 &&
+				next.confirmWindowVisible === true &&
+				String(next.helpText ?? "").includes("山顶")
+				? next
+				: null;
+		}, "Non-NPC game hall event did not show the entry prompt");
+		await screenshot(cdp, "04e2-non-npc-game-hall-entry");
+		await injectKeyWithTicks(cdp, "Enter", 1, 3);
+		state = await waitFor(async () => {
+			const next = await appState(cdp);
+			return next.sceneName === "Scene_Event" &&
+				next.talkStep === 10 &&
+				next.gameWindowVisible === true &&
+				String(next.helpText ?? "").includes("游戏厅")
+				? next
+				: null;
+		}, "Non-NPC game hall event did not show the game choices");
+		await screenshot(cdp, "04e3-non-npc-game-hall-choice");
+		await injectKeyWithTicks(cdp, "ArrowRight", 1, 2);
+		await injectKeyWithTicks(cdp, "ArrowRight", 1, 2);
+		await injectKeyWithTicks(cdp, "Enter", 1, 3);
+		await waitForScene(cdp, "Scene_Map", "Non-NPC game hall abandon did not return to the map");
 
 		await evaluate(
 			cdp,

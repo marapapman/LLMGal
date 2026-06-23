@@ -177,6 +177,31 @@ describe("Scene_Event", () => {
 		expect(scene.helpWindow.text).toContain("井水");
 	});
 
+	it("handles non-NPC game hall menu cancellation", () => {
+		const registry = new SceneRegistry(new Graphics(), $input);
+		const scene = new Scene_Event({
+			eventType: 6,
+			input: $input,
+			registry,
+			party: $game_party,
+		});
+		registry.$scene = scene;
+		registry.tick();
+
+		expect(scene.talkStep).toBe(10);
+		expect(helpText(scene)).toContain("山顶");
+		expect(scene.confirmWindow.visible).toBe(true);
+
+		tap(registry);
+		expect(helpText(scene)).toContain("游戏厅");
+		expect(scene.confirmWindow.visible).toBe(false);
+		expect(scene.gameWindow.visible).toBe(true);
+
+		scene.gameWindow.index = 2;
+		tap(registry);
+		expect(registry.$scene?.sceneName).toBe("Scene_Map");
+	});
+
 	it("handles non-NPC fishing success events", () => {
 		const actor = $game_actors.get(1);
 		if (!actor) throw new Error("actor 1 not found");
