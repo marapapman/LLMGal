@@ -14,9 +14,11 @@ import { Game_Map } from '../../../src/data/map/Game_Map';
 import { Game_Player } from '../../../src/data/map/Game_Player';
 import { SceneRegistry } from '../../../src/scenes/scene-registry';
 import { Scene_Skill } from '../../../src/scenes/menu/Scene_Skill';
+import gmudSystemJson from '../../../public/data/GmudSystem.json';
 import {
   $game_actors,
   $game_party,
+  $game_system,
   setGameSwitches,
   setGameVariables,
   setGameSelfSwitches,
@@ -29,6 +31,13 @@ import {
   setGamePlayer,
   setInput,
 } from '../../../src/shell/globals';
+
+const exportedGmudSystem = gmudSystemJson as {
+  buzzer_se: { name: string };
+  cancel_se: { name: string };
+  decision_se: { name: string };
+  equip_se: { name: string };
+};
 
 function tap(scene: Scene_Skill, input: Input, code = 'Enter'): void {
   input.injectKeyDown(code);
@@ -95,11 +104,13 @@ describe('Scene_Skill', () => {
     expect(scene.categoryWindow.active).toBe(false);
     expect(scene.skillWindow.active).toBe(true);
     expect(scene.helpWindow.visible).toBe(true);
+    expect($game_system.lastSe?.name).toBe(exportedGmudSystem.decision_se.name);
 
     tap(scene, input);
     expect(actor.kungfuList.find((entry) => entry.id === 12)?.equipped).toBe(true);
     expect(scene.categoryWindow.active).toBe(true);
     expect(scene.skillWindow.active).toBe(false);
+    expect($game_system.lastSe?.name).toBe(exportedGmudSystem.equip_se.name);
   });
 
   it('returns to Scene_Menu when B is pressed', () => {
@@ -128,6 +139,7 @@ describe('Scene_Skill', () => {
     registry.tick();
 
     expect(registry.$scene?.sceneName).toBe('Scene_Menu');
+    expect($game_system.lastSe?.name).toBe(exportedGmudSystem.cancel_se.name);
   });
 
   it('returns from the kungfu list to the category window with B', () => {
@@ -164,6 +176,7 @@ describe('Scene_Skill', () => {
     expect(scene.categoryWindow.active).toBe(true);
     expect(scene.skillWindow.active).toBe(false);
     expect(scene.helpWindow.visible).toBe(false);
+    expect($game_system.lastSe?.name).toBe(exportedGmudSystem.cancel_se.name);
   });
 
   it('equips parry kungfu in a separate slot from the attack kungfu flag', () => {
@@ -201,17 +214,19 @@ describe('Scene_Skill', () => {
     tap(scene, input);
     tap(scene, input);
 
-    expect(actor.parryKungfuId).toBe(10);
+    expect(actor.parryKungfuId).toBe(0);
+    expect(scene.skillWindow.active).toBe(true);
+    expect($game_system.lastSe?.name).toBe(exportedGmudSystem.buzzer_se.name);
     expect(actor.kungfuList.find((entry) => entry.id === 10)?.equipped).toBe(false);
     expect(actor.kungfuList.find((entry) => entry.id === 12)?.equipped).toBe(true);
 
-    scene.categoryWindow.index = 4;
-    tap(scene, input);
     scene.skillWindow.index = 1;
     tap(scene, input);
 
     expect(actor.parryKungfuId).toBe(12);
     expect(actor.kungfuList.find((entry) => entry.id === 12)?.equipped).toBe(true);
+    expect(scene.categoryWindow.active).toBe(true);
+    expect($game_system.lastSe?.name).toBe(exportedGmudSystem.equip_se.name);
   });
 
   it('keeps the category window active when the selected category has no entries', () => {
@@ -245,6 +260,7 @@ describe('Scene_Skill', () => {
     expect(scene.categoryWindow.active).toBe(true);
     expect(scene.skillWindow.active).toBe(false);
     expect(scene.helpWindow.visible).toBe(false);
+    expect($game_system.lastSe?.name).toBe(exportedGmudSystem.buzzer_se.name);
   });
 
   it('does not equip knowledge kungfu from the skill list', () => {
@@ -280,6 +296,7 @@ describe('Scene_Skill', () => {
 
     expect(actor.kungfuList.find((entry) => entry.id === 11)?.equipped).toBe(false);
     expect(scene.skillWindow.active).toBe(true);
+    expect($game_system.lastSe?.name).toBe(exportedGmudSystem.buzzer_se.name);
   });
 
   it('does not equip basic attack kungfu outside the parry category', () => {
@@ -313,5 +330,6 @@ describe('Scene_Skill', () => {
 
     expect(actor.kungfuList.find((entry) => entry.id === 2)?.equipped).toBe(false);
     expect(scene.skillWindow.active).toBe(true);
+    expect($game_system.lastSe?.name).toBe(exportedGmudSystem.buzzer_se.name);
   });
 });

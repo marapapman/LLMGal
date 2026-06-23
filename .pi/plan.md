@@ -365,6 +365,7 @@ project-scaffold (无依赖，最先)
 - [x] 夫妻传授 `studyType=2` 第一阶段接入（`actor.coupleKungfuList`）
 - [x] `Scene_Study` 教师请教入口第一阶段接入（`Scene_Event` 菜单）
 - [x] `Scene_Study` 教师事件完整接入（自定义 Scene_Event 拜师链路；P16/P21）
+- [x] `Scene_Skill` 武功菜单交互音效对齐 Ruby，空分类/基础功夫/知识按 C 播放 buzzer，进入/返回/装备写入对应 SE
 - [ ] 师徒/夫妻/帮派等可学武功列表来源与 Ruby 事件链路接入
 - [ ] 武功装备、特殊技能使用、练功与战斗公式完整联动
 - [ ] 武功列表/学艺状态在菜单或任务 UI 中展示

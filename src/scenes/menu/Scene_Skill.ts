@@ -3,15 +3,21 @@ import { Input } from '../../rgss/Input';
 import type { Game_Party } from '../../data/Game_Party';
 import type { Game_Actors } from '../../data/Game_Actors';
 import type { Game_Actor } from '../../data/Game_Actor';
+import type { AudioFile } from '../../data/Game_System';
 import type { SceneRegistry } from '../scene-registry';
 import { Scene_Menu } from './Scene_Menu';
 import { Window_Skill } from '../../rgss/window/Window_Skill';
 import { WindowHelp } from '../../rgss/window/WindowHelp';
 import { WindowCommand } from '../../rgss/window/WindowCommand';
+import { $game_system } from '../../shell/globals';
 import gmudSystemJson from '../../../public/data/GmudSystem.json';
 
 interface GmudSystemData {
   skill_menu?: unknown;
+  buzzer_se?: AudioFile;
+  cancel_se?: AudioFile;
+  decision_se?: AudioFile;
+  equip_se?: AudioFile;
 }
 
 const GMUD_SYSTEM = gmudSystemJson as GmudSystemData;
@@ -118,10 +124,16 @@ export class Scene_Skill extends Scene {
     }
     skillWindow.setKungfuType(category.index);
     if (this._input.trigger('B')) {
+      this._playSe(GMUD_SYSTEM.cancel_se);
       this._registry.$scene = new Scene_Menu(this._input, this._registry, this._party, this._actors, this.phaserScene);
       return;
     }
+    if (this._input.trigger('C') && skillWindow.entries.length === 0) {
+      this._playSe(GMUD_SYSTEM.buzzer_se);
+      return;
+    }
     if (this._input.trigger('C') && skillWindow.entries.length > 0) {
+      this._playSe(GMUD_SYSTEM.decision_se);
       category.active = false;
       skillWindow.active = true;
       skillWindow.index = 0;
@@ -138,6 +150,7 @@ export class Scene_Skill extends Scene {
       return;
     }
     if (this._input.trigger('B')) {
+      this._playSe(GMUD_SYSTEM.cancel_se);
       this._returnToCategory();
       return;
     }
@@ -150,15 +163,17 @@ export class Scene_Skill extends Scene {
     const actor = this._party.actors[0] ?? this._defaultActor();
     const skillWindow = this._skillWindow;
     const entry = skillWindow?.selectedSkill;
-    if (!skillWindow || !entry || skillWindow.kungfuType === 6) {
+    if (!skillWindow || !entry) {
+      return;
+    }
+    if (entry.id < 12 || skillWindow.kungfuType === 6) {
+      this._playSe(GMUD_SYSTEM.buzzer_se);
       return;
     }
     if (skillWindow.kungfuType === 4) {
+      this._playSe(GMUD_SYSTEM.equip_se);
       actor.setParryKungfu(actor.parryKungfuId === entry.id ? 0 : entry.id);
       this._returnToCategory();
-      return;
-    }
-    if (entry.id < 12) {
       return;
     }
     const nextEquipped = !entry.equipped;
@@ -167,6 +182,7 @@ export class Scene_Skill extends Scene {
         actor.setKungfuEquipped(item.id, false);
       }
     }
+    this._playSe(GMUD_SYSTEM.equip_se);
     actor.setKungfuEquipped(entry.id, nextEquipped);
     this._returnToCategory();
   }
@@ -191,5 +207,11 @@ export class Scene_Skill extends Scene {
       throw new Error('no default actor available');
     }
     return actor;
+  }
+
+  private _playSe(se: AudioFile | undefined): void {
+    if (se != null) {
+      $game_system.sePlay(se);
+    }
   }
 }
