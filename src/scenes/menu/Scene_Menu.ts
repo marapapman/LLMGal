@@ -11,6 +11,7 @@ import {
 	$game_system,
 	$game_party,
 	$game_actors,
+	$game_task,
 } from "../../shell/globals";
 import { Scene_Title } from "../Scene_Title";
 import { Scene_Save } from "./Scene_Save";
@@ -101,12 +102,12 @@ export class Scene_Menu extends Scene {
 					this._registry.$scene = new module.Scene_Skill(
 						this._input,
 						this._registry,
-						this._party,
-						this._actors,
-						this.phaserScene,
-					);
-				});
-				break;
+							this._party,
+							this._actors,
+							this.phaserScene,
+						);
+					});
+					break;
 			case 2:
 				void import("./Scene_Item").then((module) => {
 					this._registry.$scene = new module.Scene_Item(
@@ -126,6 +127,7 @@ export class Scene_Menu extends Scene {
 						this._party,
 						this._actors,
 						this.phaserScene,
+						$game_task,
 					);
 				});
 				break;

@@ -41,9 +41,10 @@
 | P30 | 通缉犯动态地图事件与真实 198 战斗入口 | ✅ 第一阶段完成 | 6d56a06 |
 | P31 | 通缉犯奖励发放与战斗奖励 UI | ✅ 第一阶段完成 | 648417f |
 | P32 | 坛主单敌战斗与坛任务奖励发放 | ✅ 第一阶段完成 | 5d7a162 |
-| P33 | 铸剑挑战入口、四段战斗与通关传送 | ✅ 第一阶段完成 | 本轮提交 |
+| P33 | 铸剑挑战入口、四段战斗与通关传送 | ✅ 第一阶段完成 | de7950e |
+| P34 | 状态页任务摘要与浏览器验证 | ✅ 第一阶段完成 | 本轮提交 |
 
-验收现状：`npm test` 465/465 通过；`npm run build` 干净；`npm run export` 产出 96 data + 69 地图 + manifest；`npm run verify:browser-smoke -- <url>` 已在 dev server 与 production preview 各跑通（新游戏/创建/地图/商店购买/Scene_Event 交易/交谈/隐藏任务交换/中年妇人找物确认/顾炎武领奖/过期找物任务奖励清零/0 奖励文本/捕快发布通缉犯/通缉犯真实地图事件/198 号恶人战斗/通缉奖励 UI/击杀清理/坛主单敌战斗/坛奖励 UI/干匠铸剑挑战入口/四段墨邪挑战/通关传送铸剑谷/平一指发击杀任务/目标 NPC 战斗/战斗结果回写/拜师/夫妻传授取消/菜单/装备/任务状态/武功潜能与铸剑挑战状态存档/继续）；当前 `package.json` 未配置覆盖率脚本，本轮未重跑 c8，最近一次记录为约 90.63% statements / 76.74% branches。
+验收现状：`npm test` 466/466 通过；`npm run build` 干净；`npm run export` 产出 96 data + 69 地图 + manifest；`npm run verify:browser-smoke -- <url>` 已在 dev server 与 production preview 各跑通（新游戏/创建/地图/商店购买/Scene_Event 交易/交谈/隐藏任务交换/中年妇人找物确认/顾炎武领奖/过期找物任务奖励清零/0 奖励文本/捕快发布通缉犯/通缉犯真实地图事件/198 号恶人战斗/通缉奖励 UI/击杀清理/坛主单敌战斗/坛奖励 UI/干匠铸剑挑战入口/四段墨邪挑战/通关传送铸剑谷/平一指发击杀任务/目标 NPC 战斗/战斗结果回写/拜师/夫妻传授取消/菜单/装备/状态页任务摘要/任务状态/武功潜能与铸剑挑战状态存档/继续）；当前 `package.json` 未配置覆盖率脚本，本轮未重跑 c8，最近一次记录为约 90.63% statements / 76.74% branches。
 
 ---
 
@@ -301,7 +302,7 @@ project-scaffold (无依赖，最先)
 - [x] 通缉犯 `set_badman` 动态 NPC/敌人克隆与地图事件接入
 - [x] 三大任务 NPC 对话事件链路接入 Scene_Event
 - [x] 坛任务奖励、铸剑挑战与相关 battle result 分支完整接入
-- [ ] 任务 UI / 状态追踪展示
+- [x] 任务 UI / 状态追踪展示
 
 ---
 
@@ -1067,6 +1068,28 @@ project-scaffold (无依赖，最先)
 - [x] `npm run verify:browser-smoke -- http://127.0.0.1:5173/` 通过，输出 `/tmp/llmgal-browser-smoke-dev-p33-final`
 - [x] `npm run verify:browser-smoke -- http://127.0.0.1:4173/` 通过，输出 `/tmp/llmgal-browser-smoke-preview-p33`
 - [x] 人工查看 `/tmp/llmgal-browser-smoke-preview-p33/17q-sword-challenge-start.png`，确认铸剑挑战提示分两行完整显示；查看 `/tmp/llmgal-browser-smoke-preview-p33/17t-sword-valley.png`，确认通关传送到铸剑谷
+
+---
+
+# P34：状态页任务摘要与浏览器验证 ✅
+
+参考：当前 `Scene_Menu` → `Scene_Status` 菜单路径、`Game_Task` 运行态任务字段与既有任务 smoke 状态。
+
+**已实现**：
+
+- [x] `Window_Status` 可接收 `Game_Task`，在角色属性和装备后显示任务摘要
+- [x] 状态页展示顾炎武领奖数值、通缉任务、拜访任务、找物任务、击杀任务与义工编号；无任务时显示“暂无进行中的任务”
+- [x] `Scene_Menu` 状态入口向 `Scene_Status` 传入 `$game_task`
+- [x] 浏览器 smoke 在保存前打开状态页，断言 `顾炎武领奖 88`、`寻找 糖葫芦`、`义工 2` 实际渲染
+
+**验收**：
+
+- [x] `npm test -- Scene_Status Scene_Menu WindowStatus` 通过（10/10）
+- [x] `npm run build` 通过
+- [x] `npm test` 通过（466/466）
+- [x] `npm run verify:browser-smoke -- http://127.0.0.1:5173/` 通过，输出 `/tmp/llmgal-browser-smoke-dev-p34-task-status`
+- [x] `npm run verify:browser-smoke -- http://127.0.0.1:4173/` 通过，输出 `/tmp/llmgal-browser-smoke-preview-p34-task-status`
+- [x] 人工查看 `/tmp/llmgal-browser-smoke-preview-p34-task-status/25b-task-status.png`，确认状态页显示任务摘要
 
 ---
 

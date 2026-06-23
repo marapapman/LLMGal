@@ -2,6 +2,7 @@ import { Scene } from '../Scene';
 import { Input } from '../../rgss/Input';
 import type { Game_Party } from '../../data/Game_Party';
 import type { Game_Actors } from '../../data/Game_Actors';
+import type { Game_Task } from '../../data/Game_Task';
 import type { SceneRegistry } from '../scene-registry';
 import { Scene_Menu } from './Scene_Menu';
 import { Window_Status } from '../../rgss/window/Window_Status';
@@ -13,14 +14,23 @@ export class Scene_Status extends Scene {
   private readonly _registry: SceneRegistry;
   private readonly _party: Game_Party;
   private readonly _actors: Game_Actors;
+  private readonly _task?: Game_Task;
   private _statusWindow?: Window_Status;
 
-  constructor(input: Input, registry: SceneRegistry, party: Game_Party, actors: Game_Actors, phaserScene?: unknown) {
+  constructor(
+    input: Input,
+    registry: SceneRegistry,
+    party: Game_Party,
+    actors: Game_Actors,
+    phaserScene?: unknown,
+    task?: Game_Task,
+  ) {
     super(phaserScene);
     this._input = input;
     this._registry = registry;
     this._party = party;
     this._actors = actors;
+    this._task = task;
   }
 
   get statusWindow(): Window_Status {
@@ -32,7 +42,7 @@ export class Scene_Status extends Scene {
 
   start(): void {
     const actor = this._party.actors[0] ?? this._defaultActor();
-    this._statusWindow = new Window_Status(0, 0, 640, 480, actor);
+    this._statusWindow = new Window_Status(0, 0, 640, 480, actor, this._task);
     if (this.phaserScene) {
       this._statusWindow.bindScene(this.phaserScene);
     }

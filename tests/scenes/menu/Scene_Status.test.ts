@@ -11,9 +11,12 @@ import { Game_Actors } from '../../../src/data/Game_Actors';
 import { Game_Party } from '../../../src/data/Game_Party';
 import { Game_Map } from '../../../src/data/map/Game_Map';
 import { Game_Player } from '../../../src/data/map/Game_Player';
+import { Game_Task } from '../../../src/data/Game_Task';
+import { RPG_Task, type RPG_TaskData } from '../../../src/data/rpg/RPG_Task';
 import { SceneRegistry } from '../../../src/scenes/scene-registry';
 import { Scene_Status } from '../../../src/scenes/menu/Scene_Status';
 import actorsJson from '../../../public/data/Actors.json';
+import taskJson from '../../../public/data/GmudTask.json';
 import {
   $game_actors,
   $game_party,
@@ -67,6 +70,40 @@ describe('Scene_Status', () => {
     expect(text).toContain(String(actor.level));
     expect(text).toContain(String(actor.hp));
     expect(text).toContain(String(actor.sp));
+  });
+
+  it('displays active task summary lines', () => {
+    const actor = $game_actors.get(1);
+    if (!actor) throw new Error('actor 1 not found');
+    $game_party.addActor(1);
+    const task = new Game_Task(
+      actor,
+      $game_party,
+      new RPG_Task(taskJson as RPG_TaskData),
+    );
+    task.finishFlag = true;
+    task.guReward = 123;
+    task.wantedPlace = 7;
+    task.wantedName = '吴雄';
+    task.findId = 6;
+    task.findName = '糖葫芦';
+
+    const registry = new SceneRegistry(new Graphics(), $input);
+    const scene = new Scene_Status(
+      $input,
+      registry,
+      $game_party,
+      $game_actors,
+      undefined,
+      task,
+    );
+    scene.start();
+
+    const text = scene.statusWindow.contents.textOps.map((op) => op.text).join('\n');
+    expect(text).toContain('任务');
+    expect(text).toContain('顾炎武领奖 123');
+    expect(text).toContain('通缉 吴雄 地图7');
+    expect(text).toContain('寻找 糖葫芦');
   });
 
   it('returns to Scene_Menu when B is pressed', () => {

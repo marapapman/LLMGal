@@ -1,12 +1,22 @@
 import { WindowBase } from './WindowBase';
 import type { Game_Actor } from '../../data/Game_Actor';
+import type { Game_Task } from '../../data/Game_Task';
 
 export class Window_Status extends WindowBase {
   private readonly _actor: Game_Actor;
+  private readonly _task?: Game_Task;
 
-  constructor(x: number, y: number, width: number, height: number, actor: Game_Actor) {
+  constructor(
+    x: number,
+    y: number,
+    width: number,
+    height: number,
+    actor: Game_Actor,
+    task?: Game_Task,
+  ) {
     super(x, y, width, height);
     this._actor = actor;
+    this._task = task;
     this.refresh();
   }
 
@@ -50,7 +60,42 @@ export class Window_Status extends WindowBase {
       y += lineHeight;
     }
 
+    for (const line of this._taskLines()) {
+      this.contents.draw_text(16, y, this.width - 32, lineHeight, line, { align: 'left' });
+      y += lineHeight;
+    }
+
     this._syncPhaserText();
+  }
+
+  private _taskLines(): string[] {
+    const task = this._task;
+    if (!task) {
+      return [];
+    }
+    const lines = ['任务'];
+    if (task.finishFlag) {
+      lines.push(`顾炎武领奖 ${task.guReward}`);
+    }
+    if (task.wantedPlace > 0) {
+      lines.push(`通缉 ${task.wantedName} 地图${task.wantedPlace}`);
+    }
+    if (task.visitId > 0) {
+      lines.push(`拜访 ${task.visitName}`);
+    }
+    if (task.findId > 0) {
+      lines.push(`寻找 ${task.findName}`);
+    }
+    if (task.killId > 0) {
+      lines.push(`击杀 ${task.killName}`);
+    }
+    if (task.freeWork > 0) {
+      lines.push(`义工 ${task.freeWork}`);
+    }
+    if (lines.length === 1) {
+      lines.push('暂无进行中的任务');
+    }
+    return lines.slice(0, 5);
   }
 
   private _equipLabel(index: number): string {

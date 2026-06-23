@@ -238,6 +238,9 @@ async function appState(cdp) {
 				kungfu11Level: actor?.getKungfuLevel?.(11) ?? null,
 				sceneNpcId: scene?.npcId ?? null,
 				helpText,
+				statusText: scene?.statusWindow?.contents?.textOps
+					?.map?.((op) => op.text)
+					?.join?.("\\n") ?? null,
 				battlePhase: scene?.phase ?? null,
 				battleEnemyIds: scene?.troop?.enemies?.map?.((enemy) => enemy.id) ?? [],
 				battleEnemyNames: scene?.troop?.enemies?.map?.((enemy) => enemy.name) ?? [],
@@ -1040,7 +1043,9 @@ async function run() {
 			`(() => {
 				globalThis.__game_task.freeWork = 2;
 				globalThis.__game_task.findId = 6;
+				globalThis.__game_task.findName = "糖葫芦";
 				globalThis.__game_task.finishFlag = true;
+				globalThis.__game_task.guReward = 88;
 				const actors = [...new Set([
 					globalThis.__game_actor,
 					globalThis.__game_party?.actors?.[0],
@@ -1058,6 +1063,23 @@ async function run() {
 
 		await press(cdp, "Escape");
 		await delay(500);
+		for (let i = 0; i < 3; i++) {
+			await press(cdp, "ArrowDown");
+		}
+		await press(cdp, "Enter");
+		state = await waitFor(async () => {
+			const next = await appState(cdp);
+			return next.sceneName === "Scene_Status" &&
+				String(next.statusText ?? "").includes("任务") &&
+				String(next.statusText ?? "").includes("顾炎武领奖 88") &&
+				String(next.statusText ?? "").includes("寻找 糖葫芦") &&
+				String(next.statusText ?? "").includes("义工 2")
+				? next
+				: null;
+		}, "Status scene did not display task summary lines");
+		await screenshot(cdp, "25b-task-status");
+		await press(cdp, "Escape");
+		await waitForScene(cdp, "Scene_Menu", "Status scene did not return to the menu");
 		for (let i = 0; i < 4; i++) {
 			await press(cdp, "ArrowDown");
 		}
