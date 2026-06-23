@@ -57,9 +57,10 @@
 | P46 | Scene_Event 非 NPC 铸剑命名输入 | ✅ 第一阶段完成 | f219282 |
 | P47 | Scene_Event 非 NPC 游戏厅小游戏 | ✅ 第一阶段完成 | 1fdf8ea |
 | P48 | Scene_Event 夫妻 kf_list 接受协议 | ✅ 第一阶段完成 | c7de1d4 |
-| P49 | Scene_Skill 武功分类与装备 | ✅ 第一阶段完成 | 本轮提交 |
+| P49 | Scene_Skill 武功分类与装备 | ✅ 第一阶段完成 | 84e34e8 |
+| P50 | 装备拳脚武功物理攻击加成 | ✅ 第一阶段完成 | 本轮提交 |
 
-验收现状：`npm test` 502/502 通过；`npm run build` 干净；`npm run export` 产出 96 data + 69 地图 + manifest；`npm run verify:browser-smoke -- <url>` 已在 dev server 与 production preview 各跑通（新游戏/创建/地图/非 NPC 拾取物品/拾取武器/拾取防具/喝水/游戏厅确认与放弃/游戏厅跳舞毯得分/游戏厅投铅球得分/钓鱼/义工/告示牌/喝酒/坛地图跳转/BOSS 对话与 196 号战斗/上吊二次确认取消/桃花源小屋传送/桃花源已有房屋返回/桃花源首次发现与山大王/铸剑首次类别选择/铸剑重铸确认/铸剑命名输入/商店购买/Scene_Event 交易/交谈/隐藏任务交换/中年妇人找物确认/顾炎武领奖/过期找物任务奖励清零/0 奖励文本/捕快发布通缉犯/通缉犯真实地图事件/198 号恶人战斗/通缉奖励 UI/击杀清理/坛主单敌战斗/坛奖励 UI/干匠铸剑挑战入口/四段墨邪挑战/通关传送铸剑谷/平一指发击杀任务/目标 NPC 战斗/战斗结果回写/拜师/夫妻传授取消/夫妻接受 kf_list 成功/武功分类装备/菜单/装备/状态页任务摘要/任务状态/武功潜能与铸剑挑战状态存档/继续）；当前 `package.json` 未配置覆盖率脚本，本轮未重跑 c8，最近一次记录为约 90.63% statements / 76.74% branches。
+验收现状：`npm test` 503/503 通过；`npm run build` 干净；`npm run export` 产出 96 data + 69 地图 + manifest；`npm run verify:browser-smoke -- <url>` 已在 dev server 与 production preview 各跑通（新游戏/创建/地图/非 NPC 拾取物品/拾取武器/拾取防具/喝水/游戏厅确认与放弃/游戏厅跳舞毯得分/游戏厅投铅球得分/钓鱼/义工/告示牌/喝酒/坛地图跳转/BOSS 对话与 196 号战斗/上吊二次确认取消/桃花源小屋传送/桃花源已有房屋返回/桃花源首次发现与山大王/铸剑首次类别选择/铸剑重铸确认/铸剑命名输入/商店购买/Scene_Event 交易/交谈/隐藏任务交换/中年妇人找物确认/顾炎武领奖/过期找物任务奖励清零/0 奖励文本/捕快发布通缉犯/通缉犯真实地图事件/198 号恶人战斗/通缉奖励 UI/击杀清理/坛主单敌战斗/坛奖励 UI/干匠铸剑挑战入口/四段墨邪挑战/通关传送铸剑谷/平一指发击杀任务/目标 NPC 战斗/战斗结果回写/拜师/夫妻传授取消/夫妻接受 kf_list 成功/武功分类装备/装备拳脚攻击加成/菜单/装备/状态页任务摘要/任务状态/武功潜能与铸剑挑战状态存档/继续）；当前 `package.json` 未配置覆盖率脚本，本轮未重跑 c8，最近一次记录为约 90.63% statements / 76.74% branches。
 
 ---
 
@@ -1462,6 +1463,28 @@ project-scaffold (无依赖，最先)
 
 ---
 
+# P50：装备拳脚武功物理攻击加成 ✅
+
+参考：`RMXP-Hero/Script/020 - Game_Battler 1.rb#attack_kf_lv/#hand_kf_lv/#get_kf_efflv`。
+
+**已实现**：
+
+- [x] `systems/battle/actions.ts` 增加 `physicalAttackValue()` / `equippedHandKungfuLevel()`，未装备武器时按 Ruby 第一阶段语义计算拳脚有效等级：基本拳脚等级/2 + 已装备门派拳脚等级
+- [x] 普通物理攻击使用 `physicalAttackValue()`，让 `Scene_Skill` 装备的拳脚武功进入战斗伤害计算
+- [x] 非伤害动作的 `ActionResult` 显式补齐 `critical:false`，与攻击/技能返回结构一致
+- [x] 使用轻量拳脚 ID 常量，避免为了战斗公式把完整 `GmudKungfu.json` 拉进主入口 bundle
+
+**验收**：
+
+- [x] `npm test -- actions` 通过（6/6）
+- [x] `npm run build` 通过
+- [x] `npm test` 通过（503/503）
+- [x] `git diff --check` 通过
+- [x] `npm run verify:browser-smoke -- http://127.0.0.1:5173/` 通过，输出 `/tmp/llmgal-browser-smoke-dev-p50-kungfu-battle-attack`
+- [x] `npm run verify:browser-smoke -- http://127.0.0.1:4173/` 通过，输出 `/tmp/llmgal-browser-smoke-preview-p50-kungfu-battle-attack`
+
+---
+
 # 待办与遗留
 
 - [x] 同步 P5 提交
@@ -1481,6 +1504,7 @@ project-scaffold (无依赖，最先)
 - [x] 秘籍门派限制（运行态 class/gender + 读书入逍遥）
 - [x] 夫妻传授学艺入口（actor couple_kf_list + studyType=2）
 - [x] Scene_Skill 武功分类与装备第一阶段
+- [x] 装备拳脚武功物理攻击加成第一阶段
 - [x] 菜花宝典确认分支（男性二次确认 + gender=2）
 - [x] Scene_Event 请教入口（NPC/夫妻菜单 → Scene_Study）
 - [x] Scene_Event 脚本入口（Interpreter → Game_Temp → Scene_Map → Scene_Event）
@@ -1515,5 +1539,5 @@ project-scaffold (无依赖，最先)
 - [x] Scene_Event 非 NPC 桃花源首次发现/山大王第一阶段
 - [x] Scene_Event 非 NPC 铸剑命名输入第一阶段
 - [x] Scene_Event 非 NPC 游戏厅小游戏第一阶段
-- [ ] 武功/学艺后续（Scene_Event 夫妻 CRC/真实联机、技能装备/战斗公式联动、学艺地图背景/帧率对齐）
+- [ ] 武功/学艺后续（Scene_Event 夫妻 CRC/真实联机、兵刃/轻功/内功/招架/法术战斗公式联动、学艺地图背景/帧率对齐）
 - [ ] 覆盖率继续补强（优先：Game_Character 剩余移动路线分支、Game_Event、Scene_Skill、Scene_Item）

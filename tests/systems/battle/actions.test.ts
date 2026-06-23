@@ -1,8 +1,10 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { Game_Battler } from '../../../src/data/battle/Game_Battler';
-import { executeAction } from '../../../src/systems/battle/actions';
+import { Game_Actor } from '../../../src/data/Game_Actor';
+import { executeAction, physicalAttackValue } from '../../../src/systems/battle/actions';
 import { RPG_Item } from '../../../src/data/rpg/RPG_Item';
 import { RPG_Skill } from '../../../src/data/rpg/RPG_Skill';
+import actorsJson from '../../../public/data/Actors.json';
 
 class TestBattler extends Game_Battler {
   get name(): string {
@@ -19,6 +21,28 @@ describe('executeAction', () => {
 
     expect(result.kind).toBe('attack');
     expect(defender.hp).toBeLessThanOrEqual(100);
+  });
+
+  it('adds equipped hand kungfu level to physical attack damage', () => {
+    const actor = new Game_Actor(actorsJson[1] as NonNullable<(typeof actorsJson)[1]>);
+    actor.learnKungfu(2, 10);
+    actor.learnKungfu(12, 20);
+    actor.setKungfuEquipped(12, true);
+    const defender = new TestBattler({ hp: 200, maxhp: 200, pdef: 0 });
+    const expectedAtk = actor.atk + 12;
+
+    expect(physicalAttackValue(actor)).toBe(expectedAtk);
+
+    vi.spyOn(Math, 'random').mockReturnValue(0.5);
+    try {
+      const result = executeAction(actor, defender, { kind: 'attack' });
+
+      expect(result.hit).toBe(true);
+      expect(result.critical).toBe(false);
+      expect(result.damage).toBe(expectedAtk * 2);
+    } finally {
+      vi.restoreAllMocks();
+    }
   });
 
   it('executes guard action and adds guard state', () => {
