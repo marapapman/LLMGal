@@ -28,6 +28,7 @@ export interface KungfuProgress {
 }
 
 export type KungfuTeachingTuple = readonly [number, number];
+export type MarryCrc = readonly [string, number, number, number];
 
 export interface ActorData {
 	id?: number;
@@ -92,6 +93,19 @@ function normalizeKungfuTeachingList(value: unknown): KungfuTeachingTuple[] {
 		.filter((entry): entry is KungfuTeachingTuple => entry != null);
 }
 
+function normalizeMarryCrc(value: unknown): MarryCrc | null {
+	if (!Array.isArray(value) || value.length < 4) {
+		return null;
+	}
+	const partnerCrc = parseNonNegativeInteger(value[1]);
+	const nameCrc = parseNonNegativeInteger(value[2]);
+	const key = parseNonNegativeInteger(value[3]);
+	if (partnerCrc == null || nameCrc == null || key == null) {
+		return null;
+	}
+	return [String(value[0] ?? ""), partnerCrc, nameCrc, key] as const;
+}
+
 export class Game_Actor extends Game_Battler {
 	readonly id: number;
 	name: string;
@@ -99,6 +113,9 @@ export class Game_Actor extends Game_Battler {
 	classId: number;
 	teacherId: number;
 	gender: number;
+	marry = 0;
+	marryName = "";
+	marryCrc: MarryCrc | null = null;
 	morals = 128;
 	killNum = 0;
 	badmanKill = 0;
@@ -537,6 +554,9 @@ export class Game_Actor extends Game_Battler {
 			classId: this.classId,
 			teacherId: this.teacherId,
 			gender: this.gender,
+			marry: this.marry,
+			marryName: this.marryName,
+			marryCrc: this.marryCrc == null ? null : [...this.marryCrc],
 			morals: this.morals,
 			killNum: this.killNum,
 			badmanKill: this.badmanKill,
@@ -591,6 +611,17 @@ export class Game_Actor extends Game_Battler {
 		const gender = Number(record.gender);
 		if (Number.isFinite(gender)) {
 			this.gender = Math.max(0, Math.floor(gender));
+		}
+		this.marry = parseNonNegativeInteger(record.marry) ?? this.marry;
+		const marryName = record.marryName ?? record.marry_name;
+		if (typeof marryName === "string") {
+			this.marryName = marryName;
+		}
+		const marryCrc = record.marryCrc ?? record.marry_crc;
+		if (marryCrc === null) {
+			this.marryCrc = null;
+		} else {
+			this.marryCrc = normalizeMarryCrc(marryCrc) ?? this.marryCrc;
 		}
 		const morals = Number(record.morals);
 		if (Number.isFinite(morals)) {

@@ -240,6 +240,9 @@ describe("Game_Actor", () => {
 		actor.classId = 9;
 		actor.teacherId = 39;
 		actor.gender = 2;
+		actor.marry = 1;
+		actor.marryName = "测试对象";
+		actor.marryCrc = ["测试对象", 2719688072, 9001, 634488500];
 		actor.gainPot(12);
 		actor.learnKungfu(11, 3, 4);
 		actor.setKungfuEquipped(11, true);
@@ -251,6 +254,9 @@ describe("Game_Actor", () => {
 		expect(next.classId).toBe(9);
 		expect(next.teacherId).toBe(39);
 		expect(next.gender).toBe(2);
+		expect(next.marry).toBe(1);
+		expect(next.marryName).toBe("测试对象");
+		expect(next.marryCrc).toEqual(["测试对象", 2719688072, 9001, 634488500]);
 		expect(next.pot).toBe(12);
 		expect(next.kungfuList).toEqual([
 			{ id: 11, level: 3, points: 4, equipped: true },

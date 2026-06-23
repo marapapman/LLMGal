@@ -14,6 +14,10 @@ import { formatRewardText } from "./reward-text";
 import { shopEntryFromInventory, type ShopGoodTuple } from "../rgss/window/shop-data";
 import { Scene_Map } from "./Scene_Map";
 import { Scene_Study, type StudySkillSource } from "./Scene_Study";
+import {
+	encodePlayerCrcMessage,
+	verifyPlayerCrcMessage,
+} from "@systems/couple-network";
 import { splitHelpText } from "./help-text";
 import { clearAllSaves } from "../shell/save";
 import { WindowBase } from "../rgss/window/WindowBase";
@@ -285,6 +289,8 @@ export class Scene_Event extends Scene {
 	private _coupleInbox: string[] = [];
 	private _coupleOutbox: string[] = [];
 	private _coupleRequestedKungfuList = false;
+	private _coupleRequestedPlayerCrc = false;
+	private _couplePlayerCrcVerified = false;
 
 	constructor(options: SceneEventOptions = {}) {
 		super(options.phaserScene);
@@ -1974,6 +1980,9 @@ export class Scene_Event extends Scene {
 
 	private _startCoupleTeach(): void {
 		this._marryStep = 2;
+		this._coupleRequestedKungfuList = false;
+		this._coupleRequestedPlayerCrc = false;
+		this._couplePlayerCrcVerified = false;
 		this._hideCoupleMenu();
 		this._helpWindow?.set_text(COUPLE_NET_IP_TEXT);
 	}
@@ -1981,6 +1990,8 @@ export class Scene_Event extends Scene {
 	private _startCoupleAccept(): void {
 		this._marryStep = 5;
 		this._coupleRequestedKungfuList = false;
+		this._coupleRequestedPlayerCrc = false;
+		this._couplePlayerCrcVerified = false;
 		this._hideCoupleMenu();
 		this._helpWindow?.set_text(COUPLE_NET_WAIT_TEXT);
 	}
@@ -2016,6 +2027,17 @@ export class Scene_Event extends Scene {
 		if (message == null) {
 			return;
 		}
+		if (message === "request_player_crc") {
+			const encoded = encodePlayerCrcMessage((this._actor ?? $game_actor)?.marryCrc);
+			if (encoded == null) {
+				this._sendCoupleMessage("error_player");
+				this._helpWindow?.set_text(GMUD_TEXT.couple_no_match ?? "双方不是夫妻，无法传授。");
+				this._marryStep = 3;
+				return;
+			}
+			this._sendCoupleMessage(encoded);
+			return;
+		}
 		if (message === "kf_list") {
 			const actor = this._actor ?? $game_actor;
 			const encoded = this._encodeCoupleKungfuList(actor);
@@ -2039,6 +2061,11 @@ export class Scene_Event extends Scene {
 
 	private _updateCoupleAccept(): void {
 		const message = this._receiveCoupleMessage();
+		const actor = this._actor ?? $game_actor;
+		if (this._needsCoupleCrc(actor) && !this._couplePlayerCrcVerified) {
+			this._handleCoupleCrcHandshake(message, actor);
+			return;
+		}
 		if (message == null) {
 			if (!this._coupleRequestedKungfuList) {
 				this._sendCoupleMessage("kf_list");
@@ -2061,7 +2088,6 @@ export class Scene_Event extends Scene {
 			this._coupleRequestedKungfuList = true;
 			return;
 		}
-		const actor = this._actor ?? $game_actor;
 		if (!actor) {
 			return;
 		}
@@ -2075,6 +2101,49 @@ export class Scene_Event extends Scene {
 		this._sendCoupleMessage("success");
 		this._helpWindow?.set_text(this._netInfoText(5, "接受成功！"));
 		this._marryStep = 3;
+	}
+
+	private _needsCoupleCrc(actor: Game_Actor | undefined): boolean {
+		return actor?.marryCrc != null;
+	}
+
+	private _handleCoupleCrcHandshake(
+		message: string | null,
+		actor: Game_Actor | undefined,
+	): void {
+		if (!actor) {
+			return;
+		}
+		if (message == null) {
+			this._requestCouplePlayerCrc(false);
+			return;
+		}
+		if (message === "error_player") {
+			this._helpWindow?.set_text(GMUD_TEXT.couple_no_match ?? "双方不是夫妻，无法接受。");
+			this._marryStep = 3;
+			return;
+		}
+		const result = verifyPlayerCrcMessage(message, actor.marryCrc);
+		if (result === "invalid") {
+			this._requestCouplePlayerCrc(true);
+			return;
+		}
+		if (result === "mismatch") {
+			this._sendCoupleMessage("error_player");
+			this._helpWindow?.set_text(GMUD_TEXT.couple_no_match ?? "双方不是夫妻，无法接受。");
+			this._marryStep = 3;
+			return;
+		}
+		this._couplePlayerCrcVerified = true;
+		this._coupleRequestedKungfuList = false;
+	}
+
+	private _requestCouplePlayerCrc(force: boolean): void {
+		if (!force && this._coupleRequestedPlayerCrc) {
+			return;
+		}
+		this._sendCoupleMessage("request_player_crc");
+		this._coupleRequestedPlayerCrc = true;
 	}
 
 	private _receiveCoupleMessage(): string | null {

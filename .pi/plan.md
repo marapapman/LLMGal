@@ -545,6 +545,7 @@ project-scaffold (无依赖，最先)
 
 - [x] `Scene_Event` 夫妻 NPC 菜单“请教”链路接入 `Scene_Study`
 - [x] `Scene_Event` 夫妻 NPC 菜单传授/接受与空列表接受第一阶段状态机
+- [x] `coupleNetwork` 适配器收发 `request_player_crc` / `player_crc` / `kf_list` / `success` / `error_player`
 - [ ] 联机传授/接受协议实际网络收发（当前只接本地状态机与文本）
 
 ---
@@ -796,7 +797,8 @@ project-scaffold (无依赖，最先)
 - [x] 实现 `kf_list` / `success` 的武功列表收发与本地协议钩子
 - [x] 收到 `kf_list` 后写入 `actor.coupleKungfuList` 并显示“接受成功！”
 - [x] 夫妻接受成功路径 browser smoke
-- [ ] 实现 `request_player_crc` 与真实 socket/CRC 校验路径
+- [x] 实现 `request_player_crc` / `player_crc` 与 Ruby 兼容 CRC 校验路径
+- [ ] 接入真实 socket/WebSocket 会话层
 
 ---
 

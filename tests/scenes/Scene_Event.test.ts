@@ -22,6 +22,7 @@ import { Game_Player } from "../../src/data/map/Game_Player";
 import { RPG_Task, type RPG_TaskData } from "../../src/data/rpg/RPG_Task";
 import { Input } from "../../src/rgss/Input";
 import { Graphics } from "../../src/rgss/Graphics";
+import { crc32Text } from "../../src/systems/couple-network";
 import { clearAllSaves, hasSave, saveGame } from "../../src/shell/save";
 import actorsJson from "../../public/data/Actors.json";
 import gmudSystemJson from "../../public/data/GmudSystem.json";
@@ -808,6 +809,83 @@ describe("Scene_Event", () => {
 		expect(registry.$scene).toBeInstanceOf(Scene_Map);
 	});
 
+	it("verifies couple player crc before requesting the kungfu list", () => {
+		const actor = $game_actors.get(1);
+		if (!actor) throw new Error("actor 1 not found");
+		$game_party.addActor(1);
+		const key = 634488500;
+		const nameCrc = 9001;
+		actor.marryCrc = ["测试对象", crc32Text(String(nameCrc), key), nameCrc, key];
+
+		const registry = new SceneRegistry(new Graphics(), $input);
+		const scene = new Scene_Event({
+			npcId: 100000,
+			input: $input,
+			registry,
+			actor,
+			party: $game_party,
+		});
+		registry.$scene = scene;
+		registry.tick();
+		scene.npcMenu.index = 2;
+
+		tap(registry);
+		expect(scene.marryStep).toBe(5);
+		expect(scene.coupleSentMessages).toEqual(["request_player_crc"]);
+
+		scene.receiveCoupleNetworkMessage(`player_crc|${nameCrc}|${key}`);
+		registry.tick();
+
+		expect(scene.coupleSentMessages).toEqual(["request_player_crc"]);
+		expect(actor.coupleKungfuList).toEqual([]);
+
+		registry.tick();
+
+		expect(scene.coupleSentMessages).toEqual(["request_player_crc", "kf_list"]);
+
+		scene.receiveCoupleNetworkMessage("kf_list|12080");
+		registry.tick();
+
+		expect(actor.coupleKungfuList).toEqual([[12, 80]]);
+		expect(scene.coupleSentMessages).toEqual([
+			"request_player_crc",
+			"kf_list",
+			"success",
+		]);
+		expect(helpText(scene)).toContain("接受成功");
+		expect(scene.marryStep).toBe(3);
+	});
+
+	it("rejects couple accept mode when player crc does not match", () => {
+		const actor = $game_actors.get(1);
+		if (!actor) throw new Error("actor 1 not found");
+		$game_party.addActor(1);
+		const key = 634488500;
+		const nameCrc = 9001;
+		actor.marryCrc = ["测试对象", crc32Text(String(nameCrc), key), nameCrc, key];
+
+		const registry = new SceneRegistry(new Graphics(), $input);
+		const scene = new Scene_Event({
+			npcId: 100000,
+			input: $input,
+			registry,
+			actor,
+			party: $game_party,
+		});
+		registry.$scene = scene;
+		registry.tick();
+		scene.npcMenu.index = 2;
+
+		tap(registry);
+		scene.receiveCoupleNetworkMessage(`player_crc|${nameCrc + 1}|${key}`);
+		registry.tick();
+
+		expect(actor.coupleKungfuList).toEqual([]);
+		expect(scene.coupleSentMessages).toEqual(["request_player_crc", "error_player"]);
+		expect(helpText(scene)).toContain("你爱人根本就不是这个人");
+		expect(scene.marryStep).toBe(3);
+	});
+
 	it("sends learned kungfu through the couple teach protocol", () => {
 		const actor = $game_actors.get(1);
 		if (!actor) throw new Error("actor 1 not found");
@@ -846,6 +924,38 @@ describe("Scene_Event", () => {
 
 		expect(helpText(scene)).toContain("传授成功");
 		expect(scene.marryStep).toBe(3);
+	});
+
+	it("sends player crc through the couple teach protocol", () => {
+		const actor = $game_actors.get(1);
+		if (!actor) throw new Error("actor 1 not found");
+		$game_party.addActor(1);
+		actor.marryCrc = ["测试对象", 2719688072, 9001, 634488500];
+
+		const sent: string[] = [];
+		const registry = new SceneRegistry(new Graphics(), $input);
+		const scene = new Scene_Event({
+			npcId: 100000,
+			input: $input,
+			registry,
+			actor,
+			party: $game_party,
+			coupleNetwork: {
+				receive: () => null,
+				send: (message) => sent.push(message),
+			},
+		});
+		registry.$scene = scene;
+		registry.tick();
+		scene.npcMenu.index = 1;
+
+		tap(registry);
+		scene.receiveCoupleNetworkMessage("request_player_crc");
+		registry.tick();
+
+		expect(scene.coupleSentMessages).toEqual(["player_crc|9001|634488500"]);
+		expect(sent).toEqual(["player_crc|9001|634488500"]);
+		expect(scene.marryStep).toBe(2);
 	});
 
 	it("shows NPC-specific talk from the talk command and returns to the map", () => {
