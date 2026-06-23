@@ -1,6 +1,6 @@
 import type { Game_Troop } from '../../data/battle/Game_Troop';
 import type { Game_Party } from '../../data/Game_Party';
-import type { Game_Task } from '../../data/Game_Task';
+import type { Game_Task, RewardResult } from '../../data/Game_Task';
 import type { Game_Temp } from '../../data/Game_Temp';
 import type { RPG_Enemy } from '../../data/rpg/RPG_Enemy';
 
@@ -18,6 +18,7 @@ export interface BattleReward {
 export interface BattleResult {
   reward: BattleReward;
   leveledUp: number[];
+  wantedReward: RewardResult | null;
 }
 
 export function calcExp(troop: Game_Troop): number {
@@ -65,9 +66,9 @@ export function applyResult(
   }
 
   applyTaskKillResult(troop, party, task);
-  applyWantedResult(troop, party, task, temp);
+  const wantedReward = applyWantedResult(troop, party, task, temp);
 
-  return { reward, leveledUp };
+  return { reward, leveledUp, wantedReward };
 }
 
 export function applyTaskKillResult(
@@ -101,19 +102,20 @@ export function applyWantedResult(
   party: Game_Party,
   task?: Game_Task,
   temp?: Game_Temp,
-): boolean {
+): RewardResult | null {
   if (!task || task.wantedPlace <= 0) {
-    return false;
+    return null;
   }
   const target = troop.enemies.find((enemy) => enemy.id === 198 && enemy.dead);
   if (!target) {
-    return false;
+    return null;
   }
   const actor = party.actors[0];
   if (!actor) {
-    return false;
+    return null;
   }
+  const reward = task.giveWantedReward();
   actor.badmanKill += 1;
   task.clearWanted(temp);
-  return true;
+  return reward;
 }

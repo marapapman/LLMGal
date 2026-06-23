@@ -2,7 +2,6 @@ import { Scene } from "./Scene";
 import type { Input } from "../rgss/Input";
 import type { Game_Actor } from "../data/Game_Actor";
 import type { Game_Party } from "../data/Game_Party";
-import type { RewardResult } from "../data/Game_Task";
 import {
 	RPG_Task,
 	type QuestTuple,
@@ -10,6 +9,7 @@ import {
 	type TaskTargetType,
 } from "../data/rpg/RPG_Task";
 import type { SceneRegistry } from "./scene-registry";
+import { formatRewardText } from "./reward-text";
 import type { ShopGoodTuple } from "../rgss/window/shop-data";
 import { Scene_Map } from "./Scene_Map";
 import { Scene_Study, type StudySkillSource } from "./Scene_Study";
@@ -541,24 +541,7 @@ export class Scene_Event extends Scene {
 		if (!task?.finishFlag) {
 			return GMUD_TEXT.gu_no_reward ?? "努力吧，干活儿去吧！";
 		}
-		return this._rewardText(task.taskReward());
-	}
-
-	private _rewardText(reward: RewardResult): string {
-		let text = GMUD_TEXT.reward_text ?? "你被奖励了：";
-		if (reward.showExp) {
-			text += GMUD_TEXT.reward_exp_text ?? " exp 点实战经验";
-		}
-		if (reward.showPot) {
-			text += GMUD_TEXT.reward_pot_text ?? " pot 点潜能";
-		}
-		if (reward.showMoney) {
-			text += GMUD_TEXT.reward_money_text ?? " money 金钱";
-		}
-		return text
-			.replace("exp", String(reward.exp))
-			.replace("pot", String(reward.pot))
-			.replace("money", String(reward.money));
+		return formatRewardText(task.taskReward());
 	}
 
 	private _arrestTalk(): string {

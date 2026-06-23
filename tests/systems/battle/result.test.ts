@@ -44,6 +44,7 @@ describe('battle result', () => {
 
     expect(party.gold).toBe(beforeGold + 100);
     expect(result.reward.exp).toBe(5000);
+    expect(result.wantedReward).toBeNull();
   });
 
   it('marks Ping Yizhi kill tasks as complete when the target is defeated', () => {
@@ -83,6 +84,7 @@ describe('battle result', () => {
     const task = new Game_Task(actor, party);
     const temp = new Game_Temp();
     task.wantedPlace = 3;
+    task.wantedReward = 80;
     temp.badmanPlace = 3;
     temp.badMan = { id: 0, name: '赵梅', x: 2, y: 3, pages: [] };
 
@@ -93,8 +95,19 @@ describe('battle result', () => {
     const troop = new Game_Troop();
     troop.enemies = [enemy];
 
-    expect(applyWantedResult(troop, party, task, temp)).toBe(true);
+    const reward = applyWantedResult(troop, party, task, temp);
+
+    expect(reward).toEqual({
+      exp: 80,
+      pot: 20,
+      money: 0,
+      showExp: true,
+      showPot: true,
+      showMoney: false,
+    });
     expect(actor.badmanKill).toBe(1);
+    expect(actor.exp).toBe(80);
+    expect(actor.pot).toBe(20);
     expect(task.wantedPlace).toBe(0);
     expect(temp.badmanPlace).toBe(0);
     expect(temp.badMan).toBeNull();

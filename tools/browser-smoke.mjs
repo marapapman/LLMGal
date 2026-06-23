@@ -677,6 +677,8 @@ async function run() {
 			"Wanted badman battle did not use generated enemy data",
 		);
 		await screenshot(cdp, "17i-wanted-badman-battle");
+		const actorExpBeforeWantedReward = state.actorExp;
+		const actorPotBeforeWantedReward = state.pot;
 		await evaluate(
 			cdp,
 			`(() => {
@@ -689,6 +691,18 @@ async function run() {
 		await injectKeyWithTicks(cdp, "Enter", 1, 5);
 		state = await waitForStateWithTicks(cdp, async () => {
 			const next = await appState(cdp);
+			return next.sceneName === "Scene_Battle" &&
+				next.battlePhase === "reward" &&
+				String(next.helpText ?? "").includes("你被奖励了") &&
+				next.actorExp > actorExpBeforeWantedReward &&
+				next.pot > actorPotBeforeWantedReward
+				? next
+				: null;
+		}, "Wanted badman battle did not show the wanted reward text");
+		await screenshot(cdp, "17j-wanted-badman-reward");
+		await injectKeyWithTicks(cdp, "Enter", 1, 5);
+		state = await waitForStateWithTicks(cdp, async () => {
+			const next = await appState(cdp);
 			return next.sceneName === "Scene_Map" &&
 				next.taskWantedPlace === 0 &&
 				next.badmanPlace === 0 &&
@@ -697,7 +711,7 @@ async function run() {
 				? next
 				: null;
 		}, "Wanted badman battle did not clear the wanted task");
-		await screenshot(cdp, "17j-wanted-badman-complete");
+		await screenshot(cdp, "17k-wanted-badman-complete");
 
 		await evaluate(
 			cdp,
@@ -855,7 +869,7 @@ async function run() {
 				].filter(Boolean))];
 				if (actors.length === 0) throw new Error("game actor is not initialized");
 				for (const actor of actors) {
-					actor.pot = 0;
+					actor.gainPot(-actor.pot);
 					actor.gainPot(12);
 					actor.learnKungfu(11, 3, 4);
 				}

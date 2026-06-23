@@ -38,9 +38,10 @@
 | P27 | Scene_Event 平一指击杀任务与战斗回写 | ✅ 第一阶段完成 | 3868448 |
 | P28 | 三大任务超时奖励清零与 0 奖励文本 | ✅ 第一阶段完成 | edcc792 |
 | P29 | 捕快通缉犯任务生成与战斗清理 | ✅ 第一阶段完成 | ccf71fb |
-| P30 | 通缉犯动态地图事件与真实 198 战斗入口 | ✅ 第一阶段完成 | 本轮提交 |
+| P30 | 通缉犯动态地图事件与真实 198 战斗入口 | ✅ 第一阶段完成 | 6d56a06 |
+| P31 | 通缉犯奖励发放与战斗奖励 UI | ✅ 第一阶段完成 | 本轮提交 |
 
-验收现状：`npm test` 455/455 通过；`npm run build` 干净；`npm run export` 产出 96 data + 69 地图 + manifest；`npm run verify:browser-smoke -- <url>` 已在 dev server 与 production preview 各跑通（新游戏/创建/地图/商店购买/Scene_Event 交易/交谈/隐藏任务交换/中年妇人找物确认/顾炎武领奖/过期找物任务奖励清零/0 奖励文本/捕快发布通缉犯/通缉犯真实地图事件/198 号恶人战斗/击杀清理/平一指发击杀任务/目标 NPC 战斗/战斗结果回写/拜师/夫妻传授取消/菜单/装备/任务状态/武功潜能状态存档/继续）；当前 `package.json` 未配置覆盖率脚本，本轮未重跑 c8，最近一次记录为约 90.63% statements / 76.74% branches。
+验收现状：`npm test` 455/455 通过；`npm run build` 干净；`npm run export` 产出 96 data + 69 地图 + manifest；`npm run verify:browser-smoke -- <url>` 已在 dev server 与 production preview 各跑通（新游戏/创建/地图/商店购买/Scene_Event 交易/交谈/隐藏任务交换/中年妇人找物确认/顾炎武领奖/过期找物任务奖励清零/0 奖励文本/捕快发布通缉犯/通缉犯真实地图事件/198 号恶人战斗/通缉奖励 UI/击杀清理/平一指发击杀任务/目标 NPC 战斗/战斗结果回写/拜师/夫妻传授取消/菜单/装备/任务状态/武功潜能状态存档/继续）；当前 `package.json` 未配置覆盖率脚本，本轮未重跑 c8，最近一次记录为约 90.63% statements / 76.74% branches。
 
 ---
 
@@ -982,7 +983,34 @@ project-scaffold (无依赖，最先)
 
 **后续范围**：
 
-- [ ] 捕快领奖 UI 接入 `giveWantedReward()`，覆盖击杀恶人后的领奖流程
+- [x] 捕快领奖 UI 接入 `giveWantedReward()`，覆盖击杀恶人后的领奖流程
+- [ ] 坛任务/铸剑挑战奖励分支与战斗结算继续补齐
+
+---
+
+# P31：通缉犯奖励发放与战斗奖励 UI ✅
+
+参考：`RMXP-Hero/Script/099 - Scene_Battle 4.rb#update_phase5_reward` 与 `028 - Game_Task.rb#give_wanted_reward`。
+
+**已实现**：
+
+- [x] `systems/battle/result` 在击杀 198 号恶人时调用 `Game_Task.giveWantedReward()`，实际发放 `wantedReward` 经验与 `wantedReward / 4` 潜能
+- [x] `BattleResult` 返回 `wantedReward`，`Scene_Battle` 在通缉犯胜利后进入 `reward` 阶段，显示奖励文本，确认后再回地图
+- [x] 新增 `src/scenes/reward-text.ts` 复用 `$data_text.reward_text` / `reward_exp_text` / `reward_pot_text` / `reward_money_text`，顾炎武领奖与通缉奖励共用同一套文本格式
+- [x] 奖励阶段隐藏战斗状态窗口，避免奖励文本与 HP/SP 状态重叠
+- [x] 浏览器 smoke 断言通缉奖励 UI 出现，并验证经验/潜能增加、读档后既有潜能状态仍可稳定恢复
+
+**验收**：
+
+- [x] `npm test -- battle/result Scene_Battle Scene_Event` 通过（35/35）
+- [x] `npm run build` 通过
+- [x] `npm test` 通过（455/455）
+- [x] `npm run verify:browser-smoke -- http://127.0.0.1:5173/` 通过，输出 `/tmp/llmgal-browser-smoke-dev-p31-r3`
+- [x] `npm run verify:browser-smoke -- http://127.0.0.1:4173/` 通过，输出 `/tmp/llmgal-browser-smoke-preview-p31-r2`
+- [x] 人工查看 `/tmp/llmgal-browser-smoke-preview-p31-r2/17j-wanted-badman-reward.png`，确认显示 `你被奖励了： ... 点实战经验 ... 点潜能` 且无状态窗口重叠
+
+**后续范围**：
+
 - [ ] 坛任务/铸剑挑战奖励分支与战斗结算继续补齐
 
 ---
@@ -1022,6 +1050,7 @@ project-scaffold (无依赖，最先)
 - [x] 三大任务超时奖励清零与 0 奖励文本
 - [x] 捕快通缉犯任务生成与战斗清理第一阶段
 - [x] 通缉犯动态地图事件与真实 198 战斗入口
-- [ ] 任务系统后续（捕快领奖 UI、坛任务/铸剑奖励 UI）
+- [x] 通缉犯奖励发放与战斗奖励 UI
+- [ ] 任务系统后续（坛任务/铸剑奖励 UI）
 - [ ] 武功/学艺后续（Scene_Event 夫妻联机完整协议、技能装备/战斗联动、学艺地图背景/帧率对齐）
 - [ ] 覆盖率继续补强（优先：Game_Character 剩余移动路线分支、Game_Event、Scene_Skill、Scene_Item）

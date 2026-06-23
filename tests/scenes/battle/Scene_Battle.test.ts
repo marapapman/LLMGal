@@ -91,7 +91,7 @@ describe('Scene_Battle', () => {
     const scene = new Scene_Battle(graphics, input, registry, 198);
 
     registry.$scene = scene;
-    scene.start();
+    registry.tick();
 
     expect(scene.troop.enemies).toHaveLength(1);
     expect(scene.troop.enemies[0].id).toBe(198);
@@ -103,6 +103,17 @@ describe('Scene_Battle', () => {
     scene.update();
     scene.update();
     scene.update();
+    scene.update();
+    input.injectKeyUp('Enter');
+    input.update();
+    registry.tick();
+
+    expect(registry.$scene).toBe(scene);
+    expect(scene.phase).toBe('reward');
+    expect(scene.helpWindow?.text).toContain('你被奖励了');
+
+    input.injectKeyDown('Enter');
+    input.update();
     scene.update();
     input.injectKeyUp('Enter');
     input.update();

@@ -8,6 +8,7 @@ import type { Game_Battler } from '../../data/battle/Game_Battler';
 import { executeAction, type ActionKind } from '../../systems/battle/actions';
 import { selectAction } from '../../systems/battle/ai';
 import { StateManager } from '../../systems/battle/states';
+import { WindowHelp } from '../../rgss/window/WindowHelp';
 import { Window_BattleCommand } from './Window_BattleCommand';
 import { Window_BattleStatus } from './Window_BattleStatus';
 import { Spriteset_Battle } from './Spriteset_Battle';
@@ -17,6 +18,7 @@ import { Scene_Map } from '../Scene_Map';
 import { $game_map, $game_party, $game_player, $game_task, $game_temp } from '../../shell/globals';
 import { RPG_Enemy } from '../../data/rpg/RPG_Enemy';
 import { applyResult } from '../../systems/battle/result';
+import { formatRewardText } from '../reward-text';
 import troopsJson from '../../../public/data/Troops.json';
 import enemiesJson from '../../../public/data/Enemies.json';
 
@@ -26,6 +28,7 @@ type BattlePhase =
   | 'execute'
   | 'turn_end'
   | 'victory'
+  | 'reward'
   | 'defeat'
   | 'escape';
 
@@ -41,6 +44,7 @@ export class Scene_Battle extends Scene {
   private _phase: BattlePhase = 'start';
   private _commandWindow?: Window_BattleCommand;
   private _statusWindow?: Window_BattleStatus;
+  private _resultWindow?: WindowHelp;
   private _spriteset?: Spriteset_Battle;
   private _turnCount = 0;
   private _pendingActions: Array<{
@@ -72,6 +76,10 @@ export class Scene_Battle extends Scene {
 
   get troop(): Game_Troop {
     return this._troop;
+  }
+
+  get helpWindow(): WindowHelp | undefined {
+    return this._resultWindow;
   }
 
   start(): void {
@@ -107,9 +115,12 @@ export class Scene_Battle extends Scene {
       160,
       160,
     );
+    this._resultWindow = new WindowHelp(0, 0, 640, 64);
+    this._resultWindow.visible = false;
     if (this.phaserScene) {
       this._statusWindow.bindScene(this.phaserScene);
       this._commandWindow.bindScene(this.phaserScene);
+      this._resultWindow.bindScene(this.phaserScene);
     }
     this._phase = 'input';
   }
@@ -132,6 +143,9 @@ export class Scene_Battle extends Scene {
       case 'victory':
         this._startVictory();
         break;
+      case 'reward':
+        this._updateReward();
+        break;
       case 'defeat':
         this._startDefeat();
         break;
@@ -146,6 +160,7 @@ export class Scene_Battle extends Scene {
   dispose(): void {
     this._commandWindow?.dispose();
     this._statusWindow?.dispose();
+    this._resultWindow?.dispose();
   }
 
   private _updateInput(): void {
@@ -251,7 +266,30 @@ export class Scene_Battle extends Scene {
   }
 
   private _startVictory(): void {
-    applyResult(this._troop, $game_party, $game_task, $game_temp);
+    const result = applyResult(this._troop, $game_party, $game_task, $game_temp);
+    if (result.wantedReward != null) {
+      this._commandWindow?.dispose();
+      this._commandWindow = undefined;
+      if (this._statusWindow) {
+        this._statusWindow.visible = false;
+      }
+      this._resultWindow?.set_text(formatRewardText(result.wantedReward));
+      if (this._resultWindow) {
+        this._resultWindow.visible = true;
+      }
+      this._phase = 'reward';
+      return;
+    }
+    this._returnToMap();
+  }
+
+  private _updateReward(): void {
+    if (this._input.trigger('C') || this._input.trigger('B')) {
+      this._returnToMap();
+    }
+  }
+
+  private _returnToMap(): void {
     this._registry.$scene = new Scene_Map(
       this._graphics,
       $game_map.mapId,
@@ -267,13 +305,6 @@ export class Scene_Battle extends Scene {
   }
 
   private _startEscape(): void {
-    this._registry.$scene = new Scene_Map(
-      this._graphics,
-      $game_map.mapId,
-      $game_player.x,
-      $game_player.y,
-      this.scene,
-      this._registry,
-    );
+    this._returnToMap();
   }
 }
