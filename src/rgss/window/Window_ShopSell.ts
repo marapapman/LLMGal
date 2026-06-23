@@ -1,4 +1,5 @@
-import type { Game_Party } from "../../data/Game_Party";
+import type { Game_Party, InventorySlot } from "../../data/Game_Party";
+import type { Game_Actor } from "../../data/Game_Actor";
 import { WindowSelectable } from "./WindowSelectable";
 import {
 	shopEntryFromInventory,
@@ -7,6 +8,7 @@ import {
 
 export class Window_ShopSell extends WindowSelectable {
 	private readonly _party: Game_Party;
+	private readonly _actor?: Game_Actor;
 	private readonly _entries: ShopEntry[];
 	private readonly _onSelect?: (entry: ShopEntry | null) => void;
 
@@ -16,10 +18,12 @@ export class Window_ShopSell extends WindowSelectable {
 		width: number,
 		height: number,
 		party: Game_Party,
+		actor?: Game_Actor,
 		onSelect?: (entry: ShopEntry | null) => void,
 	) {
 		super(x, y, width, height, 0, 32);
 		this._party = party;
+		this._actor = actor;
 		this._entries = this._buildEntries();
 		this._onSelect = onSelect;
 		this.item_max = this._entries.length;
@@ -76,8 +80,17 @@ export class Window_ShopSell extends WindowSelectable {
 	private _buildEntries(): ShopEntry[] {
 		return this._party
 			.inventory()
-			.map((slot) => shopEntryFromInventory(slot))
+			.map((slot) => this._shopEntryFromSellSlot(slot))
 			.filter((entry): entry is ShopEntry => entry != null);
+	}
+
+	private _shopEntryFromSellSlot(slot: InventorySlot): ShopEntry | null {
+		const entry = shopEntryFromInventory(slot);
+		if (entry == null || entry.type === "item" || !this._actor?.isEquipped(entry.id)) {
+			return entry;
+		}
+		const sellableCount = entry.count - 1;
+		return sellableCount > 0 ? { ...entry, count: sellableCount } : null;
 	}
 
 	private _notifySelect(): void {

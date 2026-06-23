@@ -110,6 +110,35 @@ describe("Scene_Shop", () => {
 		expect(registry.$scene).toBeInstanceOf(Scene_Map);
 	});
 
+	it("filters unsellable inventory and equipped gear from pawn sell list", () => {
+		$game_party.addActor(1);
+		const actor = $game_party.actors[0];
+		if (!actor) throw new Error("actor 1 not found");
+		actor.equipByType("weapon", { id: 1, name: "菜刀" });
+		$game_party.gainItem(19, 1);
+		$game_party.gainWeapon(31, 1);
+		$game_party.gainArmor(33, 1);
+		$game_party.gainWeapon(1, 1);
+		$game_party.gainItem(1, 1);
+
+		const registry = new SceneRegistry(new Graphics(), $input);
+		const shop = new Scene_Shop($input, registry, $game_party, []);
+		registry.$scene = shop;
+		registry.tick();
+
+		expect(shop.sellWindow?.entries.map((entry) => entry.name)).toEqual(["烤鸡腿"]);
+
+		tap("Enter", registry);
+
+		expect($game_party.gold).toBe(21);
+		expect($game_party.itemNumber(1)).toBe(0);
+		expect($game_party.itemNumber(19)).toBe(1);
+		expect($game_party.weaponNumber(1)).toBe(1);
+		expect($game_party.weaponNumber(31)).toBe(1);
+		expect($game_party.armorNumber(33)).toBe(1);
+		expect(registry.$scene).toBeInstanceOf(Scene_Map);
+	});
+
 	it("keeps an empty sell shop open without changing inventory", () => {
 		const registry = new SceneRegistry(new Graphics(), $input);
 		const shop = new Scene_Shop($input, registry, $game_party, []);

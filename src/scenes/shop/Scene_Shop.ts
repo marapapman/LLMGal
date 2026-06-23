@@ -81,6 +81,7 @@ export class Scene_Shop extends Scene {
 				360,
 				256,
 				this._party,
+				this._party.actors[0],
 				(entry) => this._updateHelp(entry),
 			);
 		}

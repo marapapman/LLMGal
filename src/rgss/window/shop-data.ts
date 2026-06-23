@@ -2,6 +2,9 @@ import type { InventorySlot } from "../../data/Game_Party";
 import itemsJson from "../../../public/data/Items.json";
 import weaponsJson from "../../../public/data/Weapons.json";
 import armorsJson from "../../../public/data/Armors.json";
+import gmudItemsJson from "../../../public/data/GmudItem.json";
+import gmudWeaponsJson from "../../../public/data/GmudWeapon.json";
+import gmudArmorsJson from "../../../public/data/GmudArmor.json";
 
 export type ShopItemType = "item" | "weapon" | "armor";
 export type ShopGoodTuple = readonly unknown[];
@@ -20,6 +23,7 @@ interface ShopData {
 	name?: string;
 	description?: string;
 	price?: number;
+	can_sell?: boolean;
 }
 
 export function shopTypeFromCode(code: number): ShopItemType | null {
@@ -56,6 +60,9 @@ export function shopEntryFromGood(good: ShopGoodTuple): ShopEntry | null {
 }
 
 export function shopEntryFromInventory(slot: InventorySlot): ShopEntry | null {
+	if (!canSell(slot.type, slot.id)) {
+		return null;
+	}
 	return shopEntry(slot.type, slot.id, slot.count, true);
 }
 
@@ -88,5 +95,21 @@ function dataFor(type: ShopItemType, id: number): ShopData | undefined {
 			return weaponsJson[id] as ShopData | undefined;
 		case "armor":
 			return armorsJson[id] as ShopData | undefined;
+	}
+}
+
+function canSell(type: ShopItemType, id: number): boolean {
+	const data = gmudDataFor(type, id);
+	return data?.can_sell !== false;
+}
+
+function gmudDataFor(type: ShopItemType, id: number): ShopData | undefined {
+	switch (type) {
+		case "item":
+			return gmudItemsJson[id] as ShopData | undefined;
+		case "weapon":
+			return gmudWeaponsJson[id] as ShopData | undefined;
+		case "armor":
+			return gmudArmorsJson[id] as ShopData | undefined;
 	}
 }

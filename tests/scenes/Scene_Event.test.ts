@@ -1169,6 +1169,33 @@ describe("Scene_Event", () => {
 		expect(shop.buyWindow?.selectedGood?.id).toBe(7);
 	});
 
+	it("does not open a pawn shop when the actor has no sellable inventory", () => {
+		const actor = $game_actors.get(1);
+		if (!actor) throw new Error("actor 1 not found");
+		$game_party.addActor(1);
+		$game_party.gainItem(19, 1);
+
+		const registry = new SceneRegistry(new Graphics(), $input);
+		const scene = new Scene_Event({
+			npcId: 11,
+			input: $input,
+			registry,
+			actor,
+			party: $game_party,
+		});
+		registry.$scene = scene;
+		registry.tick();
+
+		expect(scene.npcMenu.get_command_name(3)).toBe("交易");
+		scene.npcMenu.index = 3;
+
+		tap(registry);
+
+		expect(registry.$scene).toBe(scene);
+		expect(helpText(scene)).toContain("没有可卖的物品");
+		expect($game_party.itemNumber(19)).toBe(1);
+	});
+
 	it("shows NPC status from the inspect command", () => {
 		const actor = $game_actors.get(1);
 		if (!actor) throw new Error("actor 1 not found");

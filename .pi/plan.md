@@ -662,7 +662,8 @@ project-scaffold (无依赖，最先)
 - [x] `Scene_Event` NPC 菜单选择“交易”时动态切入 `Scene_Shop`
 - [x] 商品列表读取 `Enemies.json.sell_item`，归一化为现有商店 goods tuple
 - [x] 保持商店场景现有买入/卖出逻辑，不新增静态场景循环依赖
-- [x] 无商品商人可落入现有 sell-mode 商店行为，后续再按 Ruby 的 `actor.sell_list` 精细化
+- [x] 无商品商人按 Ruby `actor.sell_list` 等价规则进入当铺卖出模式
+- [x] 当铺卖出列表按 Gmud `can_sell` 过滤，并跳过已装备武器/防具
 
 **验收**：
 
@@ -675,7 +676,7 @@ project-scaffold (无依赖，最先)
 
 **后续范围**：
 
-- [ ] 按 Ruby `actor.sell_list` 精细化当铺/卖出限制
+- [x] 按 Ruby `actor.sell_list` 精细化当铺/卖出限制
 - [ ] 交易菜单接入真实地图 NPC 交互 smoke
 
 ---

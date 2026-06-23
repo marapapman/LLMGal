@@ -10,7 +10,7 @@ import {
 } from "../data/rpg/RPG_Task";
 import type { SceneRegistry } from "./scene-registry";
 import { formatRewardText } from "./reward-text";
-import type { ShopGoodTuple } from "../rgss/window/shop-data";
+import { shopEntryFromInventory, type ShopGoodTuple } from "../rgss/window/shop-data";
 import { Scene_Map } from "./Scene_Map";
 import { Scene_Study, type StudySkillSource } from "./Scene_Study";
 import { splitHelpText } from "./help-text";
@@ -2169,6 +2169,10 @@ export class Scene_Event extends Scene {
 			return;
 		}
 		const goods = this._normalizeShopGoods(this._enemyData()?.sell_item);
+		if (goods.length === 0 && !this._hasSellableInventory(party)) {
+			this._helpWindow?.set_text("没有可卖的物品");
+			return;
+		}
 		void import("./shop/Scene_Shop").then((module) => {
 			if (registry.$scene === this) {
 				registry.$scene = new module.Scene_Shop(
@@ -2179,6 +2183,20 @@ export class Scene_Event extends Scene {
 					this.phaserScene,
 				);
 			}
+		});
+	}
+
+	private _hasSellableInventory(party: Game_Party): boolean {
+		const actor = party.actors[0];
+		return party.inventory().some((slot) => {
+			const entry = shopEntryFromInventory(slot);
+			if (entry == null) {
+				return false;
+			}
+			if (entry.type === "item" || !actor?.isEquipped(entry.id)) {
+				return true;
+			}
+			return entry.count > 1;
 		});
 	}
 
