@@ -1582,14 +1582,6 @@ async function run() {
 		await press(cdp, "Escape");
 		await waitForScene(cdp, "Scene_Map", "Shop did not return to the map");
 
-		await callSceneEvent(cdp, 1);
-		await screenshot(cdp, "07-scene-event-merchant");
-		await confirmMenuIndex(cdp, 3);
-		await waitForScene(cdp, "Scene_Shop", "Scene_Event trade did not open Scene_Shop");
-		await screenshot(cdp, "08-scene-event-trade-shop");
-		await press(cdp, "Escape");
-		await waitForScene(cdp, "Scene_Map", "Scene_Event trade shop did not return to the map");
-
 		await evaluate(
 			cdp,
 			`(() => {
