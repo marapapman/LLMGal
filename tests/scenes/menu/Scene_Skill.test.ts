@@ -14,11 +14,9 @@ import { Game_Map } from '../../../src/data/map/Game_Map';
 import { Game_Player } from '../../../src/data/map/Game_Player';
 import { SceneRegistry } from '../../../src/scenes/scene-registry';
 import { Scene_Skill } from '../../../src/scenes/menu/Scene_Skill';
-import skillsJson from '../../../public/data/Skills.json';
 import {
   $game_actors,
   $game_party,
-  $input,
   setGameSwitches,
   setGameVariables,
   setGameSelfSwitches,
@@ -31,6 +29,13 @@ import {
   setGamePlayer,
   setInput,
 } from '../../../src/shell/globals';
+
+function tap(scene: Scene_Skill, input: Input, code = 'Enter'): void {
+  input.injectKeyDown(code);
+  scene.update();
+  input.injectKeyUp(code);
+  scene.update();
+}
 
 function resetGlobals(customActors?: ActorData[]): void {
   setGameSwitches(new Game_Switches());
@@ -53,9 +58,7 @@ describe('Scene_Skill', () => {
     resetGlobals();
   });
 
-  it('displays actor skills and spends SP when a skill is used', () => {
-    const skillData = skillsJson[1] as NonNullable<typeof skillsJson[1]>;
-
+  it('displays kungfu categories and equips a selected kungfu', () => {
     resetGlobals([
       null as unknown as ActorData,
       {
@@ -71,30 +74,32 @@ describe('Scene_Skill', () => {
           [0, 0, 0, 0, 0, 0],
           [100, 500, 10, 5, 5, 5],
         ],
-        skills: [1],
       } as ActorData,
     ]);
 
     const actor = $game_actors.get(1);
     if (!actor) throw new Error('actor 1 not found');
     $game_party.addActor(1);
-    actor.sp = skillData.sp_cost * 2;
+    actor.learnKungfu(12, 3, 4);
 
     const input = new Input();
     const registry = new SceneRegistry(new Graphics(), input);
     const scene = new Scene_Skill(input, registry, $game_party, $game_actors);
     scene.start();
 
-    expect(scene.skillWindow.entries.length).toBeGreaterThan(0);
-    expect(scene.skillWindow.entries[0]?.name).toBe(skillData.name);
+    expect(scene.categoryWindow.active).toBe(true);
+    expect(scene.categoryWindow.get_command_name(0)).toBe('拳脚');
+    expect(scene.skillWindow.entries[0]?.id).toBe(12);
 
-    const beforeSp = actor.sp;
+    tap(scene, input);
+    expect(scene.categoryWindow.active).toBe(false);
+    expect(scene.skillWindow.active).toBe(true);
+    expect(scene.helpWindow.visible).toBe(true);
 
-    input.injectKeyDown('Enter');
-    scene.update();
-    registry.tick();
-
-    expect(actor.sp).toBe(beforeSp - skillData.sp_cost);
+    tap(scene, input);
+    expect(actor.kungfuList.find((entry) => entry.id === 12)?.equipped).toBe(true);
+    expect(scene.categoryWindow.active).toBe(true);
+    expect(scene.skillWindow.active).toBe(false);
   });
 
   it('returns to Scene_Menu when B is pressed', () => {
@@ -118,11 +123,46 @@ describe('Scene_Skill', () => {
     const scene = new Scene_Skill(input, registry, $game_party, $game_actors);
     scene.start();
 
-    $input.clear();
     input.injectKeyDown('Escape');
     scene.update();
     registry.tick();
 
     expect(registry.$scene?.sceneName).toBe('Scene_Menu');
+  });
+
+  it('returns from the kungfu list to the category window with B', () => {
+    resetGlobals([
+      null as unknown as ActorData,
+      {
+        id: 1,
+        name: 'Hero',
+        character_name: 'MainChar_Boy',
+        class_id: 1,
+        initial_level: 1,
+        parameters: [
+          [0, 0, 0, 0, 0, 0],
+          [100, 100, 10, 5, 5, 5],
+        ],
+      } as ActorData,
+    ]);
+
+    const actor = $game_actors.get(1);
+    if (!actor) throw new Error('actor 1 not found');
+    $game_party.addActor(1);
+    actor.learnKungfu(12, 3, 4);
+
+    const input = new Input();
+    const registry = new SceneRegistry(new Graphics(), input);
+    const scene = new Scene_Skill(input, registry, $game_party, $game_actors);
+    scene.start();
+
+    tap(scene, input);
+    expect(scene.skillWindow.active).toBe(true);
+
+    tap(scene, input, 'Escape');
+
+    expect(scene.categoryWindow.active).toBe(true);
+    expect(scene.skillWindow.active).toBe(false);
+    expect(scene.helpWindow.visible).toBe(false);
   });
 });

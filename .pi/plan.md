@@ -56,9 +56,10 @@
 | P45 | Scene_Event 非 NPC 桃花源首次发现与山大王 | ✅ 第一阶段完成 | 9e6438c |
 | P46 | Scene_Event 非 NPC 铸剑命名输入 | ✅ 第一阶段完成 | f219282 |
 | P47 | Scene_Event 非 NPC 游戏厅小游戏 | ✅ 第一阶段完成 | 1fdf8ea |
-| P48 | Scene_Event 夫妻 kf_list 接受协议 | ✅ 第一阶段完成 | 本轮提交 |
+| P48 | Scene_Event 夫妻 kf_list 接受协议 | ✅ 第一阶段完成 | c7de1d4 |
+| P49 | Scene_Skill 武功分类与装备 | ✅ 第一阶段完成 | 本轮提交 |
 
-验收现状：`npm test` 500/500 通过；`npm run build` 干净；`npm run export` 产出 96 data + 69 地图 + manifest；`npm run verify:browser-smoke -- <url>` 已在 dev server 与 production preview 各跑通（新游戏/创建/地图/非 NPC 拾取物品/拾取武器/拾取防具/喝水/游戏厅确认与放弃/游戏厅跳舞毯得分/游戏厅投铅球得分/钓鱼/义工/告示牌/喝酒/坛地图跳转/BOSS 对话与 196 号战斗/上吊二次确认取消/桃花源小屋传送/桃花源已有房屋返回/桃花源首次发现与山大王/铸剑首次类别选择/铸剑重铸确认/铸剑命名输入/商店购买/Scene_Event 交易/交谈/隐藏任务交换/中年妇人找物确认/顾炎武领奖/过期找物任务奖励清零/0 奖励文本/捕快发布通缉犯/通缉犯真实地图事件/198 号恶人战斗/通缉奖励 UI/击杀清理/坛主单敌战斗/坛奖励 UI/干匠铸剑挑战入口/四段墨邪挑战/通关传送铸剑谷/平一指发击杀任务/目标 NPC 战斗/战斗结果回写/拜师/夫妻传授取消/夫妻接受 kf_list 成功/菜单/装备/状态页任务摘要/任务状态/武功潜能与铸剑挑战状态存档/继续）；当前 `package.json` 未配置覆盖率脚本，本轮未重跑 c8，最近一次记录为约 90.63% statements / 76.74% branches。
+验收现状：`npm test` 502/502 通过；`npm run build` 干净；`npm run export` 产出 96 data + 69 地图 + manifest；`npm run verify:browser-smoke -- <url>` 已在 dev server 与 production preview 各跑通（新游戏/创建/地图/非 NPC 拾取物品/拾取武器/拾取防具/喝水/游戏厅确认与放弃/游戏厅跳舞毯得分/游戏厅投铅球得分/钓鱼/义工/告示牌/喝酒/坛地图跳转/BOSS 对话与 196 号战斗/上吊二次确认取消/桃花源小屋传送/桃花源已有房屋返回/桃花源首次发现与山大王/铸剑首次类别选择/铸剑重铸确认/铸剑命名输入/商店购买/Scene_Event 交易/交谈/隐藏任务交换/中年妇人找物确认/顾炎武领奖/过期找物任务奖励清零/0 奖励文本/捕快发布通缉犯/通缉犯真实地图事件/198 号恶人战斗/通缉奖励 UI/击杀清理/坛主单敌战斗/坛奖励 UI/干匠铸剑挑战入口/四段墨邪挑战/通关传送铸剑谷/平一指发击杀任务/目标 NPC 战斗/战斗结果回写/拜师/夫妻传授取消/夫妻接受 kf_list 成功/武功分类装备/菜单/装备/状态页任务摘要/任务状态/武功潜能与铸剑挑战状态存档/继续）；当前 `package.json` 未配置覆盖率脚本，本轮未重跑 c8，最近一次记录为约 90.63% statements / 76.74% branches。
 
 ---
 
@@ -1437,6 +1438,30 @@ project-scaffold (无依赖，最先)
 
 ---
 
+# P49：Scene_Skill 武功分类与装备 ✅
+
+参考：`RMXP-Hero/Script/089 - Scene_Skill.rb`、`053 - Window_Skill.rb`、`GmudSystem.skill_menu/levels`。
+
+**已实现**：
+
+- [x] `Window_Skill` 从 RPG skill 列表改为读取 `actor.kungfuList`，按 Ruby 分类过滤拳脚/兵刃/轻功/内功/招架/法术/知识
+- [x] 武功条目显示名称、等级、装备标记，并在帮助栏显示 Ruby 等级描述与 `level/points`
+- [x] `Scene_Skill` 增加左侧分类窗口与右侧武功窗口；Enter 从分类进入列表，B 从列表回分类，B 从分类回菜单
+- [x] 列表中 Enter 可装备/卸下非基础、非知识武功；同分类内只保留一个 `equipped`
+- [x] 浏览器 smoke 覆盖菜单进入武功页、拳脚分类显示八卦游身掌、进入列表、装备并显示 `[E]`
+
+**验收**：
+
+- [x] `npm test -- WindowSkill Scene_Skill` 通过（6/6）
+- [x] `npm run build` 通过
+- [x] `npm test` 通过（502/502）
+- [x] `git diff --check` 通过
+- [x] `npm run verify:browser-smoke -- http://127.0.0.1:5173/` 通过，输出 `/tmp/llmgal-browser-smoke-dev-p49-skill-kungfu-menu`
+- [x] `npm run verify:browser-smoke -- http://127.0.0.1:4173/` 通过，输出 `/tmp/llmgal-browser-smoke-preview-p49-skill-kungfu-menu`
+- [x] 人工查看 `/tmp/llmgal-browser-smoke-dev-p49-skill-kungfu-menu/23a-skill-category.png`、`23b-skill-list.png`、`23c-skill-equipped.png`，确认分类、列表帮助栏和装备标记显示正常
+
+---
+
 # 待办与遗留
 
 - [x] 同步 P5 提交
@@ -1455,6 +1480,7 @@ project-scaffold (无依赖，最先)
 - [x] 秘籍学艺入口（GmudItem skill_list + Scene_Item → Scene_Study）
 - [x] 秘籍门派限制（运行态 class/gender + 读书入逍遥）
 - [x] 夫妻传授学艺入口（actor couple_kf_list + studyType=2）
+- [x] Scene_Skill 武功分类与装备第一阶段
 - [x] 菜花宝典确认分支（男性二次确认 + gender=2）
 - [x] Scene_Event 请教入口（NPC/夫妻菜单 → Scene_Study）
 - [x] Scene_Event 脚本入口（Interpreter → Game_Temp → Scene_Map → Scene_Event）
@@ -1489,5 +1515,5 @@ project-scaffold (无依赖，最先)
 - [x] Scene_Event 非 NPC 桃花源首次发现/山大王第一阶段
 - [x] Scene_Event 非 NPC 铸剑命名输入第一阶段
 - [x] Scene_Event 非 NPC 游戏厅小游戏第一阶段
-- [ ] 武功/学艺后续（Scene_Event 夫妻 CRC/真实联机、技能装备/战斗联动、学艺地图背景/帧率对齐）
+- [ ] 武功/学艺后续（Scene_Event 夫妻 CRC/真实联机、技能装备/战斗公式联动、学艺地图背景/帧率对齐）
 - [ ] 覆盖率继续补强（优先：Game_Character 剩余移动路线分支、Game_Event、Scene_Skill、Scene_Item）

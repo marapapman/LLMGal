@@ -253,6 +253,8 @@ async function appState(cdp) {
 				actorDance: actor?.dance ?? null,
 				actorBall: actor?.ball ?? null,
 				coupleKungfuList: actor?.coupleKungfuList?.map?.((entry) => [...entry]) ?? [],
+				kungfuList: actor?.kungfuList?.map?.((entry) => ({ ...entry })) ?? [],
+				kungfu12Equipped: actor?.kungfuList?.find?.((entry) => entry.id === 12)?.equipped ?? false,
 				teacherId: actor?.teacherId ?? null,
 				classId: actor?.classId ?? null,
 				kungfu11Level: actor?.getKungfuLevel?.(11) ?? null,
@@ -273,6 +275,16 @@ async function appState(cdp) {
 				statusText: scene?.statusWindow?.contents?.textOps
 					?.map?.((op) => op.text)
 					?.join?.("\\n") ?? null,
+				skillCategoryActive: scene?.categoryWindow?.active ?? null,
+				skillCategoryIndex: scene?.categoryWindow?.index ?? null,
+				skillWindowActive: scene?.skillWindow?.active ?? null,
+				skillEntries: scene?.skillWindow?.entries?.map?.((entry) => ({
+					id: entry.id,
+					name: entry.name,
+					level: entry.level,
+					points: entry.points,
+					equipped: entry.equipped,
+				})) ?? [],
 				battlePhase: scene?.phase ?? null,
 				miniGameScore: scene?.score ?? null,
 				miniGameDirection: scene?.currentDirection ?? null,
@@ -1993,16 +2005,54 @@ async function run() {
 				globalThis.__game_party.loseArmor(3, 99);
 				globalThis.__game_party.gainWeapon(1, 1);
 				globalThis.__game_party.gainArmor(1, 1);
+				const actor = globalThis.__game_party?.actors?.[0] ?? globalThis.__game_actor;
+				if (!actor?.learnKungfu) throw new Error("game actor cannot learn kungfu");
+				actor.learnKungfu(12, 3, 4);
+				actor.setKungfuEquipped?.(12, false);
 				return true;
 			})()`,
 		);
 		state = await appState(cdp);
 		assert(state.weaponCount === 1, "Browser setup failed to add a weapon");
 		assert(state.armorCount === 1, "Browser setup failed to add armor");
+		assert(state.kungfuList.some((entry) => entry.id === 12), "Browser setup failed to add kungfu 12");
 
 		await press(cdp, "Escape");
 		await delay(400);
 		await screenshot(cdp, "23-menu");
+		await press(cdp, "ArrowDown");
+		await press(cdp, "Enter");
+		state = await waitFor(async () => {
+			const next = await appState(cdp);
+			return next.sceneName === "Scene_Skill" &&
+				next.skillCategoryActive === true &&
+				next.skillEntries.some((entry) => entry.id === 12 && entry.name.includes("八卦"))
+				? next
+				: null;
+		}, "Skill scene did not show kungfu category entries");
+		await screenshot(cdp, "23a-skill-category");
+		await press(cdp, "Enter");
+		state = await waitFor(async () => {
+			const next = await appState(cdp);
+			return next.sceneName === "Scene_Skill" &&
+				next.skillCategoryActive === false &&
+				next.skillWindowActive === true
+				? next
+				: null;
+		}, "Skill scene did not enter kungfu list");
+		await screenshot(cdp, "23b-skill-list");
+		await press(cdp, "Enter");
+		state = await waitFor(async () => {
+			const next = await appState(cdp);
+			return next.sceneName === "Scene_Skill" &&
+				next.skillCategoryActive === true &&
+				next.kungfu12Equipped === true
+				? next
+				: null;
+		}, "Skill scene did not equip selected kungfu");
+		await screenshot(cdp, "23c-skill-equipped");
+		await press(cdp, "Escape");
+		await waitForScene(cdp, "Scene_Menu", "Skill scene did not return to the menu");
 		await press(cdp, "ArrowDown");
 		await press(cdp, "ArrowDown");
 		await press(cdp, "Enter");
