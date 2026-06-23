@@ -9,6 +9,7 @@ export interface RPG_WeaponData {
 	agi_plus: number;
 	int_plus: number;
 	dex_plus: number;
+	type: number;
 }
 
 export class RPG_Weapon {
@@ -22,6 +23,7 @@ export class RPG_Weapon {
 	readonly agi_plus: number;
 	readonly int_plus: number;
 	readonly dex_plus: number;
+	readonly type: number;
 
 	constructor(data: Partial<RPG_WeaponData> & { id?: number; name?: string }) {
 		this.id = data.id ?? 0;
@@ -34,5 +36,6 @@ export class RPG_Weapon {
 		this.agi_plus = data.agi_plus ?? 0;
 		this.int_plus = data.int_plus ?? 0;
 		this.dex_plus = data.dex_plus ?? 0;
+		this.type = data.type ?? 0;
 	}
 }

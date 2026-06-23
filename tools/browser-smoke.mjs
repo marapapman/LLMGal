@@ -315,7 +315,14 @@ async function appState(cdp) {
 				armor3Count: party?.armorNumber?.(3) ?? 0,
 				armor31Count: party?.armorNumber?.(31) ?? 0,
 				equips: actor?.equips?.map((item) =>
-					item == null ? null : { id: item.id, name: item.name ?? "" },
+					item == null
+						? null
+						: {
+								id: item.id,
+								name: item.name ?? "",
+								atk: item.atk ?? null,
+								type: item.type ?? null,
+							},
 				) ?? [],
 				hasSave1: globalThis.localStorage?.getItem("rmxp_save_1") != null,
 			};
@@ -2061,9 +2068,44 @@ async function run() {
 		await press(cdp, "Enter");
 		state = await waitFor(async () => {
 			const next = await appState(cdp);
-			return next.equips[0]?.id === 1 ? next : null;
-		}, "Weapon was not equipped from the browser item scene");
+			return next.equips[0]?.id === 1 &&
+				next.equips[0]?.atk === 17 &&
+				next.equips[0]?.type === 1
+				? next
+				: null;
+		}, "Weapon was not equipped with its runtime weapon type from the browser item scene");
 		await screenshot(cdp, "25-equipped");
+		const weaponKungfuState = await evaluate(
+			cdp,
+			`(() => {
+				const actor = globalThis.__game_party?.actors?.[0] ?? globalThis.__game_actor;
+				if (!actor?.learnKungfu) throw new Error("game actor cannot learn weapon kungfu");
+				const weapon = actor.equips?.[0];
+				if (!weapon || weapon.id !== 1) throw new Error("weapon is not equipped");
+				actor.learnKungfu(4, 12);
+				actor.learnKungfu(18, 20);
+				actor.setKungfuEquipped?.(18, true);
+				const basicId = weapon.type + 3;
+				const effectiveLevel = Math.floor((actor.getKungfuLevel?.(basicId) ?? 0) / 2) +
+					(actor.getKungfuLevel?.(18) ?? 0);
+				return {
+					weaponType: weapon.type,
+					weaponAtk: weapon.atk,
+					basicId,
+					effectiveLevel,
+					actorAtk: actor.atk,
+					physicalAttackFloor: actor.atk + Math.floor(effectiveLevel / 2),
+				};
+			})()`,
+		);
+		assert(
+			weaponKungfuState.weaponType === 1 &&
+				weaponKungfuState.weaponAtk === 17 &&
+				weaponKungfuState.basicId === 4 &&
+				weaponKungfuState.effectiveLevel === 26 &&
+				weaponKungfuState.physicalAttackFloor === weaponKungfuState.actorAtk + 13,
+			"Browser weapon kungfu setup did not derive the expected knife kungfu attack state",
+		);
 
 		await evaluate(
 			cdp,

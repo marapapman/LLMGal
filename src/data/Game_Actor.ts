@@ -15,6 +15,7 @@ export interface EquipItem {
 	agi_plus?: number;
 	int_plus?: number;
 	dex_plus?: number;
+	type?: number;
 }
 
 export interface KungfuProgress {

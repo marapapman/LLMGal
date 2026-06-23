@@ -9,6 +9,7 @@ import { Scene_Study } from "../Scene_Study";
 import { Window_Item } from "../../rgss/window/Window_Item";
 import { WindowCommand } from "../../rgss/window/WindowCommand";
 import { WindowHelp } from "../../rgss/window/WindowHelp";
+import { weaponEquipData } from "@data/weapon-data";
 import itemsJson from "../../../public/data/Items.json";
 import gmudItemsJson from "../../../public/data/GmudItem.json";
 
@@ -311,7 +312,8 @@ export class Scene_Item extends Scene {
 		if (actor.isEquipped(id)) {
 			actor.equipByType(type, null);
 		} else {
-			const equipItem: EquipItem = { id, name };
+			const equipItem: EquipItem =
+				type === "weapon" ? (weaponEquipData(id) ?? { id, name }) : { id, name };
 			actor.equipByType(type, equipItem);
 		}
 		this._itemWindow?.refresh();

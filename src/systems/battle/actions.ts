@@ -4,6 +4,7 @@ import type { Game_Battler } from '../../data/battle/Game_Battler';
 import type { EquipItem, KungfuProgress } from '../../data/Game_Actor';
 import type { RPG_Item } from '../../data/rpg/RPG_Item';
 import type { RPG_Skill } from '../../data/rpg/RPG_Skill';
+import gmudKungfuJson from '../../../public/data/GmudKungfu.json';
 
 export type ActionKind = 'attack' | 'guard' | 'escape' | 'skill' | 'item';
 
@@ -29,7 +30,14 @@ interface KungfuCapableBattler extends Game_Battler {
 }
 
 const BASIC_HAND_KUNGFU_ID = 2;
-const HAND_KUNGFU_IDS = new Set([12, 13, 17, 23, 28, 32, 37, 42, 43, 44, 49, 57]);
+const SPECIAL_KUNGFU_ID_MIN = 12;
+const WEAPON_KUNGFU_TYPE_OFFSET = 3;
+
+interface KungfuData {
+  type?: number;
+}
+
+const GMUD_KUNGFU = gmudKungfuJson as readonly (KungfuData | null)[];
 
 export function executeAction(
   battler: Game_Battler,
@@ -107,7 +115,20 @@ function executeAttack(
 }
 
 export function physicalAttackValue(battler: Game_Battler): number {
-  return battler.atk + Math.floor(equippedHandKungfuLevel(battler) / 2);
+  return battler.atk + Math.floor(equippedAttackKungfuLevel(battler) / 2);
+}
+
+export function equippedAttackKungfuLevel(battler: Game_Battler): number {
+  const kungfuBattler = battler as KungfuCapableBattler;
+  const list = kungfuBattler.kungfuList;
+  if (!Array.isArray(list)) {
+    return 0;
+  }
+  const weapon = kungfuBattler.equips?.[0];
+  if (weapon == null) {
+    return effectiveHandKungfuLevel(list);
+  }
+  return effectiveWeaponKungfuLevel(list, weapon);
 }
 
 export function equippedHandKungfuLevel(battler: Game_Battler): number {
@@ -121,8 +142,46 @@ export function equippedHandKungfuLevel(battler: Game_Battler): number {
 
 function effectiveHandKungfuLevel(list: readonly KungfuProgress[]): number {
   const basicLevel = Math.floor(levelForKungfu(list, BASIC_HAND_KUNGFU_ID) / 2);
-  const equipped = list.find((entry) => entry.equipped && HAND_KUNGFU_IDS.has(entry.id));
+  const equipped = equippedSpecialKungfuOfType(list, BASIC_HAND_KUNGFU_ID);
   return basicLevel + (equipped?.level ?? 0);
+}
+
+function effectiveWeaponKungfuLevel(
+  list: readonly KungfuProgress[],
+  weapon: EquipItem,
+): number {
+  const weaponType = numericType(weapon.type);
+  if (weaponType == null) {
+    return 0;
+  }
+  const kungfuType = weaponType + WEAPON_KUNGFU_TYPE_OFFSET;
+  const basicLevel = Math.floor(levelForKungfu(list, kungfuType) / 2);
+  const equipped = equippedSpecialKungfuOfType(list, kungfuType);
+  return basicLevel + (equipped?.level ?? 0);
+}
+
+function equippedSpecialKungfuOfType(
+  list: readonly KungfuProgress[],
+  kungfuType: number,
+): KungfuProgress | undefined {
+  return list.find(
+    (entry) =>
+      entry.equipped &&
+      entry.id >= SPECIAL_KUNGFU_ID_MIN &&
+      kungfuTypeForId(entry.id) === kungfuType,
+  );
+}
+
+function kungfuTypeForId(kungfuId: number): number | null {
+  return numericType(GMUD_KUNGFU[kungfuId]?.type);
+}
+
+function numericType(value: unknown): number | null {
+  const number = Number(value);
+  if (!Number.isFinite(number) || number < 0) {
+    return null;
+  }
+  return Math.floor(number);
 }
 
 function levelForKungfu(

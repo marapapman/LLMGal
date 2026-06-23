@@ -58,9 +58,10 @@
 | P47 | Scene_Event 非 NPC 游戏厅小游戏 | ✅ 第一阶段完成 | 1fdf8ea |
 | P48 | Scene_Event 夫妻 kf_list 接受协议 | ✅ 第一阶段完成 | c7de1d4 |
 | P49 | Scene_Skill 武功分类与装备 | ✅ 第一阶段完成 | 84e34e8 |
-| P50 | 装备拳脚武功物理攻击加成 | ✅ 第一阶段完成 | 本轮提交 |
+| P50 | 装备拳脚武功物理攻击加成 | ✅ 第一阶段完成 | 8d46d11 |
+| P51 | 装备兵刃武功物理攻击加成 | ✅ 第一阶段完成 | 本轮提交 |
 
-验收现状：`npm test` 503/503 通过；`npm run build` 干净；`npm run export` 产出 96 data + 69 地图 + manifest；`npm run verify:browser-smoke -- <url>` 已在 dev server 与 production preview 各跑通（新游戏/创建/地图/非 NPC 拾取物品/拾取武器/拾取防具/喝水/游戏厅确认与放弃/游戏厅跳舞毯得分/游戏厅投铅球得分/钓鱼/义工/告示牌/喝酒/坛地图跳转/BOSS 对话与 196 号战斗/上吊二次确认取消/桃花源小屋传送/桃花源已有房屋返回/桃花源首次发现与山大王/铸剑首次类别选择/铸剑重铸确认/铸剑命名输入/商店购买/Scene_Event 交易/交谈/隐藏任务交换/中年妇人找物确认/顾炎武领奖/过期找物任务奖励清零/0 奖励文本/捕快发布通缉犯/通缉犯真实地图事件/198 号恶人战斗/通缉奖励 UI/击杀清理/坛主单敌战斗/坛奖励 UI/干匠铸剑挑战入口/四段墨邪挑战/通关传送铸剑谷/平一指发击杀任务/目标 NPC 战斗/战斗结果回写/拜师/夫妻传授取消/夫妻接受 kf_list 成功/武功分类装备/装备拳脚攻击加成/菜单/装备/状态页任务摘要/任务状态/武功潜能与铸剑挑战状态存档/继续）；当前 `package.json` 未配置覆盖率脚本，本轮未重跑 c8，最近一次记录为约 90.63% statements / 76.74% branches。
+验收现状：`npm test` 506/506 通过；`npm run build` 干净；`npm run export` 产出 96 data + 69 地图 + manifest；`npm run verify:browser-smoke -- <url>` 已在 dev server 与 production preview 各跑通（新游戏/创建/地图/非 NPC 拾取物品/拾取武器/拾取防具/喝水/游戏厅确认与放弃/游戏厅跳舞毯得分/游戏厅投铅球得分/钓鱼/义工/告示牌/喝酒/坛地图跳转/BOSS 对话与 196 号战斗/上吊二次确认取消/桃花源小屋传送/桃花源已有房屋返回/桃花源首次发现与山大王/铸剑首次类别选择/铸剑重铸确认/铸剑命名输入/商店购买/Scene_Event 交易/交谈/隐藏任务交换/中年妇人找物确认/顾炎武领奖/过期找物任务奖励清零/0 奖励文本/捕快发布通缉犯/通缉犯真实地图事件/198 号恶人战斗/通缉奖励 UI/击杀清理/坛主单敌战斗/坛奖励 UI/干匠铸剑挑战入口/四段墨邪挑战/通关传送铸剑谷/平一指发击杀任务/目标 NPC 战斗/战斗结果回写/拜师/夫妻传授取消/夫妻接受 kf_list 成功/武功分类装备/装备拳脚攻击加成/装备兵刃类型与刀法攻击状态/菜单/装备/状态页任务摘要/任务状态/武功潜能与铸剑挑战状态存档/继续）；当前 `package.json` 未配置覆盖率脚本，本轮未重跑 c8，最近一次记录为约 90.63% statements / 76.74% branches。
 
 ---
 
@@ -1485,6 +1486,31 @@ project-scaffold (无依赖，最先)
 
 ---
 
+# P51：装备兵刃武功物理攻击加成 ✅
+
+参考：`RMXP-Hero/Script/020 - Game_Battler 1.rb#weapon_basic_kf/#weapon_match_kf?/#weapon_kf_lv`、`005 - RPGWeapon.rb`、`GmudWeapon.dat`。
+
+**已实现**：
+
+- [x] `RPG_Weapon` / `EquipItem` 增加 Ruby 武器 `type` 字段，并新增 `weaponEquipData()` 从 `GmudWeapon.json` 合成运行态武器装备快照
+- [x] `Scene_Item` 菜单装备与 `Scene_Battle` 干匠铸剑挑战自动装备统一使用 `weaponEquipData()`，装备快照保留 `atk/type`
+- [x] `physicalAttackValue()` 改为读取 `equippedAttackKungfuLevel()`：空手沿用拳脚有效等级；持武器时按 `weapon.type + 3` 找基础兵刃武功，匹配已装备门派兵刃时计算 `基础/2 + 门派`，不匹配时只用基础半级
+- [x] `actions` 测试覆盖匹配剑法加成与武器类型不匹配时回退基础刀法；`Scene_Item` 测试覆盖菜单装备后 `atk/type` 不丢失
+- [x] `BootScene` 异步 create 测试增加局部超时，避免全量并发冷启动地图模块时超过默认 5s
+- [x] 浏览器 smoke 暴露装备 `atk/type`，并覆盖菜单装备菜刀后推导基本刀法/柳叶刀法攻击状态
+
+**验收**：
+
+- [x] `npm test -- RPG_Weapon Scene_Item actions` 通过（26/26）
+- [x] `npm run build` 通过
+- [x] `npm test` 通过（506/506）
+- [x] `git diff --check` 通过
+- [x] `node --check tools/browser-smoke.mjs` 通过
+- [x] `npm run verify:browser-smoke -- http://127.0.0.1:5173` 通过，输出 `/tmp/llmgal-browser-smoke`
+- [x] `npm run verify:browser-smoke -- http://127.0.0.1:4173` 通过，输出 `/tmp/llmgal-browser-smoke`
+
+---
+
 # 待办与遗留
 
 - [x] 同步 P5 提交
@@ -1539,5 +1565,6 @@ project-scaffold (无依赖，最先)
 - [x] Scene_Event 非 NPC 桃花源首次发现/山大王第一阶段
 - [x] Scene_Event 非 NPC 铸剑命名输入第一阶段
 - [x] Scene_Event 非 NPC 游戏厅小游戏第一阶段
-- [ ] 武功/学艺后续（Scene_Event 夫妻 CRC/真实联机、兵刃/轻功/内功/招架/法术战斗公式联动、学艺地图背景/帧率对齐）
+- [x] 装备兵刃武功物理攻击加成第一阶段
+- [ ] 武功/学艺后续（Scene_Event 夫妻 CRC/真实联机、轻功/内功/招架/法术战斗公式联动、学艺地图背景/帧率对齐）
 - [ ] 覆盖率继续补强（优先：Game_Character 剩余移动路线分支、Game_Event、Scene_Skill、Scene_Item）

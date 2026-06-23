@@ -17,6 +17,7 @@ import { Scene_Study } from "../../../src/scenes/Scene_Study";
 import actorsJson from "../../../public/data/Actors.json";
 import itemsJson from "../../../public/data/Items.json";
 import weaponsJson from "../../../public/data/Weapons.json";
+import gmudWeaponsJson from "../../../public/data/GmudWeapon.json";
 import armorsJson from "../../../public/data/Armors.json";
 import {
 	$game_actors,
@@ -274,6 +275,10 @@ describe("Scene_Item", () => {
 		$game_party.gainWeapon(1, 1);
 
 		const weaponData = weaponsJson[1] as NonNullable<(typeof weaponsJson)[1]>;
+		const gmudWeaponData = gmudWeaponsJson[1] as NonNullable<
+			(typeof gmudWeaponsJson)[1]
+		>;
+		const beforeAtk = actor.atk;
 
 		const registry = new SceneRegistry(new Graphics(), $input);
 		const scene = new Scene_Item($input, registry, $game_party, $game_actors);
@@ -287,6 +292,9 @@ describe("Scene_Item", () => {
 		registry.tick();
 
 		expect(actor.equips[0]?.id).toBe(1);
+		expect(actor.equips[0]?.atk).toBe(weaponData.atk);
+		expect(actor.equips[0]?.type).toBe(gmudWeaponData.type);
+		expect(actor.atk).toBe(beforeAtk + weaponData.atk);
 		expect($game_party.weaponNumber(1)).toBe(1);
 	});
 

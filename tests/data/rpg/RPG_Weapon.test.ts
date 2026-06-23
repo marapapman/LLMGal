@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { RPG_Weapon } from "../../../src/data/rpg/RPG_Weapon";
 import weaponsJson from "../../../public/data/Weapons.json";
+import gmudWeaponsJson from "../../../public/data/GmudWeapon.json";
 
 describe("RPG_Weapon", () => {
 	it("loads weapon 1 from real Weapons.json", () => {
@@ -41,5 +42,12 @@ describe("RPG_Weapon", () => {
 	it("loads dex_plus from data", () => {
 		const weapon = new RPG_Weapon({ dex_plus: 1 });
 		expect(weapon.dex_plus).toBe(1);
+	});
+
+	it("loads Ruby weapon type from GmudWeapon data", () => {
+		const data = gmudWeaponsJson[1] as NonNullable<(typeof gmudWeaponsJson)[1]>;
+		const weapon = new RPG_Weapon(data);
+
+		expect(weapon.type).toBe(1);
 	});
 });

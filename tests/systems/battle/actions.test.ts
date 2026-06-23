@@ -1,7 +1,11 @@
 import { describe, expect, it, vi } from 'vitest';
 import { Game_Battler } from '../../../src/data/battle/Game_Battler';
 import { Game_Actor } from '../../../src/data/Game_Actor';
-import { executeAction, physicalAttackValue } from '../../../src/systems/battle/actions';
+import {
+  equippedAttackKungfuLevel,
+  executeAction,
+  physicalAttackValue,
+} from '../../../src/systems/battle/actions';
 import { RPG_Item } from '../../../src/data/rpg/RPG_Item';
 import { RPG_Skill } from '../../../src/data/rpg/RPG_Skill';
 import actorsJson from '../../../public/data/Actors.json';
@@ -43,6 +47,45 @@ describe('executeAction', () => {
     } finally {
       vi.restoreAllMocks();
     }
+  });
+
+  it('adds matching weapon kungfu level to physical attack damage', () => {
+    const actor = new Game_Actor(actorsJson[1] as NonNullable<(typeof actorsJson)[1]>);
+    actor.learnKungfu(3, 10);
+    actor.learnKungfu(33, 20);
+    actor.setKungfuEquipped(33, true);
+    actor.equipByType('weapon', { id: 15, name: '长剑', atk: 25, type: 0 });
+    const defender = new TestBattler({ hp: 300, maxhp: 300, pdef: 0 });
+    const expectedKungfuLevel = 25;
+    const expectedAtk = actor.atk + Math.floor(expectedKungfuLevel / 2);
+
+    expect(equippedAttackKungfuLevel(actor)).toBe(expectedKungfuLevel);
+    expect(physicalAttackValue(actor)).toBe(expectedAtk);
+
+    vi.spyOn(Math, 'random').mockReturnValue(0.5);
+    try {
+      const result = executeAction(actor, defender, { kind: 'attack' });
+
+      expect(result.hit).toBe(true);
+      expect(result.critical).toBe(false);
+      expect(result.damage).toBe(expectedAtk * 2);
+    } finally {
+      vi.restoreAllMocks();
+    }
+  });
+
+  it('falls back to the weapon basic kungfu when equipped kungfu mismatches weapon type', () => {
+    const actor = new Game_Actor(actorsJson[1] as NonNullable<(typeof actorsJson)[1]>);
+    actor.learnKungfu(4, 12);
+    actor.learnKungfu(33, 20);
+    actor.setKungfuEquipped(33, true);
+    actor.equipByType('weapon', { id: 1, name: '菜刀', atk: 17, type: 1 });
+    const expectedKungfuLevel = 6;
+
+    expect(equippedAttackKungfuLevel(actor)).toBe(expectedKungfuLevel);
+    expect(physicalAttackValue(actor)).toBe(
+      actor.atk + Math.floor(expectedKungfuLevel / 2),
+    );
   });
 
   it('executes guard action and adds guard state', () => {

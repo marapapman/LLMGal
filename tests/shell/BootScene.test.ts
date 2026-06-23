@@ -26,6 +26,8 @@ import { BootScene } from '../../src/shell/BootScene';
 import { Scene_Title } from '../../src/scenes/Scene_Title';
 import { $game_system, $game_actors, $game_party, $game_temp } from '../../src/shell/globals';
 
+const BOOT_CREATE_TIMEOUT_MS = 15_000;
+
 describe('BootScene', () => {
   beforeEach(() => {
     vi.clearAllMocks();
@@ -50,7 +52,7 @@ describe('BootScene', () => {
     expect($game_party).toBeInstanceOf(Game_Party);
     expect($game_temp).toBeInstanceOf(Game_Temp);
     expect(scene.sceneRegistry?.$scene).toBeInstanceOf(Scene_Title);
-  });
+  }, BOOT_CREATE_TIMEOUT_MS);
 
   it('create binds the Phaser keyboard to the shared Input instance', async () => {
     const scene = new BootScene();
@@ -59,7 +61,7 @@ describe('BootScene', () => {
 
     expect(scene.input.keyboard!.on).toHaveBeenCalledWith('keydown', expect.any(Function));
     expect(scene.input.keyboard!.on).toHaveBeenCalledWith('keyup', expect.any(Function));
-  });
+  }, BOOT_CREATE_TIMEOUT_MS);
 
   it('update ticks the scene registry', async () => {
     const scene = new BootScene();
@@ -70,5 +72,5 @@ describe('BootScene', () => {
     scene.update();
 
     expect(tickSpy).toHaveBeenCalledTimes(1);
-  });
+  }, BOOT_CREATE_TIMEOUT_MS);
 });

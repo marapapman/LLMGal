@@ -16,13 +16,14 @@ import { Spriteset_Battle } from './Spriteset_Battle';
 import { Scene_Gameover } from './Scene_Gameover';
 import { Scene_Map } from '../Scene_Map';
 import { splitHelpText } from '../help-text';
+import type { EquipItem } from '../../data/Game_Actor';
+import { weaponEquipData } from '@data/weapon-data';
 import { $game_map, $game_party, $game_player, $game_task, $game_temp } from '../../shell/globals';
 import { RPG_Enemy } from '../../data/rpg/RPG_Enemy';
 import { applyResult } from '../../systems/battle/result';
 import { formatRewardText } from '../reward-text';
 import troopsJson from '../../../public/data/Troops.json';
 import enemiesJson from '../../../public/data/Enemies.json';
-import weaponsJson from '../../../public/data/Weapons.json';
 import gmudTaskJson from '../../../public/data/GmudTask.json';
 import gmudTextJson from '../../../public/data/GmudText.json';
 
@@ -50,18 +51,6 @@ interface SwordTextData {
 
 interface SwordWeaponData {
   sword_weapon?: unknown;
-}
-
-interface WeaponEquipData {
-  id: number;
-  name?: string;
-  atk?: number;
-  def?: number;
-  spi?: number;
-  agi?: number;
-  str_plus?: number;
-  agi_plus?: number;
-  int_plus?: number;
 }
 
 const GMUD_TEXT = gmudTextJson as SwordTextData;
@@ -525,9 +514,8 @@ export class Scene_Battle extends Scene {
     return SWORD_WEAPONS[this._swordStep] ?? 0;
   }
 
-  private _weaponEquipData(weaponId: number): WeaponEquipData | null {
-    const data = (weaponsJson as readonly (WeaponEquipData | null)[])[weaponId];
-    return data == null ? null : { ...data, id: weaponId };
+  private _weaponEquipData(weaponId: number): EquipItem | null {
+    return weaponEquipData(weaponId);
   }
 
   private _swordText(key: keyof SwordTextData, fallback: string): string {
