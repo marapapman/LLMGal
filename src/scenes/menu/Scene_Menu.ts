@@ -48,7 +48,7 @@ export class Scene_Menu extends Scene {
 	}
 
 	start(): void {
-		this._commandWindow = new Window_MenuCommand(100, 60, 240, 224);
+		this._commandWindow = new Window_MenuCommand(100, 60, 240, 256);
 		if (this.phaserScene) {
 			this._commandWindow.bindScene(this.phaserScene);
 		}
@@ -102,12 +102,12 @@ export class Scene_Menu extends Scene {
 					this._registry.$scene = new module.Scene_Skill(
 						this._input,
 						this._registry,
-							this._party,
-							this._actors,
-							this.phaserScene,
-						);
-					});
-					break;
+						this._party,
+						this._actors,
+						this.phaserScene,
+					);
+				});
+				break;
 			case 2:
 				void import("./Scene_Item").then((module) => {
 					this._registry.$scene = new module.Scene_Item(
@@ -150,6 +150,17 @@ export class Scene_Menu extends Scene {
 					$game_actors,
 					this.phaserScene,
 				);
+				break;
+			case 6:
+				void import("../Scene_Practice").then((module) => {
+					this._registry.$scene = new module.Scene_Practice(
+						this._input,
+						this._registry,
+						this._party,
+						this._actors,
+						this.phaserScene,
+					);
+				});
 				break;
 		}
 	}

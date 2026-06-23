@@ -9,6 +9,7 @@ export { Scene_Event } from './Scene_Event';
 export { Scene_Dance } from './Scene_Dance';
 export { Scene_ThrowBall } from './Scene_ThrowBall';
 export { Scene_Study, type SceneStudyOptions, type StudySkillEntry, type StudySkillSource } from './Scene_Study';
+export { Scene_Practice } from './Scene_Practice';
 export { Scene_Menu } from './menu/Scene_Menu';
 export { Scene_Item } from './menu/Scene_Item';
 export { Scene_Skill } from './menu/Scene_Skill';

@@ -290,6 +290,9 @@ async function appState(cdp) {
 				skillCategoryActive: scene?.categoryWindow?.active ?? null,
 				skillCategoryIndex: scene?.categoryWindow?.index ?? null,
 				skillWindowActive: scene?.skillWindow?.active ?? null,
+				skillSelectedId: scene?.skillWindow?.selectedSkill?.id ?? null,
+				skillSelectedPoints: scene?.skillWindow?.selectedSkill?.points ?? null,
+				skillSelectedLevel: scene?.skillWindow?.selectedSkill?.level ?? null,
 				skillEntries: scene?.skillWindow?.entries?.map?.((entry) => ({
 					id: entry.id,
 					name: entry.name,
@@ -297,6 +300,17 @@ async function appState(cdp) {
 					points: entry.points,
 					equipped: entry.equipped,
 				})) ?? [],
+				practicePhase: scene?.sceneName === "Scene_Practice" ? scene?.phase ?? null : null,
+				practiceSelectedKungfuId: scene?.sceneName === "Scene_Practice" ? scene?.selectedKungfuId ?? null : null,
+				practiceProgressVisible: scene?.sceneName === "Scene_Practice"
+					? scene?.progressWindow?.visible ?? false
+					: false,
+				practiceProgressPoints: scene?.sceneName === "Scene_Practice"
+					? scene?.progressWindow?.points ?? null
+					: null,
+				practiceProgressLevel: scene?.sceneName === "Scene_Practice"
+					? scene?.progressWindow?.level ?? null
+					: null,
 				battlePhase: scene?.phase ?? null,
 				miniGameScore: scene?.score ?? null,
 				miniGameDirection: scene?.currentDirection ?? null,
@@ -2355,6 +2369,10 @@ async function run() {
 				globalThis.__game_party.gainArmor(1, 1);
 				const actor = globalThis.__game_party?.actors?.[0] ?? globalThis.__game_actor;
 				if (!actor?.learnKungfu) throw new Error("game actor cannot learn kungfu");
+				actor.gainExp?.(100000);
+				actor.gainMaxSp?.(2000);
+				actor.hp = actor.maxhp;
+				actor.learnKungfu(2, 20);
 				actor.learnKungfu(12, 3, 4);
 				actor.setKungfuEquipped?.(12, false);
 				return true;
@@ -2384,11 +2402,29 @@ async function run() {
 			const next = await appState(cdp);
 			return next.sceneName === "Scene_Skill" &&
 				next.skillCategoryActive === false &&
-				next.skillWindowActive === true &&
-				next.helpText?.includes("3/4")
+				next.skillWindowActive === true
 				? next
 				: null;
-		}, "Skill scene did not show kungfu level/progress help");
+		}, "Skill scene did not open the kungfu list");
+		for (let i = 0; i < 8 && state.skillSelectedId !== 12; i += 1) {
+			await press(cdp, "ArrowDown");
+			state = await waitFor(async () => {
+				const next = await appState(cdp);
+				return next.sceneName === "Scene_Skill" &&
+					next.skillWindowActive === true
+					? next
+					: null;
+			}, "Skill scene did not stay on kungfu list while selecting kungfu");
+		}
+		assert(state.skillSelectedId === 12, "Skill scene did not select kungfu 12");
+		state = await waitFor(async () => {
+			const next = await appState(cdp);
+			return next.sceneName === "Scene_Skill" &&
+				next.skillSelectedId === 12 &&
+				next.helpText?.includes(`${next.skillSelectedLevel}/${next.skillSelectedPoints}`)
+				? next
+				: null;
+		}, "Skill scene did not show selected kungfu level/progress help");
 		await screenshot(cdp, "23b-skill-list");
 		await press(cdp, "Enter");
 		state = await waitFor(async () => {
@@ -2402,6 +2438,43 @@ async function run() {
 		await screenshot(cdp, "23c-skill-equipped");
 		await press(cdp, "Escape");
 		await waitForScene(cdp, "Scene_Menu", "Skill scene did not return to the menu");
+		for (let i = 0; i < 6; i += 1) {
+			await press(cdp, "ArrowDown");
+		}
+		await press(cdp, "Enter");
+		state = await waitFor(async () => {
+			const next = await appState(cdp);
+			return next.sceneName === "Scene_Practice" &&
+				next.practiceSelectedKungfuId === 12
+				? next
+				: null;
+		}, "Practice scene did not open for equipped kungfu");
+		await screenshot(cdp, "23d-practice-menu");
+		await press(cdp, "Enter");
+		state = await waitFor(async () => {
+			const next = await appState(cdp);
+			const kungfu12 = next.kungfuList.find((entry) => entry.id === 12);
+			return next.sceneName === "Scene_Practice" &&
+				next.practicePhase === "practice" &&
+				next.practiceProgressVisible === true &&
+				kungfu12 != null &&
+				(kungfu12.level > 3 || kungfu12.points > 4)
+				? next
+				: null;
+		}, "Practice scene did not advance kungfu progress");
+		await screenshot(cdp, "23e-practice-progress");
+		await press(cdp, "Escape");
+		state = await waitFor(async () => {
+			const next = await appState(cdp);
+			return next.sceneName === "Scene_Menu" ||
+				(next.sceneName === "Scene_Practice" && next.practicePhase === "command")
+				? next
+				: null;
+		}, "Practice scene did not leave active practice");
+		if (state.sceneName === "Scene_Practice") {
+			await press(cdp, "Escape");
+			await waitForScene(cdp, "Scene_Menu", "Practice scene did not return to the menu");
+		}
 		await press(cdp, "ArrowDown");
 		await press(cdp, "ArrowDown");
 		await press(cdp, "Enter");

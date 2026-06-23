@@ -90,18 +90,19 @@ describe('Scene_Menu', () => {
     expect($game_temp.menuCalling).toBe(false);
   });
 
-  it('creates a command window with six menu commands', () => {
+  it('creates a command window with menu commands including practice', () => {
     const registry = new SceneRegistry(new Graphics(), $input);
     const menu = new Scene_Menu($input, registry, $game_party, $game_actors);
     menu.start();
 
-    expect(menu.commandWindow.item_max).toBe(6);
+    expect(menu.commandWindow.item_max).toBe(7);
     expect(menu.commandWindow.get_command_name(0)).toBe('物品');
     expect(menu.commandWindow.get_command_name(1)).toBe('技能');
     expect(menu.commandWindow.get_command_name(2)).toBe('装备');
     expect(menu.commandWindow.get_command_name(3)).toBe('状态');
     expect(menu.commandWindow.get_command_name(4)).toBe('存档');
     expect(menu.commandWindow.get_command_name(5)).toBe('退出');
+    expect(menu.commandWindow.get_command_name(6)).toBe('练功');
   });
 
   it('opens the save scene when selecting 存档 and pressing C', () => {
@@ -122,12 +123,14 @@ describe('Scene_Menu', () => {
       import('../../../src/scenes/menu/Scene_Item'),
       import('../../../src/scenes/menu/Scene_Skill'),
       import('../../../src/scenes/menu/Scene_Status'),
+      import('../../../src/scenes/Scene_Practice'),
     ]);
     const cases = [
       { index: 0, expectedName: 'Scene_Item' },
       { index: 1, expectedName: 'Scene_Skill' },
       { index: 2, expectedName: 'Scene_Item' },
       { index: 3, expectedName: 'Scene_Status' },
+      { index: 6, expectedName: 'Scene_Practice' },
     ];
 
     for (const testCase of cases) {
