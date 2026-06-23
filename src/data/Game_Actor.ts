@@ -55,6 +55,13 @@ function parseNonNegativeInteger(value: unknown): number | null {
 	return Math.max(0, Math.floor(number));
 }
 
+function parseBoolean(value: unknown): boolean | null {
+	if (typeof value === "boolean") {
+		return value;
+	}
+	return null;
+}
+
 function normalizeKungfuTeachingList(value: unknown): KungfuTeachingTuple[] {
 	if (!Array.isArray(value)) {
 		return [];
@@ -86,6 +93,7 @@ export class Game_Actor extends Game_Battler {
 	badmanKill = 0;
 	taskKill = 0;
 	tanId = 0;
+	swordBattle = false;
 
 	private readonly _parameters: number[][];
 	private readonly _finalLevel: number;
@@ -426,6 +434,7 @@ export class Game_Actor extends Game_Battler {
 			badmanKill: this.badmanKill,
 			taskKill: this.taskKill,
 			tanId: this.tanId,
+			swordBattle: this.swordBattle,
 			killList: [...this._killList],
 			level: this._level,
 			exp: this._exp,
@@ -469,6 +478,9 @@ export class Game_Actor extends Game_Battler {
 		this.tanId =
 			parseNonNegativeInteger(record.tanId ?? record.tan_id) ??
 			this.tanId;
+		this.swordBattle =
+			parseBoolean(record.swordBattle ?? record.sword_battle) ??
+			this.swordBattle;
 		this._killList.splice(
 			0,
 			this._killList.length,

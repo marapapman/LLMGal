@@ -103,6 +103,7 @@ describe("Game_Actor", () => {
 		actor.badmanKill = 1;
 		actor.morals = 80;
 		actor.tanId = 3;
+		actor.swordBattle = true;
 		actor.gainMaxSp(150);
 
 		const restored = new Game_Actor(actorOne);
@@ -116,6 +117,7 @@ describe("Game_Actor", () => {
 		expect(restored.badmanKill).toBe(1);
 		expect(restored.morals).toBe(80);
 		expect(restored.tanId).toBe(3);
+		expect(restored.swordBattle).toBe(true);
 		expect(restored.maxsp).toBe(actor.maxsp);
 	});
 

@@ -33,7 +33,7 @@ export class WindowHelp extends WindowBase {
     if (this.text) {
       this.contents.draw_text(
         16,
-        8,
+        0,
         this.width - 32,
         this._line_height,
         this.text,
@@ -44,7 +44,7 @@ export class WindowHelp extends WindowBase {
     if (this.text2) {
       this.contents.draw_text(
         16,
-        8 + this._line_height,
+        this._line_height,
         this.width - 32,
         this._line_height,
         this.text2,

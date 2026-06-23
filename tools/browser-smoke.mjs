@@ -191,6 +191,12 @@ async function appState(cdp) {
 			const actor = party?.actors?.[0] ?? globalThis.__game_actor ?? null;
 			const badMan = globalThis.__game_temp?.badMan ?? null;
 			const mapEvents = map?.events?.values ? [...map.events.values()] : [];
+			const helpWindow = scene?.helpWindow ?? null;
+			const helpText = helpWindow == null
+				? null
+				: [helpWindow.text ?? "", helpWindow.text2 ?? ""]
+					.filter((entry) => entry.length > 0)
+					.join("\\n");
 			return {
 				sceneName: scene?.sceneName ?? globalThis.__current_scene_name ?? null,
 				canvasCount: document.querySelectorAll("canvas").length,
@@ -216,6 +222,7 @@ async function appState(cdp) {
 				actorTaskKill: actor?.taskKill ?? null,
 				actorBadmanKill: actor?.badmanKill ?? null,
 				tanId: actor?.tanId ?? null,
+				swordBattle: actor?.swordBattle ?? null,
 				badmanPlace: globalThis.__game_temp?.badmanPlace ?? null,
 				badmanName: badMan?.name ?? null,
 				badmanX: badMan?.x ?? null,
@@ -230,7 +237,7 @@ async function appState(cdp) {
 				classId: actor?.classId ?? null,
 				kungfu11Level: actor?.getKungfuLevel?.(11) ?? null,
 				sceneNpcId: scene?.npcId ?? null,
-				helpText: scene?.helpWindow?.text ?? null,
+				helpText,
 				battlePhase: scene?.phase ?? null,
 				battleEnemyIds: scene?.troop?.enemies?.map?.((enemy) => enemy.id) ?? [],
 				battleEnemyNames: scene?.troop?.enemies?.map?.((enemy) => enemy.name) ?? [],
@@ -240,6 +247,10 @@ async function appState(cdp) {
 				item6Count: party?.itemNumber?.(6) ?? 0,
 				item21Count: party?.itemNumber?.(21) ?? 0,
 				weaponCount: party?.weaponNumber?.(1) ?? 0,
+				weapon8Count: party?.weaponNumber?.(8) ?? 0,
+				weapon15Count: party?.weaponNumber?.(15) ?? 0,
+				weapon21Count: party?.weaponNumber?.(21) ?? 0,
+				weapon25Count: party?.weaponNumber?.(25) ?? 0,
 				armorCount: party?.armorNumber?.(1) ?? 0,
 				armor2Count: party?.armorNumber?.(2) ?? 0,
 				equips: actor?.equips?.map((item) =>
@@ -777,6 +788,113 @@ async function run() {
 		await evaluate(
 			cdp,
 			`(() => {
+				const actor = globalThis.__game_party?.actors?.[0] ?? globalThis.__game_actor;
+				if (!actor) throw new Error("game actor is not initialized");
+				actor.gainExp(150000);
+				actor.swordBattle = false;
+				actor.unequip?.(0);
+				return true;
+			})()`,
+		);
+		await callSceneEvent(cdp, 148);
+		await screenshot(cdp, "17o-sword-smith-scene-event");
+		await press(cdp, "Enter");
+		state = await waitFor(async () => {
+			const next = await appState(cdp);
+			return next.sceneName === "Scene_Event" &&
+				next.talkStep === 6 &&
+				String(next.helpText ?? "").includes("铸剑师")
+				? next
+				: null;
+		}, "Gan Jiang did not open the sword challenge prompt");
+		await screenshot(cdp, "17p-sword-challenge-prompt");
+		await press(cdp, "Enter");
+		state = await waitForSceneWithTicks(
+			cdp,
+			"Scene_Battle",
+			"Sword challenge battle did not open",
+		);
+		assert(state.battlePhase === "sword_message", "Sword challenge did not start with message phase");
+		assert(state.battleEnemyIds.includes(149), "Sword challenge did not use enemy 149");
+		assert(state.equips[0]?.id === 8, "Sword challenge did not equip the first required weapon");
+		assert(String(state.helpText ?? "").includes("大砍刀"), "Sword challenge did not show the first weapon prompt");
+		await screenshot(cdp, "17q-sword-challenge-start");
+		for (const [index, weaponId] of [8, 15, 25, 21].entries()) {
+			state = await appState(cdp);
+			assert(
+				state.equips[0]?.id === weaponId,
+				`Sword challenge stage ${index + 1} did not equip weapon ${weaponId}`,
+			);
+			await injectKeyWithTicks(cdp, "Enter", 1, 3);
+			state = await waitForStateWithTicks(cdp, async () => {
+				const next = await appState(cdp);
+				return next.sceneName === "Scene_Battle" && next.battlePhase === "input"
+					? next
+					: null;
+			}, `Sword challenge stage ${index + 1} did not enter input phase`);
+			await evaluate(
+				cdp,
+				`(() => {
+					const scene = globalThis.__scene_registry?.$scene;
+					if (!scene?.troop?.enemies) throw new Error("sword battle troop is not initialized");
+					for (const enemy of scene.troop.enemies) enemy.hp = 0;
+					return true;
+				})()`,
+			);
+			await injectKeyWithTicks(cdp, "Enter", 1, 5);
+			state = await waitForStateWithTicks(cdp, async () => {
+				const next = await appState(cdp);
+				return next.sceneName === "Scene_Battle" &&
+					next.battlePhase === "sword_message" &&
+					String(next.helpText ?? "").includes("还考什么") &&
+					next.equips[0] == null
+					? next
+					: null;
+			}, `Sword challenge stage ${index + 1} did not show the win message`);
+			if (index === 0) {
+				await screenshot(cdp, "17r-sword-challenge-win");
+			}
+			await injectKeyWithTicks(cdp, "Enter", 1, 3);
+			if (index < 3) {
+				state = await waitForStateWithTicks(cdp, async () => {
+					const next = await appState(cdp);
+					return next.sceneName === "Scene_Battle" &&
+						next.battlePhase === "sword_message" &&
+						next.equips[0]?.id === [8, 15, 25, 21][index + 1]
+						? next
+						: null;
+				}, `Sword challenge stage ${index + 2} prompt did not appear`);
+			}
+		}
+		state = await waitForStateWithTicks(cdp, async () => {
+			const next = await appState(cdp);
+			return next.sceneName === "Scene_Battle" &&
+				next.battlePhase === "sword_message" &&
+				next.swordBattle === true &&
+				String(next.helpText ?? "").includes("铸剑谷")
+				? next
+				: null;
+		}, "Sword challenge did not show the pass message");
+		await screenshot(cdp, "17s-sword-challenge-pass");
+		await injectKeyWithTicks(cdp, "Enter", 1, 5);
+		state = await waitForStateWithTicks(cdp, async () => {
+			const next = await appState(cdp);
+			return next.sceneName === "Scene_Map" &&
+				next.mapId === 67 &&
+				next.player?.x === 9 &&
+				next.player?.y === 11 &&
+				next.weapon8Count === 0 &&
+				next.weapon15Count === 0 &&
+				next.weapon21Count === 0 &&
+				next.weapon25Count === 0
+				? next
+				: null;
+		}, "Sword challenge did not transfer to Sword Valley");
+		await screenshot(cdp, "17t-sword-valley");
+
+		await evaluate(
+			cdp,
+			`(() => {
 				const actors = [...new Set([
 					globalThis.__game_actor,
 					globalThis.__game_party?.actors?.[0],
@@ -972,6 +1090,7 @@ async function run() {
 					next.taskFindId === 6 &&
 					next.taskFinishFlag === true &&
 					next.actorTaskKill === 1 &&
+					next.swordBattle === true &&
 					next.pot === 12 &&
 					next.teacherId === 39 &&
 					next.classId === 1 &&

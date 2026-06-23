@@ -15,12 +15,16 @@ import { Spriteset_Battle } from './Spriteset_Battle';
 
 import { Scene_Gameover } from './Scene_Gameover';
 import { Scene_Map } from '../Scene_Map';
+import { splitHelpText } from '../help-text';
 import { $game_map, $game_party, $game_player, $game_task, $game_temp } from '../../shell/globals';
 import { RPG_Enemy } from '../../data/rpg/RPG_Enemy';
 import { applyResult } from '../../systems/battle/result';
 import { formatRewardText } from '../reward-text';
 import troopsJson from '../../../public/data/Troops.json';
 import enemiesJson from '../../../public/data/Enemies.json';
+import weaponsJson from '../../../public/data/Weapons.json';
+import gmudTaskJson from '../../../public/data/GmudTask.json';
+import gmudTextJson from '../../../public/data/GmudText.json';
 
 type BattlePhase =
   | 'start'
@@ -29,8 +33,50 @@ type BattlePhase =
   | 'turn_end'
   | 'victory'
   | 'reward'
+  | 'sword_message'
   | 'defeat'
   | 'escape';
+
+type SwordMessageMode = 'start' | 'next' | 'pass' | 'fail';
+
+interface SwordTextData {
+  sword_battle?: unknown;
+  sword_pass?: string;
+  sword_fail?: string;
+  sword_win?: string;
+  sword_no_match?: unknown;
+}
+
+interface SwordWeaponData {
+  sword_weapon?: unknown;
+}
+
+interface WeaponEquipData {
+  id: number;
+  name?: string;
+  atk?: number;
+  def?: number;
+  spi?: number;
+  agi?: number;
+  str_plus?: number;
+  agi_plus?: number;
+  int_plus?: number;
+}
+
+const GMUD_TEXT = gmudTextJson as SwordTextData;
+
+function parseSwordWeapons(data: SwordWeaponData): number[] {
+  const value = data.sword_weapon;
+  if (!Array.isArray(value)) {
+    return [];
+  }
+  return value
+    .map((entry: unknown) => Number(entry))
+    .filter((entry) => Number.isFinite(entry) && entry > 0)
+    .map((entry) => Math.floor(entry));
+}
+
+const SWORD_WEAPONS = parseSwordWeapons(gmudTaskJson as SwordWeaponData);
 
 export class Scene_Battle extends Scene {
   static readonly sceneName = 'Scene_Battle';
@@ -39,6 +85,7 @@ export class Scene_Battle extends Scene {
   private readonly _input: Input;
   private readonly _registry: SceneRegistry;
   private readonly _troopId: number;
+  private readonly _battleType: number;
   private readonly _enemyTemplates: (RPG_Enemy | null)[];
   private _troop = new Game_Troop();
   private _phase: BattlePhase = 'start';
@@ -47,6 +94,8 @@ export class Scene_Battle extends Scene {
   private _resultWindow?: WindowHelp;
   private _spriteset?: Spriteset_Battle;
   private _turnCount = 0;
+  private _swordStep = 0;
+  private _swordMessageMode: SwordMessageMode = 'start';
   private _pendingActions: Array<{
     battler: Game_Battler;
     target: Game_Battler;
@@ -59,12 +108,14 @@ export class Scene_Battle extends Scene {
     registry: SceneRegistry,
     troopId: number,
     phaserScene?: unknown,
+    battleType = 0,
   ) {
     super(phaserScene);
     this._graphics = graphics;
     this._input = input;
     this._registry = registry;
     this._troopId = troopId;
+    this._battleType = battleType;
     this._enemyTemplates = enemiesJson.map((e) =>
       e ? new RPG_Enemy(e as Record<string, unknown>) : null,
     );
@@ -128,7 +179,11 @@ export class Scene_Battle extends Scene {
       this._commandWindow.bindScene(this.phaserScene);
       this._resultWindow.bindScene(this.phaserScene);
     }
-    this._phase = 'input';
+    if (this._battleType === 1) {
+      this._showSwordBattlePrompt();
+    } else {
+      this._phase = 'input';
+    }
   }
 
   update(): void {
@@ -151,6 +206,9 @@ export class Scene_Battle extends Scene {
         break;
       case 'reward':
         this._updateReward();
+        break;
+      case 'sword_message':
+        this._updateSwordMessage();
         break;
       case 'defeat':
         this._startDefeat();
@@ -272,6 +330,10 @@ export class Scene_Battle extends Scene {
   }
 
   private _startVictory(): void {
+    if (this._battleType === 1) {
+      this._handleSwordVictory();
+      return;
+    }
     const result = applyResult(this._troop, $game_party, $game_task, $game_temp);
     if (result.wantedReward != null) {
       this._showReward(formatRewardText(result.wantedReward));
@@ -315,10 +377,164 @@ export class Scene_Battle extends Scene {
   }
 
   private _startDefeat(): void {
+    if (this._battleType === 1) {
+      this._showSwordFailure(this._swordText('sword_fail', '墨邪对干匠说，老公，他也不过如此嘛，不能让他进咱们的铸剑谷。'));
+      return;
+    }
     this._registry.$scene = new Scene_Gameover();
   }
 
   private _startEscape(): void {
     this._returnToMap();
+  }
+
+  private _showSwordBattlePrompt(): void {
+    const weaponId = this._swordWeaponId();
+    if (weaponId > 0) {
+      $game_party.gainWeapon(weaponId, 1);
+      const weapon = this._weaponEquipData(weaponId);
+      if (weapon != null) {
+        $game_party.actors[0]?.equipByType('weapon', weapon);
+      }
+    }
+    this._showSwordMessage(
+      this._swordTextEntry('sword_battle', this._swordStep, '干匠递给你一把兵器，说道：先让我的夫人墨邪试试你吧。'),
+      'start',
+    );
+  }
+
+  private _updateSwordMessage(): void {
+    if (!this._input.trigger('C') && !this._input.trigger('B')) {
+      return;
+    }
+    switch (this._swordMessageMode) {
+      case 'start':
+        this._resultWindow?.clear();
+        if (this._resultWindow) {
+          this._resultWindow.visible = false;
+        }
+        if (this._statusWindow) {
+          this._statusWindow.visible = true;
+        }
+        if (this._commandWindow) {
+          this._commandWindow.visible = true;
+        }
+        for (const enemy of this._troop.enemies) {
+          enemy.hp = enemy.maxhp;
+        }
+        this._phase = 'input';
+        break;
+      case 'next':
+        if (this._swordStep < SWORD_WEAPONS.length) {
+          this._showSwordBattlePrompt();
+        } else {
+          const actor = $game_party.actors[0];
+          if (actor) {
+            actor.swordBattle = true;
+          }
+          this._showSwordMessage(
+            this._swordText('sword_pass', '干匠冲你一躬身，施主武艺果然了得，好吧，去我的铸剑谷自己去打造趁手的武器吧。'),
+            'pass',
+          );
+        }
+        break;
+      case 'pass':
+        this._registry.$scene = new Scene_Map(
+          this._graphics,
+          67,
+          9,
+          11,
+          this.scene,
+          this._registry,
+        );
+        break;
+      case 'fail':
+        this._returnToMap();
+        break;
+    }
+  }
+
+  private _handleSwordVictory(): void {
+    const actor = $game_party.actors[0];
+    const requiredWeaponId = this._swordWeaponId();
+    if (actor?.equips[0]?.id !== requiredWeaponId) {
+      this._removeSwordWeapon(requiredWeaponId);
+      this._showSwordFailure(
+        this._swordTextEntry('sword_no_match', this._swordStep, '墨邪哼了一声：你这算什么？'),
+      );
+      return;
+    }
+    this._removeSwordWeapon(requiredWeaponId);
+    this._swordStep += 1;
+    this._showSwordMessage(
+      this._swordText('sword_win', '你看了看干匠，还考什么？'),
+      'next',
+    );
+  }
+
+  private _showSwordFailure(text: string): void {
+    this._showSwordMessage(text, 'fail');
+  }
+
+  private _showSwordMessage(text: string, mode: SwordMessageMode): void {
+    this._commandWindow?.dispose();
+    this._commandWindow = new Window_BattleCommand(
+      ['攻击', '防御', '技能', '物品', '逃跑'],
+      0,
+      320,
+      160,
+      160,
+    );
+    this._commandWindow.visible = false;
+    if (this.phaserScene) {
+      this._commandWindow.bindScene(this.phaserScene);
+    }
+    if (this._statusWindow) {
+      this._statusWindow.visible = false;
+    }
+    const [line1, line2] = splitHelpText(text);
+    this._resultWindow?.set_text(line1, line2);
+    if (this._resultWindow) {
+      this._resultWindow.visible = true;
+    }
+    this._swordMessageMode = mode;
+    this._phase = 'sword_message';
+  }
+
+  private _removeSwordWeapon(weaponId: number): void {
+    if (weaponId <= 0) {
+      return;
+    }
+    $game_party.loseWeapon(weaponId, 1);
+    const actor = $game_party.actors[0];
+    if (actor?.equips[0]?.id === weaponId) {
+      actor.unequip(0);
+    }
+  }
+
+  private _swordWeaponId(): number {
+    return SWORD_WEAPONS[this._swordStep] ?? 0;
+  }
+
+  private _weaponEquipData(weaponId: number): WeaponEquipData | null {
+    const data = (weaponsJson as readonly (WeaponEquipData | null)[])[weaponId];
+    return data == null ? null : { ...data, id: weaponId };
+  }
+
+  private _swordText(key: keyof SwordTextData, fallback: string): string {
+    const value = GMUD_TEXT[key];
+    return typeof value === 'string' ? value : fallback;
+  }
+
+  private _swordTextEntry(
+    key: keyof SwordTextData,
+    index: number,
+    fallback: string,
+  ): string {
+    const value = GMUD_TEXT[key];
+    if (Array.isArray(value)) {
+      return String(value[index] ?? fallback);
+    }
+    return fallback;
   }
 }

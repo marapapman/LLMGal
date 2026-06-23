@@ -40,9 +40,10 @@
 | P29 | 捕快通缉犯任务生成与战斗清理 | ✅ 第一阶段完成 | ccf71fb |
 | P30 | 通缉犯动态地图事件与真实 198 战斗入口 | ✅ 第一阶段完成 | 6d56a06 |
 | P31 | 通缉犯奖励发放与战斗奖励 UI | ✅ 第一阶段完成 | 648417f |
-| P32 | 坛主单敌战斗与坛任务奖励发放 | ✅ 第一阶段完成 | 本轮提交 |
+| P32 | 坛主单敌战斗与坛任务奖励发放 | ✅ 第一阶段完成 | 5d7a162 |
+| P33 | 铸剑挑战入口、四段战斗与通关传送 | ✅ 第一阶段完成 | 本轮提交 |
 
-验收现状：`npm test` 459/459 通过；`npm run build` 干净；`npm run export` 产出 96 data + 69 地图 + manifest；`npm run verify:browser-smoke -- <url>` 已在 dev server 与 production preview 各跑通（新游戏/创建/地图/商店购买/Scene_Event 交易/交谈/隐藏任务交换/中年妇人找物确认/顾炎武领奖/过期找物任务奖励清零/0 奖励文本/捕快发布通缉犯/通缉犯真实地图事件/198 号恶人战斗/通缉奖励 UI/击杀清理/坛主单敌战斗/坛奖励 UI/平一指发击杀任务/目标 NPC 战斗/战斗结果回写/拜师/夫妻传授取消/菜单/装备/任务状态/武功潜能状态存档/继续）；当前 `package.json` 未配置覆盖率脚本，本轮未重跑 c8，最近一次记录为约 90.63% statements / 76.74% branches。
+验收现状：`npm test` 465/465 通过；`npm run build` 干净；`npm run export` 产出 96 data + 69 地图 + manifest；`npm run verify:browser-smoke -- <url>` 已在 dev server 与 production preview 各跑通（新游戏/创建/地图/商店购买/Scene_Event 交易/交谈/隐藏任务交换/中年妇人找物确认/顾炎武领奖/过期找物任务奖励清零/0 奖励文本/捕快发布通缉犯/通缉犯真实地图事件/198 号恶人战斗/通缉奖励 UI/击杀清理/坛主单敌战斗/坛奖励 UI/干匠铸剑挑战入口/四段墨邪挑战/通关传送铸剑谷/平一指发击杀任务/目标 NPC 战斗/战斗结果回写/拜师/夫妻传授取消/菜单/装备/任务状态/武功潜能与铸剑挑战状态存档/继续）；当前 `package.json` 未配置覆盖率脚本，本轮未重跑 c8，最近一次记录为约 90.63% statements / 76.74% branches。
 
 ---
 
@@ -297,9 +298,9 @@ project-scaffold (无依赖，最先)
 
 **后续范围**：
 
-- [ ] 通缉犯 `set_badman` 动态 NPC/敌人克隆与地图事件接入
-- [ ] 三大任务 NPC 对话事件链路接入 Scene_Event
-- [ ] 坛任务奖励、铸剑挑战与相关 battle result 分支完整接入
+- [x] 通缉犯 `set_badman` 动态 NPC/敌人克隆与地图事件接入
+- [x] 三大任务 NPC 对话事件链路接入 Scene_Event
+- [x] 坛任务奖励、铸剑挑战与相关 battle result 分支完整接入
 - [ ] 任务 UI / 状态追踪展示
 
 ---
@@ -807,7 +808,7 @@ project-scaffold (无依赖，最先)
 - [x] 中年妇人找物任务的“给予物品完成任务”确认链路
 - [x] 顾炎武领奖入口与奖励发放
 - [x] 平一指击杀任务与战斗结果回写
-- [ ] 通缉犯动态事件与奖励 UI
+- [x] 通缉犯动态事件与奖励 UI
 - [ ] `GmudSystem.json` 逐步替换仍在硬编码的菜单/文案常量
 
 ---
@@ -837,7 +838,7 @@ project-scaffold (无依赖，最先)
 
 - [x] 顾炎武领奖入口与 `Game_Task.taskReward()` UI
 - [x] 平一指击杀任务与战斗结果回写
-- [ ] 通缉犯动态事件、奖励 UI 与真实地图 NPC 事件链路
+- [x] 通缉犯动态事件、奖励 UI 与真实地图 NPC 事件链路
 
 ---
 
@@ -865,7 +866,7 @@ project-scaffold (无依赖，最先)
 **后续范围**：
 
 - [x] 平一指击杀任务与战斗结果回写
-- [ ] 通缉犯动态事件、奖励 UI 与真实地图 NPC 事件链路
+- [x] 通缉犯动态事件、奖励 UI 与真实地图 NPC 事件链路
 - [x] 任务超时奖励清零与更多奖励文本分支补测
 
 ---
@@ -896,9 +897,9 @@ project-scaffold (无依赖，最先)
 
 **后续范围**：
 
-- [ ] 通缉犯动态事件、奖励 UI 与真实地图 NPC 事件链路
+- [x] 通缉犯动态事件、奖励 UI 与真实地图 NPC 事件链路
 - [x] 任务超时奖励清零与更多奖励文本分支补测
-- [ ] 坛任务/铸剑挑战奖励分支与战斗结算继续补齐
+- [x] 坛任务/铸剑挑战奖励分支与战斗结算继续补齐
 
 ---
 
@@ -924,8 +925,8 @@ project-scaffold (无依赖，最先)
 
 **后续范围**：
 
-- [ ] 通缉犯动态事件、奖励 UI 与真实地图 NPC 事件链路
-- [ ] 坛任务/铸剑挑战奖励分支与战斗结算继续补齐
+- [x] 通缉犯动态事件、奖励 UI 与真实地图 NPC 事件链路
+- [x] 坛任务/铸剑挑战奖励分支与战斗结算继续补齐
 
 ---
 
@@ -954,9 +955,9 @@ project-scaffold (无依赖，最先)
 **后续范围**：
 
 - [x] 将通缉犯动态数据挂到真实地图事件刷新中，而不是只通过捕快对话与运行态保存
-- [ ] 捕快领奖 UI 接入 `giveWantedReward()`，覆盖击杀恶人后的领奖流程
+- [x] 捕快领奖 UI 接入 `giveWantedReward()`，覆盖击杀恶人后的领奖流程
 - [x] 通缉犯真实地图战斗入口与浏览器 smoke
-- [ ] 坛任务/铸剑挑战奖励分支与战斗结算继续补齐
+- [x] 坛任务/铸剑挑战奖励分支与战斗结算继续补齐
 
 ---
 
@@ -985,7 +986,7 @@ project-scaffold (无依赖，最先)
 **后续范围**：
 
 - [x] 捕快领奖 UI 接入 `giveWantedReward()`，覆盖击杀恶人后的领奖流程
-- [ ] 坛任务/铸剑挑战奖励分支与战斗结算继续补齐
+- [x] 坛任务/铸剑挑战奖励分支与战斗结算继续补齐
 
 ---
 
@@ -1013,7 +1014,7 @@ project-scaffold (无依赖，最先)
 **后续范围**：
 
 - [x] 坛任务奖励分支与战斗结算继续补齐
-- [ ] 铸剑挑战奖励分支与战斗结算继续补齐
+- [x] 铸剑挑战奖励分支与战斗结算继续补齐
 
 ---
 
@@ -1041,7 +1042,31 @@ project-scaffold (无依赖，最先)
 
 **后续范围**：
 
-- [ ] 铸剑挑战奖励分支与战斗结算继续补齐
+- [x] 铸剑挑战奖励分支与战斗结算继续补齐
+
+---
+
+# P33：铸剑挑战入口、四段战斗与通关传送 ✅
+
+参考：`RMXP-Hero/Script/084 - Scene_Event 4.rb#sword_talk`、`082 - Scene_Event 2.rb#update_sword_battle`、`096 - Scene_Battle 1.rb`、`099 - Scene_Battle 4.rb#show_sword_battle/#show_sword_pass/#update_phase6`。
+
+**已实现**：
+
+- [x] `Game_Actor` 增加 `swordBattle`，并纳入 `toJSON()/restore()`，支持旧 Ruby 风格 `sword_battle`
+- [x] `Scene_Event` 对齐干匠 148 号 NPC：经验达到 150000 且未击杀墨邪时，交谈进入铸剑挑战确认；已通关时交谈传送到 67 号铸剑谷 9,11
+- [x] `Scene_Battle` 增加 `battleType=1` 铸剑挑战模式，读取 `GmudTask.sword_weapon` 的四把挑战武器，逐轮发放并装备指定武器
+- [x] 铸剑挑战胜利校验当前武器，正确则移除临时武器并进入下一轮；不匹配或失败时显示 Ruby 文本并返回地图；四轮通过后写入 `actor.swordBattle=true` 并传送铸剑谷
+- [x] `WindowHelp` 二行文本实际显示位置修正，`splitHelpText()` 按中文标点拆分长铸剑文本，避免 64px 帮助窗截断
+- [x] 浏览器 smoke 覆盖干匠入口、确认挑战、四段墨邪战斗、通关文本、铸剑谷传送、临时武器清理与存档/继续恢复 `swordBattle`
+
+**验收**：
+
+- [x] `npm test -- help-text WindowHelp Scene_Event Scene_Battle Game_Actor` 通过（53/53）
+- [x] `npm run build` 通过
+- [x] `npm test` 通过（465/465）
+- [x] `npm run verify:browser-smoke -- http://127.0.0.1:5173/` 通过，输出 `/tmp/llmgal-browser-smoke-dev-p33-final`
+- [x] `npm run verify:browser-smoke -- http://127.0.0.1:4173/` 通过，输出 `/tmp/llmgal-browser-smoke-preview-p33`
+- [x] 人工查看 `/tmp/llmgal-browser-smoke-preview-p33/17q-sword-challenge-start.png`，确认铸剑挑战提示分两行完整显示；查看 `/tmp/llmgal-browser-smoke-preview-p33/17t-sword-valley.png`，确认通关传送到铸剑谷
 
 ---
 
@@ -1082,6 +1107,6 @@ project-scaffold (无依赖，最先)
 - [x] 通缉犯动态地图事件与真实 198 战斗入口
 - [x] 通缉犯奖励发放与战斗奖励 UI
 - [x] 坛主单敌战斗与坛任务奖励发放
-- [ ] 任务系统后续（铸剑奖励 UI）
+- [x] 任务系统后续（铸剑奖励 UI）
 - [ ] 武功/学艺后续（Scene_Event 夫妻联机完整协议、技能装备/战斗联动、学艺地图背景/帧率对齐）
 - [ ] 覆盖率继续补强（优先：Game_Character 剩余移动路线分支、Game_Event、Scene_Skill、Scene_Item）

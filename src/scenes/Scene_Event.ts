@@ -13,6 +13,7 @@ import { formatRewardText } from "./reward-text";
 import type { ShopGoodTuple } from "../rgss/window/shop-data";
 import { Scene_Map } from "./Scene_Map";
 import { Scene_Study, type StudySkillSource } from "./Scene_Study";
+import { splitHelpText } from "./help-text";
 import { WindowBase } from "../rgss/window/WindowBase";
 import { WindowCommand } from "../rgss/window/WindowCommand";
 import { WindowHelp } from "../rgss/window/WindowHelp";
@@ -82,6 +83,8 @@ interface GmudTextData {
 	bad_undo_text?: string;
 	no_bad_task?: string;
 	give_bad_text?: string;
+	sword_ask?: string;
+	enter_sword?: string;
 }
 
 class WindowNpcStatus extends WindowBase {
@@ -116,7 +119,10 @@ const COUPLE_EVENT_ID = 100000;
 const CATCHER_NPC_ID = 3;
 const DAXIA_NPC_ID = 7;
 const GU_YANWU_NPC_ID = 31;
+const SWORD_SMITH_NPC_ID = 148;
+const SWORD_CHALLENGE_NPC_ID = 149;
 const DAXIA_EXP_REQUIREMENT = 200000;
+const SWORD_CHALLENGE_EXP_REQUIREMENT = 150000;
 const HAVE_SCHOOL_TEXT = [
 	"你已自创门派，无需拜师吧？",
 	"你已另有名师，还想到我这儿来偷学师艺吗？",
@@ -369,6 +375,13 @@ export class Scene_Event extends Scene {
 			this._helpWindow?.set_text(this._arrestTalk());
 			return;
 		}
+		if (this._npcId === SWORD_SMITH_NPC_ID) {
+			const swordTalk = this._swordTalk();
+			if (swordTalk != null) {
+				this._setHelpText(swordTalk);
+				return;
+			}
+		}
 		const taskTalk = this._taskTalk();
 		if (taskTalk != null) {
 			if (this._talkStep === 0) {
@@ -388,6 +401,14 @@ export class Scene_Event extends Scene {
 		}
 		if (this._talkStep === 4) {
 			this._updateFindTaskChoice(input);
+			return;
+		}
+		if (this._talkStep === 5) {
+			this._updateEnterSword(input);
+			return;
+		}
+		if (this._talkStep === 6) {
+			this._updateSwordChallengeChoice(input);
 			return;
 		}
 		if (!input.trigger("B") && !input.trigger("C")) {
@@ -567,6 +588,59 @@ export class Scene_Event extends Scene {
 		return this._setNewBadman();
 	}
 
+	private _swordTalk(): string | null {
+		const actor = this._actor ?? $game_actor;
+		if (!actor) {
+			return null;
+		}
+		if (
+			actor.killList.includes(SWORD_CHALLENGE_NPC_ID) ||
+			actor.exp < SWORD_CHALLENGE_EXP_REQUIREMENT
+		) {
+			return null;
+		}
+		if (actor.swordBattle) {
+			this._talkStep = 5;
+			return GMUD_TEXT.enter_sword ?? "呵呵，我的铸剑谷随时对你开放！";
+		}
+		this._talkStep = 6;
+		this._showConfirmWindow();
+		return GMUD_TEXT.sword_ask ?? "你也想进我的铸剑谷吗？";
+	}
+
+	private _updateEnterSword(input: Input): void {
+		if (!input.trigger("B") && !input.trigger("C")) {
+			return;
+		}
+		const registry = this._registry;
+		if (!registry) {
+			return;
+		}
+		registry.$scene = new Scene_Map(
+			registry.graphics,
+			67,
+			9,
+			11,
+			this.phaserScene,
+			registry,
+		);
+	}
+
+	private _updateSwordChallengeChoice(input: Input): void {
+		if (input.trigger("B")) {
+			this._returnToMap();
+			return;
+		}
+		if (!input.trigger("C")) {
+			return;
+		}
+		if (this._confirmWindow?.index === 0) {
+			this._startBattle(1, SWORD_CHALLENGE_NPC_ID);
+			return;
+		}
+		this._returnToMap();
+	}
+
 	private _setNewBadman(): string {
 		const wantedData = $game_task?.setBadman($game_temp);
 		if (!wantedData || !$game_task) {
@@ -614,6 +688,11 @@ export class Scene_Event extends Scene {
 			this._confirmWindow.visible = true;
 			this._confirmWindow.active = true;
 		}
+	}
+
+	private _setHelpText(text: string): void {
+		const [line1, line2] = splitHelpText(text);
+		this._helpWindow?.set_text(line1, line2);
 	}
 
 	private _finishFindTask(): void {
@@ -782,22 +861,23 @@ export class Scene_Event extends Scene {
 		});
 	}
 
-	private _startBattle(): void {
+	private _startBattle(battleType = 0, troopId = this._npcId): void {
 		const registry = this._registry;
 		if (!registry) {
 			return;
 		}
 		$game_temp.menuCalling = false;
 		$game_temp.menuBeep = false;
-		$game_temp.battleTroopId = this._npcId;
+		$game_temp.battleTroopId = troopId;
 		void import("./battle/Scene_Battle").then((module) => {
 			if (registry.$scene === this) {
 				registry.$scene = new module.Scene_Battle(
 					registry.graphics,
 					this._input ?? $input,
 					registry,
-					this._npcId,
+					troopId,
 					this.phaserScene,
+					battleType,
 				);
 			}
 		});

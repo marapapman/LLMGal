@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it } from "vitest";
 import { Scene } from "../../src/scenes/Scene";
 import { Scene_Event } from "../../src/scenes/Scene_Event";
+import { Scene_Map } from "../../src/scenes/Scene_Map";
 import { Scene_Study } from "../../src/scenes/Scene_Study";
 import { Scene_Battle } from "../../src/scenes/battle/Scene_Battle";
 import { Scene_Shop } from "../../src/scenes/shop/Scene_Shop";
@@ -19,7 +20,9 @@ import actorsJson from "../../public/data/Actors.json";
 import taskJson from "../../public/data/GmudTask.json";
 import {
 	$game_actors,
+	$game_map,
 	$game_party,
+	$game_player,
 	$game_task,
 	$game_temp,
 	$input,
@@ -770,5 +773,74 @@ describe("Scene_Event", () => {
 		const battle = registry.$scene as Scene_Battle;
 		expect(battle.phase).toBe("input");
 		expect(battle.troop.enemies[0]?.id).toBe(39);
+	});
+
+	it("opens the sword challenge from Gan Jiang's talk branch", async () => {
+		const actor = $game_actors.get(1);
+		if (!actor) throw new Error("actor 1 not found");
+		actor.gainExp(150000);
+		$game_party.addActor(1);
+
+		const registry = new SceneRegistry(new Graphics(), $input);
+		const scene = new Scene_Event({
+			npcId: 148,
+			input: $input,
+			registry,
+			actor,
+			party: $game_party,
+		});
+		registry.$scene = scene;
+		registry.tick();
+
+		tap(registry);
+
+		expect(scene.helpWindow.text).toContain("铸剑师");
+		expect(scene.confirmWindow.visible).toBe(true);
+
+		tap(registry);
+
+		for (let i = 0; i < 20; i += 1) {
+			await new Promise((resolve) => setTimeout(resolve, 0));
+			registry.tick();
+			if (registry.$scene instanceof Scene_Battle) {
+				break;
+			}
+		}
+
+		expect($game_temp.battleTroopId).toBe(149);
+		expect(registry.$scene).toBeInstanceOf(Scene_Battle);
+		const battle = registry.$scene as Scene_Battle;
+		expect(battle.phase).toBe("sword_message");
+		expect(battle.troop.enemies[0]?.id).toBe(149);
+	});
+
+	it("transfers to Sword Valley from Gan Jiang after the sword challenge is passed", () => {
+		const actor = $game_actors.get(1);
+		if (!actor) throw new Error("actor 1 not found");
+		actor.gainExp(150000);
+		actor.swordBattle = true;
+		$game_party.addActor(1);
+
+		const registry = new SceneRegistry(new Graphics(), $input);
+		const scene = new Scene_Event({
+			npcId: 148,
+			input: $input,
+			registry,
+			actor,
+			party: $game_party,
+		});
+		registry.$scene = scene;
+		registry.tick();
+
+		tap(registry);
+
+		expect(scene.helpWindow.text).toContain("铸剑谷随时对你开放");
+
+		tap(registry);
+
+		expect(registry.$scene).toBeInstanceOf(Scene_Map);
+		expect($game_map.mapId).toBe(67);
+		expect($game_player.x).toBe(9);
+		expect($game_player.y).toBe(11);
 	});
 });

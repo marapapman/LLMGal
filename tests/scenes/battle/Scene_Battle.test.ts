@@ -16,6 +16,11 @@ import {
 import { Game_Map } from '../../../src/data/map/Game_Map';
 import { Game_Player } from '../../../src/data/map/Game_Player';
 
+function helpText(scene: Scene_Battle): string {
+  const helpWindow = scene.helpWindow;
+  return [helpWindow?.text ?? '', helpWindow?.text2 ?? ''].join('');
+}
+
 describe('Scene_Battle', () => {
   beforeEach(() => {
     initGlobals();
@@ -137,8 +142,7 @@ describe('Scene_Battle', () => {
     $game_party.gainItem(21, 1);
     const scene = new Scene_Battle(graphics, input, registry, 163);
 
-    registry.$scene = scene;
-    registry.tick();
+    scene.start();
 
     expect(scene.troop.enemies).toHaveLength(1);
     expect(scene.troop.enemies[0].id).toBe(163);
@@ -157,5 +161,99 @@ describe('Scene_Battle', () => {
     expect(scene.helpWindow?.text).toBe('你得到了50000经验值。');
     expect(actor.tanId).toBe(2);
     expect(actor.exp).toBeGreaterThan(50000);
+  });
+
+  it('runs the sword challenge stages and transfers to Sword Valley after passing', () => {
+    const graphics = new Graphics();
+    const input = new Input();
+    setInput(input);
+    const registry = new SceneRegistry(graphics, input);
+    const actor = $game_party.actors[0];
+    if (!actor) throw new Error('actor 1 not found');
+    const scene = new Scene_Battle(graphics, input, registry, 149, undefined, 1);
+
+    registry.$scene = scene;
+    registry.tick();
+
+    expect(scene.phase).toBe('sword_message');
+    expect(helpText(scene)).toContain('大砍刀');
+    expect(actor.equips[0]?.id).toBe(8);
+
+    for (const expectedWeaponId of [8, 15, 25, 21]) {
+      expect(actor.equips[0]?.id).toBe(expectedWeaponId);
+      input.injectKeyDown('Enter');
+      input.update();
+      scene.update();
+      input.injectKeyUp('Enter');
+      input.update();
+      expect(scene.phase).toBe('input');
+
+      scene.troop.enemies[0].hp = 0;
+      input.injectKeyDown('Enter');
+      input.update();
+      scene.update();
+      scene.update();
+      scene.update();
+      scene.update();
+      input.injectKeyUp('Enter');
+      input.update();
+
+      expect(scene.phase).toBe('sword_message');
+      expect(helpText(scene)).toContain('还考什么');
+      expect(actor.equips[0]).toBeNull();
+
+      input.injectKeyDown('Enter');
+      input.update();
+      scene.update();
+      input.injectKeyUp('Enter');
+      input.update();
+    }
+
+    expect(scene.phase).toBe('sword_message');
+    expect(helpText(scene)).toContain('铸剑谷');
+    expect(actor.swordBattle).toBe(true);
+
+    input.injectKeyDown('Enter');
+    input.update();
+    scene.update();
+    input.injectKeyUp('Enter');
+    input.update();
+    registry.tick();
+
+    expect(registry.$scene).toBeInstanceOf(Scene_Map);
+  });
+
+  it('fails the sword challenge when the required weapon is not equipped', () => {
+    const graphics = new Graphics();
+    const input = new Input();
+    setInput(input);
+    const registry = new SceneRegistry(graphics, input);
+    const actor = $game_party.actors[0];
+    if (!actor) throw new Error('actor 1 not found');
+    const scene = new Scene_Battle(graphics, input, registry, 149, undefined, 1);
+
+    registry.$scene = scene;
+    registry.tick();
+    actor.unequip(0);
+    input.injectKeyDown('Enter');
+    input.update();
+    scene.update();
+    input.injectKeyUp('Enter');
+    input.update();
+
+    scene.troop.enemies[0].hp = 0;
+    input.injectKeyDown('Enter');
+    input.update();
+    scene.update();
+    scene.update();
+    scene.update();
+    scene.update();
+    input.injectKeyUp('Enter');
+    input.update();
+
+    expect(scene.phase).toBe('sword_message');
+    expect(helpText(scene)).toContain('我们考的是刀');
+    expect(actor.swordBattle).toBe(false);
+    expect($game_party.weaponNumber(8)).toBe(0);
   });
 });
