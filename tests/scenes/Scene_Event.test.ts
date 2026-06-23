@@ -365,6 +365,43 @@ describe("Scene_Event", () => {
 		expect($game_player.y).toBe(7);
 	});
 
+	it("handles non-NPC boss events and starts battle after dialogue", async () => {
+		const actor = $game_actors.get(1);
+		if (!actor) throw new Error("actor 1 not found");
+		actor.morals = 160;
+		$game_party.addActor(1);
+		const registry = new SceneRegistry(new Graphics(), $input);
+		const scene = new Scene_Event({
+			eventType: 8,
+			input: $input,
+			registry,
+			actor,
+			party: $game_party,
+		});
+		registry.$scene = scene;
+		registry.tick();
+
+		expect(scene.talkStep).toBe(8);
+		expect(helpText(scene)).toContain("没想到吧");
+
+		for (let i = 0; i < 6; i += 1) {
+			tap(registry);
+		}
+		for (let i = 0; i < 20; i += 1) {
+			await new Promise((resolve) => setTimeout(resolve, 0));
+			registry.tick();
+			if (registry.$scene instanceof Scene_Battle) {
+				break;
+			}
+		}
+
+		expect($game_temp.bossBattle).toBe(true);
+		expect($game_temp.battleTroopId).toBe(196);
+		expect(registry.$scene).toBeInstanceOf(Scene_Battle);
+		const battle = registry.$scene as Scene_Battle;
+		expect(battle.troop.enemies[0]?.id).toBe(196);
+	});
+
 	it("opens Scene_Study from a teacher's study command", () => {
 		const actor = $game_actors.get(1);
 		if (!actor) throw new Error("actor 1 not found");

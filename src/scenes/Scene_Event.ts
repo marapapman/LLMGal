@@ -80,6 +80,7 @@ interface GmudTextData {
 	wanted_text?: string;
 	no_wanted_text?: string;
 	drink_wine_text?: string;
+	boss_text?: unknown;
 	i_know_text?: string;
 	give_task_text?: unknown;
 	task_undo_text?: unknown;
@@ -182,6 +183,7 @@ export class Scene_Event extends Scene {
 	private _talkStep = 0;
 	private _fishStep = 0;
 	private _textQueue: string[] = [];
+	private _textQueueDone: (() => void) | null = null;
 	private _returnToMapOnUpdate = false;
 	private _mapTransferOnUpdate: { mapId: number; x: number; y: number } | null = null;
 
@@ -379,6 +381,9 @@ export class Scene_Event extends Scene {
 			case 7:
 				this._startFreeWorkEvent();
 				return;
+			case 8:
+				this._startBossEvent();
+				return;
 			case 9:
 				this._startArrestBoardEvent();
 				return;
@@ -497,6 +502,15 @@ export class Scene_Event extends Scene {
 			x: coordinate[0],
 			y: coordinate[1],
 		};
+	}
+
+	private _startBossEvent(): void {
+		const bossId = this._bossId();
+		const troopId = bossId + 195;
+		this._startTextQueue(this._bossTextLines(bossId), () => {
+			$game_temp.bossBattle = true;
+			this._startBattle(0, troopId);
+		});
 	}
 
 	private _confirmMenu(): void {
@@ -660,7 +674,13 @@ export class Scene_Event extends Scene {
 		this._textQueue.shift();
 		const nextText = this._textQueue[0];
 		if (nextText == null) {
-			this._returnToMap();
+			const onDone = this._textQueueDone;
+			this._textQueueDone = null;
+			if (onDone) {
+				onDone();
+			} else {
+				this._returnToMap();
+			}
 			return;
 		}
 		this._setHelpText(nextText);
@@ -952,16 +972,46 @@ export class Scene_Event extends Scene {
 		return entry.map((line) => String(line ?? "")).filter((line) => line.length > 0);
 	}
 
-	private _startTextQueue(lines: string[]): void {
+	private _startTextQueue(lines: string[], onDone: (() => void) | null = null): void {
 		this._textQueue = lines.filter((line) => line.length > 0);
+		this._textQueueDone = onDone;
 		const firstText = this._textQueue[0];
 		if (firstText == null) {
+			this._textQueueDone = null;
 			this._talkStep = 3;
 			this._setHelpText("");
 			return;
 		}
 		this._talkStep = 8;
 		this._setHelpText(firstText);
+	}
+
+	private _bossId(): number {
+		const actor = this._actor ?? $game_actor;
+		if ((actor?.morals ?? 128) >= 160) {
+			return 1;
+		}
+		if ((actor?.morals ?? 128) < 100 && actor?.killList.includes(125)) {
+			return 2;
+		}
+		return 0;
+	}
+
+	private _bossTextLines(bossId: number): string[] {
+		const source = Array.isArray(GMUD_TEXT.boss_text)
+			? GMUD_TEXT.boss_text[bossId]
+			: null;
+		if (!Array.isArray(source)) {
+			return ["最终的敌人出现了。"];
+		}
+		const result: string[] = [];
+		for (let index = 0; index < source.length; index += 2) {
+			const text = source[index + 1];
+			if (text != null && String(text).length > 0) {
+				result.push(String(text));
+			}
+		}
+		return result.length > 0 ? result : ["最终的敌人出现了。"];
 	}
 
 	private _wantedBoardText(): string {

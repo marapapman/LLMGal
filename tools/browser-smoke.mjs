@@ -221,6 +221,7 @@ async function appState(cdp) {
 				taskStoneTime: task?.stoneTime ?? null,
 				taskGuReward: task?.guReward ?? null,
 				taskFinishFlag: task?.finishFlag ?? null,
+				bossBattle: globalThis.__game_temp?.bossBattle ?? null,
 				actorExp: actor?.exp ?? null,
 				actorMorals: actor?.morals ?? null,
 				actorTaskKill: actor?.taskKill ?? null,
@@ -685,7 +686,53 @@ async function run() {
 			cdp,
 			`(() => {
 				const actor = globalThis.__game_party?.actors?.[0] ?? globalThis.__game_actor;
+				if (!actor) throw new Error("game actor is not initialized");
+				actor.morals = 160;
+				return true;
+			})()`,
+		);
+		await callGameEvent(cdp, 8, 0, 1);
+		state = await waitFor(async () => {
+			const next = await appState(cdp);
+			return next.sceneName === "Scene_Event" &&
+				next.talkStep === 8 &&
+				String(next.helpText ?? "").includes("没想到吧")
+				? next
+				: null;
+		}, "Non-NPC boss event did not start high-morals boss dialogue");
+		await screenshot(cdp, "04m-non-npc-boss-dialogue");
+		for (let i = 0; i < 6; i += 1) {
+			await injectKeyWithTicks(cdp, "Enter", 1, 3);
+		}
+		state = await waitForSceneWithTicks(
+			cdp,
+			"Scene_Battle",
+			"Non-NPC boss event did not open Scene_Battle",
+		);
+		assert(state.bossBattle === true, "Non-NPC boss event did not set bossBattle");
+		assert(
+			state.battleEnemyIds.includes(196),
+			"Non-NPC boss battle did not include enemy 196",
+		);
+		await screenshot(cdp, "04n-non-npc-boss-battle");
+		await evaluate(
+			cdp,
+			`(() => {
+				const scene = globalThis.__scene_registry?.$scene;
+				if (!scene?.troop?.enemies) throw new Error("boss battle troop is not initialized");
+				for (const enemy of scene.troop.enemies) enemy.hp = 0;
+				return true;
+			})()`,
+		);
+		await injectKeyWithTicks(cdp, "Enter", 1, 5);
+		await waitForSceneWithTicks(cdp, "Scene_Map", "Non-NPC boss battle did not return to the map");
+
+		await evaluate(
+			cdp,
+			`(() => {
+				const actor = globalThis.__game_party?.actors?.[0] ?? globalThis.__game_actor;
 				actor?.equipByType?.("armor", null);
+				globalThis.__game_party.loseGold(18000);
 				globalThis.__game_party.loseGold(50);
 				globalThis.__game_party.loseItem(17, 99);
 				globalThis.__game_party.loseItem(18, 99);
@@ -693,6 +740,7 @@ async function run() {
 				globalThis.__game_task.clearWanted?.(globalThis.__game_temp);
 				globalThis.__game_task.wantedTime = -1000;
 				globalThis.__game_task.stoneTime = -1000;
+				globalThis.__game_temp.bossBattle = false;
 				return true;
 			})()`,
 		);
