@@ -264,6 +264,7 @@ describe('Scene_Map', () => {
     const scene = new Scene_Map(new Graphics(), 1);
     scene.start();
     const oldSpriteset = scene.spriteset;
+    const oldInterpreter = $game_system.mapInterpreter;
 
     $game_temp.playerTransferring = true;
     $game_temp.playerNewMapId = 2;
@@ -279,6 +280,7 @@ describe('Scene_Map', () => {
     expect($game_player.direction).toBe(8);
     expect($game_temp.playerTransferring).toBe(false);
     expect(scene.spriteset).not.toBe(oldSpriteset);
+    expect($game_system.mapInterpreter).not.toBe(oldInterpreter);
   });
 
   it('sets menu calling flag when B is pressed', () => {
@@ -314,6 +316,29 @@ describe('Scene_Map', () => {
       expect($game_system.lastSe).toBeNull();
     }
     expect($game_temp.inBattle).toBe(true);
+  });
+
+  it('opens the Ping Yizhi tile event from the real map with the confirm key', async () => {
+    const registry = new (await import('../../src/scenes/scene-registry')).SceneRegistry(new Graphics(), $input);
+    const scene = new Scene_Map(registry.graphics, 18, 9, 7, undefined, registry);
+    registry.$scene = scene;
+    registry.tick();
+    $game_player.direction = 8;
+
+    $input.injectKeyDown('Enter');
+    registry.tick();
+    $input.injectKeyUp('Enter');
+    for (let i = 0; i < 20; i += 1) {
+      await new Promise((resolve) => setTimeout(resolve, 0));
+      registry.tick();
+      if (registry.$scene instanceof Scene_Event) {
+        break;
+      }
+    }
+
+    expect(registry.$scene).toBeInstanceOf(Scene_Event);
+    const eventScene = registry.$scene as Scene_Event;
+    expect(eventScene.npcId).toBe(26);
   });
 
   it('switches to Scene_Shop when shopCalling is true', async () => {

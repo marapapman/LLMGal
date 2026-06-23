@@ -433,23 +433,26 @@ async function openRealMapScriptedNpcEvent(cdp, { mapId, npcId }) {
 				)
 			);
 			if (!target) throw new Error("scripted NPC event ${String(npcId)} was not found on map ${String(mapId)}");
-			const candidates = [
-				{ x: target.x, y: target.y + 1, direction: 8 },
-				{ x: target.x, y: target.y - 1, direction: 2 },
-				{ x: target.x + 1, y: target.y, direction: 4 },
-				{ x: target.x - 1, y: target.y, direction: 6 },
-			];
-			const stand = candidates.find((candidate) =>
-				map.valid(candidate.x, candidate.y) &&
-				map.passable(candidate.x, candidate.y, 0) &&
-				!events.some((event) =>
-					event !== target &&
-					event.x === candidate.x &&
-					event.y === candidate.y &&
-					event.characterName !== ""
-				)
-			);
-			if (!stand) throw new Error("scripted NPC event ${String(npcId)} has no adjacent trigger tile");
+			const stand = [
+					{ x: target.x, y: target.y + 1, direction: 8 },
+					{ x: target.x, y: target.y - 1, direction: 2 },
+					{ x: target.x + 1, y: target.y, direction: 4 },
+					{ x: target.x - 1, y: target.y, direction: 6 },
+				].find((candidate) =>
+					map.valid(candidate.x, candidate.y) &&
+					map.passable(candidate.x, candidate.y, 0) &&
+					!events.some((event) =>
+						event !== target &&
+						event.x === candidate.x &&
+						event.y === candidate.y &&
+						event.characterName !== ""
+					)
+				) ?? (
+					target.overTrigger?.()
+						? { x: target.x, y: target.y, direction: target.direction ?? 2 }
+						: null
+				);
+			if (!stand) throw new Error("scripted NPC event ${String(npcId)} has no trigger tile");
 			temp.playerTransferring = true;
 			temp.playerNewMapId = ${JSON.stringify(mapId)};
 			temp.playerNewX = stand.x;
@@ -2098,7 +2101,7 @@ async function run() {
 				return true;
 			})()`,
 		);
-		await callGameEvent(cdp, 0, 26, 1);
+		await openRealMapScriptedNpcEvent(cdp, { mapId: 18, npcId: 26 });
 		await screenshot(cdp, "18-scene-event-ping-yizhi");
 		await press(cdp, "Enter");
 		state = await waitFor(async () => {

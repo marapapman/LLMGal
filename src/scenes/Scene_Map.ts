@@ -276,6 +276,8 @@ export class Scene_Map extends Scene {
 			return;
 		}
 		$game_player.performTransfer();
+		this._interpreter = new Interpreter();
+		$game_system.mapInterpreter = this._interpreter;
 		this._spriteset?.dispose();
 		this._spriteset = new Spriteset_Map(this.phaserScene, $game_map);
 	}
