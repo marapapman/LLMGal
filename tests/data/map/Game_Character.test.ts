@@ -298,4 +298,124 @@ describe('Game_Character', () => {
     expect(character.opacity).toBe(128);
     expect(character.blendType).toBe(1);
   });
+
+  it('executes move route commands that disable character flags', () => {
+    const character = new Game_Character();
+    character.walkAnime = false;
+    character.stepAnime = true;
+    character.directionFix = true;
+    character.through = true;
+    character.alwaysOnTop = true;
+    character.setMoveRoute({
+      list: [
+        { code: 31, parameters: [] },
+        { code: 34, parameters: [] },
+        { code: 36, parameters: [] },
+        { code: 38, parameters: [] },
+        { code: 40, parameters: [] },
+        { code: 0, parameters: [] },
+      ],
+      repeat: false,
+      skippable: true,
+    });
+
+    character.moveTypeCustom();
+
+    expect(character.walkAnime).toBe(true);
+    expect(character.stepAnime).toBe(false);
+    expect(character.directionFix).toBe(false);
+    expect(character.through).toBe(false);
+    expect(character.alwaysOnTop).toBe(false);
+  });
+
+  it('keeps a blocked non-skippable move route on the same command', () => {
+    const character = new Game_Character();
+    character.moveto(0, 0);
+    character.setMoveRoute({
+      list: [
+        { code: 4, parameters: [] },
+        { code: 27, parameters: [6] },
+        { code: 0, parameters: [] },
+      ],
+      repeat: false,
+      skippable: false,
+    });
+
+    character.moveTypeCustom();
+    character.moveTypeCustom();
+
+    expect(character.direction).toBe(8);
+    expect(character.y).toBe(0);
+    expect($game_switches.isOn(6)).toBe(false);
+  });
+
+  it('advances a blocked skippable move route to the next command', () => {
+    const character = new Game_Character();
+    character.moveto(0, 0);
+    character.setMoveRoute({
+      list: [
+        { code: 4, parameters: [] },
+        { code: 27, parameters: [7] },
+        { code: 0, parameters: [] },
+      ],
+      repeat: false,
+      skippable: true,
+    });
+
+    character.moveTypeCustom();
+    character.moveTypeCustom();
+
+    expect(character.direction).toBe(8);
+    expect(character.y).toBe(0);
+    expect($game_switches.isOn(7)).toBe(true);
+  });
+
+  it('waits during a forced move route before continuing', () => {
+    const character = new Game_Character();
+    character.forceMoveRoute({
+      list: [
+        { code: 15, parameters: [2] },
+        { code: 27, parameters: [8] },
+        { code: 0, parameters: [] },
+      ],
+      repeat: false,
+      skippable: true,
+    });
+
+    for (let i = 0; i < 3; i += 1) {
+      character.update();
+      expect($game_switches.isOn(8)).toBe(false);
+    }
+
+    character.update();
+
+    expect($game_switches.isOn(8)).toBe(true);
+  });
+
+  it('restores the original custom route after a forced route finishes', () => {
+    const character = new Game_Character();
+    character.setMoveRoute({
+      list: [
+        { code: 16, parameters: [] },
+        { code: 0, parameters: [] },
+      ],
+      repeat: false,
+      skippable: true,
+    });
+
+    character.forceMoveRoute({
+      list: [
+        { code: 18, parameters: [] },
+        { code: 0, parameters: [] },
+      ],
+      repeat: false,
+      skippable: true,
+    });
+    expect(character.direction).toBe(6);
+
+    character.moveTypeCustom();
+    character.moveTypeCustom();
+
+    expect(character.direction).toBe(2);
+  });
 });
