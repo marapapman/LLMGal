@@ -571,7 +571,7 @@ project-scaffold (无依赖，最先)
 **后续范围**：
 
 - [x] `Scene_Item` 的秘籍错误提示切换到 Ruby 对话窗口形态
-- [ ] `菜花宝典` 分支补音效与更完整的 UI 层次
+- [x] `菜花宝典` 分支补音效与更完整的 UI 层次（确认文案切到 `$data_text.caihua_ask*`，女性/文盲/非本门失败与 B 取消写入 `$game_system.lastSe`；`npm run build`、`npm test` 552/552 通过）
 
 ---
 

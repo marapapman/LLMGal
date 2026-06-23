@@ -19,9 +19,12 @@ import itemsJson from "../../../public/data/Items.json";
 import weaponsJson from "../../../public/data/Weapons.json";
 import gmudWeaponsJson from "../../../public/data/GmudWeapon.json";
 import armorsJson from "../../../public/data/Armors.json";
+import gmudSystemJson from "../../../public/data/GmudSystem.json";
+import gmudTextJson from "../../../public/data/GmudText.json";
 import {
 	$game_actors,
 	$game_party,
+	$game_system,
 	$input,
 	setGameSystem,
 	setGameTemp,
@@ -35,6 +38,17 @@ import {
 	setGamePlayer,
 	setInput,
 } from "../../../src/shell/globals";
+
+const exportedGmudText = gmudTextJson as {
+	caihua_ask1: string;
+	caihua_ask2: string;
+	no_int_text: string;
+	not_read_text: string;
+};
+const exportedGmudSystem = gmudSystemJson as {
+	buzzer_se: { name: string };
+	cancel_se: { name: string };
+};
 
 function resetGlobals(): void {
 	setGameSwitches(new Game_Switches());
@@ -137,7 +151,8 @@ describe("Scene_Item", () => {
 
 		expect(registry.$scene).toBe(scene);
 		expect(scene.talkWindow.visible).toBe(true);
-		expect(scene.talkWindow.text).toContain("文盲");
+		expect(scene.talkWindow.text).toBe(exportedGmudText.no_int_text);
+		expect($game_system.lastSe?.name).toBe(exportedGmudSystem.buzzer_se.name);
 		expect(scene.itemWindow.active).toBe(false);
 		expect($game_party.itemNumber(11)).toBe(1);
 
@@ -168,7 +183,8 @@ describe("Scene_Item", () => {
 
 		expect(registry.$scene).toBe(scene);
 		expect(scene.talkWindow.visible).toBe(true);
-		expect(scene.talkWindow.text).toContain("本门武功");
+		expect(scene.talkWindow.text).toBe(exportedGmudText.not_read_text);
+		expect($game_system.lastSe?.name).toBe(exportedGmudSystem.buzzer_se.name);
 		expect(actor.classId).toBe(1);
 		expect($game_party.itemNumber(11)).toBe(1);
 	});
@@ -193,7 +209,7 @@ describe("Scene_Item", () => {
 
 		expect(registry.$scene).toBe(scene);
 		expect(scene.talkWindow.visible).toBe(true);
-		expect(scene.talkWindow.text).toBe("真的要修炼吗？");
+		expect(scene.talkWindow.text).toBe(exportedGmudText.caihua_ask1);
 		expect(scene.confirmWindow.visible).toBe(true);
 		expect(scene.confirmWindow.active).toBe(true);
 		expect(scene.itemWindow.active).toBe(false);
@@ -204,7 +220,7 @@ describe("Scene_Item", () => {
 		$input.injectKeyDown("Enter");
 		registry.tick();
 
-		expect(scene.talkWindow.text).toBe("不后悔吗？");
+		expect(scene.talkWindow.text).toBe(exportedGmudText.caihua_ask2);
 		expect(actor.gender).toBe(0);
 
 		$input.injectKeyUp("Enter");
@@ -260,6 +276,35 @@ describe("Scene_Item", () => {
 		expect(actor.classId).toBe(0);
 	});
 
+	it("plays cancel sound when Caihua Baodian confirmation is dismissed with B", () => {
+		const actor = $game_actors.get(1);
+		if (!actor) throw new Error("actor 1 not found");
+		actor.learnKungfu(11, 1);
+		actor.gender = 0;
+		$game_party.addActor(1);
+		$game_party.gainItem(20, 1);
+
+		const registry = new SceneRegistry(new Graphics(), $input);
+		const scene = new Scene_Item($input, registry, $game_party, $game_actors);
+		registry.$scene = scene;
+		registry.tick();
+
+		$input.injectKeyDown("Enter");
+		registry.tick();
+
+		$input.injectKeyUp("Enter");
+		$input.update();
+		$input.injectKeyDown("Escape");
+		registry.tick();
+
+		expect(registry.$scene).toBe(scene);
+		expect(scene.confirmWindow.visible).toBe(false);
+		expect(scene.talkWindow.visible).toBe(false);
+		expect(scene.itemWindow.active).toBe(true);
+		expect(actor.gender).toBe(0);
+		expect($game_system.lastSe?.name).toBe(exportedGmudSystem.cancel_se.name);
+	});
+
 	it("does not confirm or study Caihua Baodian for a female actor", () => {
 		const actor = $game_actors.get(1);
 		if (!actor) throw new Error("actor 1 not found");
@@ -281,6 +326,7 @@ describe("Scene_Item", () => {
 		expect(actor.gender).toBe(1);
 		expect(actor.classId).toBe(0);
 		expect($game_party.itemNumber(20)).toBe(1);
+		expect($game_system.lastSe?.name).toBe(exportedGmudSystem.buzzer_se.name);
 	});
 
 	it("equips the selected weapon when C is pressed", () => {

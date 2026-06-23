@@ -21,6 +21,7 @@ export class Game_System {
 
   private _playingBgm: AudioFile | null = null;
   private _memorizedBgm: AudioFile | null = null;
+  private _lastSe: AudioFile | null = null;
 
   public frameCount = 0;
 
@@ -42,6 +43,22 @@ export class Game_System {
 
   get playingBgm(): AudioFile | null {
     return this._playingBgm;
+  }
+
+  sePlay(se: AudioFile | null): void {
+    if (se != null && se.name !== '') {
+      this._lastSe = {
+        name: se.name,
+        volume: se.volume,
+        pitch: se.pitch,
+      };
+    } else {
+      this._lastSe = null;
+    }
+  }
+
+  get lastSe(): AudioFile | null {
+    return this._lastSe;
   }
 
   startTimer(seconds: number): void {
@@ -67,6 +84,7 @@ export class Game_System {
       outputText: this.outputText,
       playingBgm: this._playingBgm,
       memorizedBgm: this._memorizedBgm,
+      lastSe: this._lastSe,
       frameCount: this.frameCount,
     };
   }
@@ -85,6 +103,7 @@ export class Game_System {
     this.outputText = (record.outputText as string) ?? this.outputText;
     this._playingBgm = (record.playingBgm as AudioFile | null) ?? this._playingBgm;
     this._memorizedBgm = (record.memorizedBgm as AudioFile | null) ?? this._memorizedBgm;
+    this._lastSe = (record.lastSe as AudioFile | null) ?? this._lastSe;
     this.frameCount = (record.frameCount as number) ?? this.frameCount;
   }
 

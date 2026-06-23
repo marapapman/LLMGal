@@ -3,6 +3,7 @@ import type { Input } from "../../rgss/Input";
 import type { Game_Party } from "../../data/Game_Party";
 import type { Game_Actors } from "../../data/Game_Actors";
 import type { EquipItem } from "../../data/Game_Actor";
+import type { AudioFile } from "../../data/Game_System";
 import type { SceneRegistry } from "../scene-registry";
 import { Scene_Menu } from "./Scene_Menu";
 import { Scene_Study } from "../Scene_Study";
@@ -10,8 +11,11 @@ import { Window_Item } from "../../rgss/window/Window_Item";
 import { WindowCommand } from "../../rgss/window/WindowCommand";
 import { WindowHelp } from "../../rgss/window/WindowHelp";
 import { weaponEquipData } from "@data/weapon-data";
+import { $game_system } from "../../shell/globals";
 import itemsJson from "../../../public/data/Items.json";
 import gmudItemsJson from "../../../public/data/GmudItem.json";
+import gmudSystemJson from "../../../public/data/GmudSystem.json";
+import gmudTextJson from "../../../public/data/GmudText.json";
 
 interface ItemData {
 	id: number;
@@ -29,11 +33,25 @@ interface BookItemData {
 	skill_list?: unknown[];
 }
 
+interface GmudTextData {
+	caihua_ask1?: string;
+	caihua_ask2?: string;
+	no_int_text?: string;
+	not_read_text?: string;
+}
+
+interface GmudSystemData {
+	buzzer_se?: AudioFile;
+	cancel_se?: AudioFile;
+}
+
 const XIAOYAO_CLASS_ID = 9;
 const CAIHUA_BOOK_ID = 20;
 const GENDER_MALE = 0;
 const GENDER_FEMALE = 1;
 const GENDER_EUNUCH = 2;
+const GMUD_TEXT = gmudTextJson as GmudTextData;
+const GMUD_SYSTEM = gmudSystemJson as GmudSystemData;
 
 export class Scene_Item extends Scene {
 	static readonly sceneName = "Scene_Item";
@@ -245,6 +263,7 @@ export class Scene_Item extends Scene {
 		}
 		if (book.id === CAIHUA_BOOK_ID) {
 			if (actor.gender === GENDER_FEMALE) {
+				this._playSe(GMUD_SYSTEM.buzzer_se);
 				return;
 			}
 			if (actor.gender === GENDER_MALE) {
@@ -253,11 +272,13 @@ export class Scene_Item extends Scene {
 			}
 		}
 		if (actor.getKungfuLevel(11) === 0) {
-			this._showTalkWindow("你还是文盲！", "先学会读书识字后才能研读秘籍");
+			this._playSe(GMUD_SYSTEM.buzzer_se);
+			this._showTalkWindow(this._text(GMUD_TEXT.no_int_text, "你还是文盲！"));
 			return;
 		}
 		if (actor.classId !== 0 && actor.classId !== XIAOYAO_CLASS_ID) {
-			this._showTalkWindow("还是先练好本门武功吧。");
+			this._playSe(GMUD_SYSTEM.buzzer_se);
+			this._showTalkWindow(this._text(GMUD_TEXT.not_read_text, "还是先练好本门武功吧。"));
 			return;
 		}
 		actor.classId = XIAOYAO_CLASS_ID;
@@ -279,7 +300,7 @@ export class Scene_Item extends Scene {
 			this._itemWindow.active = false;
 		}
 		this._caihuaAskStep = 1;
-		this._showTalkWindow("真的要修炼吗？");
+		this._showTalkWindow(this._text(GMUD_TEXT.caihua_ask1, "真的要修炼吗？"));
 		this._confirmWindow.index = 0;
 		this._confirmWindow.visible = true;
 		this._confirmWindow.active = true;
@@ -288,6 +309,7 @@ export class Scene_Item extends Scene {
 
 	private _handleCaihuaConfirm(): void {
 		if (this._input.trigger("B")) {
+			this._playSe(GMUD_SYSTEM.cancel_se);
 			this._closeCaihuaConfirm();
 			return;
 		}
@@ -300,7 +322,7 @@ export class Scene_Item extends Scene {
 		}
 		if (this._caihuaAskStep === 1) {
 			this._caihuaAskStep = 2;
-			this._showTalkWindow("不后悔吗？");
+			this._showTalkWindow(this._text(GMUD_TEXT.caihua_ask2, "不后悔吗？"));
 			return;
 		}
 		const actor = this._party.actors[0];
@@ -321,6 +343,16 @@ export class Scene_Item extends Scene {
 		}
 		if (this._itemWindow) {
 			this._itemWindow.active = true;
+		}
+	}
+
+	private _text(value: string | undefined, fallback: string): string {
+		return value != null && value.length > 0 ? value : fallback;
+	}
+
+	private _playSe(se: AudioFile | undefined): void {
+		if (se != null) {
+			$game_system.sePlay(se);
 		}
 	}
 

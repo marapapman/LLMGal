@@ -16,6 +16,20 @@ describe('Game_System', () => {
     expect(system.playingBgm).toBe(bgm);
   });
 
+  it('records the last played sound effect and restores it', () => {
+    const system = new Game_System();
+    const se = { name: 'Buzzer', volume: 80, pitch: 90 };
+
+    system.sePlay(se);
+
+    expect(system.lastSe).toEqual(se);
+
+    const restored = new Game_System();
+    restored.restore(system.toJSON());
+
+    expect(restored.lastSe).toEqual(se);
+  });
+
   it('reports timer as working immediately after start and false after it reaches zero', () => {
     const system = new Game_System();
 
