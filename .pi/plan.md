@@ -851,7 +851,7 @@ project-scaffold (无依赖，最先)
 - [x] 顾炎武领奖入口与奖励发放
 - [x] 平一指击杀任务与战斗结果回写
 - [x] 通缉犯动态事件与奖励 UI
-- [ ] `GmudSystem.json` 逐步替换仍在硬编码的菜单/文案常量
+- [x] `GmudSystem.json` 逐步替换仍在硬编码的菜单/文案常量（NPC `menu_type` 与 `$data_text.have_school` 已接入导出数据；`npm run build`、`npm test` 550/550 通过）
 
 ---
 

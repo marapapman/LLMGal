@@ -76,6 +76,7 @@ interface TeacherNeedData {
 }
 
 interface GmudTextData {
+	have_school?: unknown;
 	normal_talk?: unknown;
 	sp_talk_text?: Record<string, unknown>;
 	quest_talk?: Record<string, unknown>;
@@ -144,6 +145,7 @@ interface GmudTextData {
 interface GmudSystemData {
 	game_choice?: unknown;
 	home_position?: unknown;
+	menu_type?: unknown;
 	sword_menu?: unknown;
 	direction_menu?: unknown;
 	set_weapon_name?: unknown;
@@ -215,6 +217,12 @@ const MAX_SWORD_NAME_LENGTH = 8;
 const HAVE_SCHOOL_TEXT = [
 	"你已自创门派，无需拜师吧？",
 	"你已另有名师，还想到我这儿来偷学师艺吗？",
+] as const;
+const DEFAULT_NPC_MENUS = [
+	["交谈", "查看", "战斗"],
+	["交谈", "查看", "战斗", "交易"],
+	["交谈", "查看", "战斗", "拜师"],
+	["交谈", "查看", "战斗", "请教"],
 ] as const;
 const BAISHI_SUCCESS_TEXT = "你跪了下来，向name恭恭敬敬地磕了四个响头，叫道：「师父」！";
 const COUPLE_NET_CANCEL_TEXT = "取消连接！";
@@ -487,15 +495,15 @@ export class Scene_Event extends Scene {
 		const enemy = this._enemyData();
 		const type = Number(enemy?.type ?? 0);
 		if (this._isStudyNpc(type)) {
-			return ["交谈", "查看", "战斗", "请教"];
+			return this._systemTextMatrixRow(GMUD_SYSTEM.menu_type, 3, DEFAULT_NPC_MENUS[3]);
 		}
 		if (type > 0) {
-			return ["交谈", "查看", "战斗", "拜师"];
+			return this._systemTextMatrixRow(GMUD_SYSTEM.menu_type, 2, DEFAULT_NPC_MENUS[2]);
 		}
 		if (type === -1) {
-			return ["交谈", "查看", "战斗", "交易"];
+			return this._systemTextMatrixRow(GMUD_SYSTEM.menu_type, 1, DEFAULT_NPC_MENUS[1]);
 		}
-		return ["交谈", "查看", "战斗"];
+		return this._systemTextMatrixRow(GMUD_SYSTEM.menu_type, 0, DEFAULT_NPC_MENUS[0]);
 	}
 
 	private _startNonNpcEvent(): void {
@@ -1482,6 +1490,13 @@ export class Scene_Event extends Scene {
 			.map((entry) => String(entry ?? ""))
 			.filter((entry) => entry.length > 0);
 		return entries.length > 0 ? entries : [...fallback];
+	}
+
+	private _systemTextMatrixRow(value: unknown, index: number, fallback: readonly string[]): string[] {
+		if (!Array.isArray(value)) {
+			return [...fallback];
+		}
+		return this._systemTextList(value[index], fallback);
 	}
 
 	private _commonTalk(): string {
@@ -2496,11 +2511,19 @@ export class Scene_Event extends Scene {
 		}
 		const schoolType = Math.max(0, Math.floor(Number(enemy.type ?? 0)));
 		if (actor.classId === 9) {
-			this._helpWindow?.set_text(HAVE_SCHOOL_TEXT[0]);
+			this._helpWindow?.set_text(this._textArrayEntry(
+				GMUD_TEXT.have_school,
+				0,
+				HAVE_SCHOOL_TEXT[0],
+			));
 			return;
 		}
 		if (actor.classId !== 0 && actor.classId !== schoolType) {
-			this._helpWindow?.set_text(HAVE_SCHOOL_TEXT[1]);
+			this._helpWindow?.set_text(this._textArrayEntry(
+				GMUD_TEXT.have_school,
+				1,
+				HAVE_SCHOOL_TEXT[1],
+			));
 			return;
 		}
 		const result = this._teacherResult(actor);

@@ -24,6 +24,8 @@ import { Input } from "../../src/rgss/Input";
 import { Graphics } from "../../src/rgss/Graphics";
 import { clearAllSaves, hasSave, saveGame } from "../../src/shell/save";
 import actorsJson from "../../public/data/Actors.json";
+import gmudSystemJson from "../../public/data/GmudSystem.json";
+import gmudTextJson from "../../public/data/GmudText.json";
 import taskJson from "../../public/data/GmudTask.json";
 import {
 	$game_actors,
@@ -46,6 +48,9 @@ import {
 	setGameVariables,
 	setInput,
 } from "../../src/shell/globals";
+
+const exportedNpcMenus = gmudSystemJson.menu_type as readonly (readonly string[])[];
+const exportedHaveSchoolText = gmudTextJson.have_school as readonly string[];
 
 function resetGlobals(): void {
 	clearAllSaves();
@@ -595,6 +600,36 @@ describe("Scene_Event", () => {
 		expect(registry.$scene).toBeInstanceOf(Scene_Study);
 		const study = registry.$scene as Scene_Study;
 		expect(study.selectedStudyEntry).toEqual({ kungfuId: 2, maxLevel: 60 });
+	});
+
+	it("uses exported Ruby NPC menu_type labels", () => {
+		const actor = $game_actors.get(1);
+		if (!actor) throw new Error("actor 1 not found");
+		$game_party.addActor(1);
+
+		const commandNames = (npcId: number, expected: readonly string[]): string[] => {
+			const registry = new SceneRegistry(new Graphics(), $input);
+			const scene = new Scene_Event({
+				npcId,
+				input: $input,
+				registry,
+				actor,
+				party: $game_party,
+			});
+			registry.$scene = scene;
+			registry.tick();
+			return Array.from(
+				{ length: expected.length },
+				(_entry, index) => scene.npcMenu.get_command_name(index),
+			);
+		};
+
+		expect(commandNames(2, exportedNpcMenus[0])).toEqual(exportedNpcMenus[0]);
+		expect(commandNames(1, exportedNpcMenus[1])).toEqual(exportedNpcMenus[1]);
+		expect(commandNames(39, exportedNpcMenus[2])).toEqual(exportedNpcMenus[2]);
+
+		actor.teacherId = 39;
+		expect(commandNames(39, exportedNpcMenus[3])).toEqual(exportedNpcMenus[3]);
 	});
 
 	it("keeps Duxing Daxia study locked until enough exp is earned", () => {
@@ -1439,7 +1474,20 @@ describe("Scene_Event", () => {
 
 		expect(actor.teacherId).toBe(0);
 		expect(actor.classId).toBe(2);
-		expect(scene.helpWindow.text).toContain("另有名师");
+		expect(scene.helpWindow.text).toBe(exportedHaveSchoolText[1]);
+	});
+
+	it("rejects apprentice command when actor founded a custom school", () => {
+		const actor = $game_actors.get(1);
+		if (!actor) throw new Error("actor 1 not found");
+		actor.classId = 9;
+		$game_party.addActor(1);
+
+		const scene = runTeacherCommand(39, actor);
+
+		expect(actor.teacherId).toBe(0);
+		expect(actor.classId).toBe(9);
+		expect(scene.helpWindow.text).toBe(exportedHaveSchoolText[0]);
 	});
 
 	it("rejects apprentice command when teacher requirements are not met", () => {
