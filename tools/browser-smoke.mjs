@@ -216,7 +216,9 @@ async function appState(cdp) {
 				taskKillName: task?.killName ?? null,
 				taskWantedPlace: task?.wantedPlace ?? null,
 				taskWantedName: task?.wantedName ?? null,
+				taskWantedTime: task?.wantedTime ?? null,
 				taskWantedReward: task?.wantedReward ?? null,
+				taskStoneTime: task?.stoneTime ?? null,
 				taskGuReward: task?.guReward ?? null,
 				taskFinishFlag: task?.finishFlag ?? null,
 				actorExp: actor?.exp ?? null,
@@ -253,6 +255,7 @@ async function appState(cdp) {
 				item1Count: party?.itemNumber?.(1) ?? 0,
 				item2Count: party?.itemNumber?.(2) ?? 0,
 				item6Count: party?.itemNumber?.(6) ?? 0,
+				item16Count: party?.itemNumber?.(16) ?? 0,
 				item17Count: party?.itemNumber?.(17) ?? 0,
 				item18Count: party?.itemNumber?.(18) ?? 0,
 				item21Count: party?.itemNumber?.(21) ?? 0,
@@ -632,6 +635,52 @@ async function run() {
 		await screenshot(cdp, "04j-non-npc-wanted-board");
 		await injectKeyWithTicks(cdp, "Enter", 1, 3);
 		await waitForScene(cdp, "Scene_Map", "Non-NPC wanted board did not return to the map");
+
+		await evaluate(
+			cdp,
+			`(() => {
+				globalThis.__game_party.gainItem(16, 1);
+				globalThis.__game_task.wantedTime = 20000;
+				globalThis.__game_task.stoneTime = 30000;
+				return true;
+			})()`,
+		);
+		await callGameEvent(cdp, 11, 0, 1);
+		state = await waitFor(async () => {
+			const next = await appState(cdp);
+			return next.sceneName === "Scene_Event" &&
+				next.item16Count === 0 &&
+				next.taskWantedTime === 9200 &&
+				next.taskStoneTime === 19200 &&
+				String(next.helpText ?? "").includes("ZZZ")
+				? next
+				: null;
+		}, "Non-NPC drink wine event did not consume wine and update timers");
+		await screenshot(cdp, "04k-non-npc-drink-wine");
+		await injectKeyWithTicks(cdp, "Enter", 1, 3);
+		await waitForScene(cdp, "Scene_Map", "Non-NPC drink wine did not return to the map");
+
+		await evaluate(
+			cdp,
+			`(() => {
+				globalThis.__game_temp.eventCalling = true;
+				globalThis.__game_temp.eventType = 13;
+				globalThis.__game_temp.eventId = 59;
+				globalThis.__game_temp.eventNumber = 0;
+				return true;
+			})()`,
+		);
+		state = await waitForStateWithTicks(cdp, async () => {
+			const next = await appState(cdp);
+			return next.sceneName === "Scene_Map" &&
+				next.mapId === 59 &&
+				next.player?.x === 16 &&
+				next.player?.y === 7
+				? next
+				: null;
+		}, "Non-NPC tan transfer event did not move to map 59");
+		await screenshot(cdp, "04l-non-npc-tan-transfer");
+
 		await evaluate(
 			cdp,
 			`(() => {
@@ -642,6 +691,8 @@ async function run() {
 				globalThis.__game_party.loseItem(18, 99);
 				globalThis.__game_party.loseArmor(31, 99);
 				globalThis.__game_task.clearWanted?.(globalThis.__game_temp);
+				globalThis.__game_task.wantedTime = -1000;
+				globalThis.__game_task.stoneTime = -1000;
 				return true;
 			})()`,
 		);

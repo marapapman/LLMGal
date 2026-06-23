@@ -79,6 +79,7 @@ interface GmudTextData {
 	finish_work_text?: string;
 	wanted_text?: string;
 	no_wanted_text?: string;
+	drink_wine_text?: string;
 	i_know_text?: string;
 	give_task_text?: unknown;
 	task_undo_text?: unknown;
@@ -181,6 +182,8 @@ export class Scene_Event extends Scene {
 	private _talkStep = 0;
 	private _fishStep = 0;
 	private _textQueue: string[] = [];
+	private _returnToMapOnUpdate = false;
+	private _mapTransferOnUpdate: { mapId: number; x: number; y: number } | null = null;
 
 	constructor(options: SceneEventOptions = {}) {
 		super(options.phaserScene);
@@ -288,6 +291,17 @@ export class Scene_Event extends Scene {
 		this._statusWindow?.update();
 		this._npcMenu?.update();
 		this._confirmWindow?.update();
+		if (this._mapTransferOnUpdate) {
+			const transfer = this._mapTransferOnUpdate;
+			this._mapTransferOnUpdate = null;
+			this._moveToMap(transfer.mapId, transfer.x, transfer.y);
+			return;
+		}
+		if (this._returnToMapOnUpdate) {
+			this._returnToMapOnUpdate = false;
+			this._returnToMap();
+			return;
+		}
 		if (!input) {
 			return;
 		}
@@ -367,6 +381,12 @@ export class Scene_Event extends Scene {
 				return;
 			case 9:
 				this._startArrestBoardEvent();
+				return;
+			case 11:
+				this._startDrinkWineEvent();
+				return;
+			case 13:
+				this._startTanTransferEvent();
 				return;
 			default:
 				this._talkStep = 3;
@@ -448,6 +468,35 @@ export class Scene_Event extends Scene {
 	private _startArrestBoardEvent(): void {
 		this._talkStep = 3;
 		this._setHelpText(this._wantedBoardText());
+	}
+
+	private _startDrinkWineEvent(): void {
+		const party = this._party ?? $game_party;
+		if (party.itemNumber(16) === 0) {
+			this._returnToMapOnUpdate = true;
+			return;
+		}
+		party.loseItem(16, 1);
+		if ($game_task) {
+			$game_task.wantedTime -= 10800;
+			$game_task.stoneTime -= 10800;
+		}
+		this._talkStep = 3;
+		this._setHelpText(GMUD_TEXT.drink_wine_text ?? "好困啊...ZZZ...");
+	}
+
+	private _startTanTransferEvent(): void {
+		const coordinate = this._tanCoordinate(this._npcId, this._eventNumber);
+		if (coordinate == null) {
+			this._talkStep = 3;
+			this._setHelpText("这个入口暂时无法通行。");
+			return;
+		}
+		this._mapTransferOnUpdate = {
+			mapId: this._npcId,
+			x: coordinate[0],
+			y: coordinate[1],
+		};
 	}
 
 	private _confirmMenu(): void {
@@ -847,6 +896,23 @@ export class Scene_Event extends Scene {
 	private _mapName(mapId: number): string {
 		const data = (mapInfosJson as Record<string, { name?: string } | undefined>)[String(mapId)];
 		return data?.name ?? `地图${mapId}`;
+	}
+
+	private _tanCoordinate(mapId: number, index: number): readonly [number, number] | null {
+		const coordinates = TASK_DATA.tanMapXy.get(mapId);
+		if (!Array.isArray(coordinates)) {
+			return null;
+		}
+		const entry = coordinates[Math.max(0, Math.floor(index))];
+		if (!Array.isArray(entry) || entry.length < 2) {
+			return null;
+		}
+		const x = Number(entry[0]);
+		const y = Number(entry[1]);
+		if (!Number.isFinite(x) || !Number.isFinite(y)) {
+			return null;
+		}
+		return [Math.floor(x), Math.floor(y)];
 	}
 
 	private _commonTalk(): string {
@@ -1353,6 +1419,26 @@ export class Scene_Event extends Scene {
 			this.phaserScene,
 			registry,
 		);
+	}
+
+	private _moveToMap(mapId: number, x: number, y: number): void {
+		const registry = this._registry;
+		if (registry) {
+			registry.$scene = new Scene_Map(
+				registry.graphics,
+				mapId,
+				x,
+				y,
+				this.phaserScene,
+				registry,
+			);
+			return;
+		}
+		$game_temp.playerTransferring = true;
+		$game_temp.playerNewMapId = mapId;
+		$game_temp.playerNewX = x;
+		$game_temp.playerNewY = y;
+		$game_temp.playerNewDirection = $game_player?.direction ?? 2;
 	}
 
 	private _enemyData(): EnemyData | undefined {

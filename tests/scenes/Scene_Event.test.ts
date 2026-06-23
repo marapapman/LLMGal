@@ -309,6 +309,62 @@ describe("Scene_Event", () => {
 		expect(helpText(badActorBoard)).toContain("小恶人");
 	});
 
+	it("handles non-NPC drink wine events", () => {
+		$game_party.gainItem(16, 1);
+		$game_task.wantedTime = 20000;
+		$game_task.stoneTime = 30000;
+		const registry = new SceneRegistry(new Graphics(), $input);
+		const scene = new Scene_Event({
+			eventType: 11,
+			input: $input,
+			registry,
+			party: $game_party,
+		});
+		registry.$scene = scene;
+		registry.tick();
+
+		expect($game_party.itemNumber(16)).toBe(0);
+		expect($game_task.wantedTime).toBe(9200);
+		expect($game_task.stoneTime).toBe(19200);
+		expect(helpText(scene)).toContain("ZZZ");
+
+		tap(registry);
+		expect(registry.$scene?.sceneName).toBe("Scene_Map");
+	});
+
+	it("returns to the map when drinking wine without wine", () => {
+		const registry = new SceneRegistry(new Graphics(), $input);
+		const scene = new Scene_Event({
+			eventType: 11,
+			input: $input,
+			registry,
+			party: $game_party,
+		});
+		registry.$scene = scene;
+		registry.tick();
+
+		expect(registry.$scene?.sceneName).toBe("Scene_Map");
+	});
+
+	it("handles non-NPC tan map transfer events", () => {
+		const registry = new SceneRegistry(new Graphics(), $input);
+		const scene = new Scene_Event({
+			eventType: 13,
+			npcId: 59,
+			eventNumber: 0,
+			input: $input,
+			registry,
+			party: $game_party,
+		});
+		registry.$scene = scene;
+		registry.tick();
+
+		expect(registry.$scene?.sceneName).toBe("Scene_Map");
+		expect($game_map.mapId).toBe(59);
+		expect($game_player.x).toBe(16);
+		expect($game_player.y).toBe(7);
+	});
+
 	it("opens Scene_Study from a teacher's study command", () => {
 		const actor = $game_actors.get(1);
 		if (!actor) throw new Error("actor 1 not found");
