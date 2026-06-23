@@ -383,16 +383,6 @@ async function callGameEvent(cdp, eventType, eventId = 0, eventNumber = 1) {
 	}, `Scene_Event did not open for event type ${eventType} id ${eventId}`);
 }
 
-async function callSceneEvent(cdp, npcId) {
-	await callGameEvent(cdp, 0, npcId, 1);
-	return waitFor(async () => {
-		const state = await appState(cdp);
-		return state.sceneName === "Scene_Event" && state.sceneNpcId === npcId
-			? state
-			: null;
-	}, `Scene_Event did not open for NPC ${npcId}`);
-}
-
 async function openRealMapNpcEvent(cdp, { mapId, x, y, direction, npcId }) {
 	await evaluate(
 		cdp,
@@ -483,6 +473,38 @@ async function openRealMapScriptedNpcEvent(cdp, { mapId, npcId }) {
 			? state
 			: null;
 	}, `Scripted NPC ${npcId} did not open Scene_Event`);
+}
+
+async function openAnyRealMapScriptedNpcEvent(cdp, npcId) {
+	const mapId = await evaluate(
+		cdp,
+		`(() => {
+			const map = globalThis.__game_map;
+			if (!map?.setup) throw new Error("game map is not initialized");
+			const originalMapId = Number(map.mapId ?? 0);
+			const pattern = "Scene_Event.new(0,${String(npcId)})";
+			for (let mapId = 1; mapId <= 200; mapId += 1) {
+				try {
+					map.setup(mapId);
+				} catch {
+					continue;
+				}
+				const events = map?.events?.values ? [...map.events.values()] : [];
+				if (events.some((event) =>
+					event.list?.some?.((command) =>
+						command.parameters?.some?.((parameter) => String(parameter).includes(pattern))
+					)
+				)) {
+					return mapId;
+				}
+			}
+			if (originalMapId > 0) {
+				map.setup(originalMapId);
+			}
+			throw new Error("scripted NPC event ${String(npcId)} was not found on any exported map");
+		})()`,
+	);
+	return openRealMapScriptedNpcEvent(cdp, { mapId, npcId });
 }
 
 async function tickFrames(cdp, count = 1) {
@@ -2042,7 +2064,7 @@ async function run() {
 				return true;
 			})()`,
 		);
-		await callSceneEvent(cdp, 26);
+		await callGameEvent(cdp, 0, 26, 1);
 		await screenshot(cdp, "18-scene-event-ping-yizhi");
 		await press(cdp, "Enter");
 		state = await waitFor(async () => {
@@ -2059,7 +2081,7 @@ async function run() {
 		await press(cdp, "Enter");
 		await waitForScene(cdp, "Scene_Map", "Scene_Event Ping Yizhi task did not return to the map");
 
-		await callSceneEvent(cdp, pingTargetId);
+		await openAnyRealMapScriptedNpcEvent(cdp, pingTargetId);
 		await screenshot(cdp, "18c-scene-event-ping-yizhi-target");
 		await evaluate(
 			cdp,

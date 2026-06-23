@@ -818,6 +818,7 @@ project-scaffold (无依赖，最先)
 
 **后续范围**：
 
+- [x] 浏览器 smoke 的静态角色 NPC 与动态平一指目标改为从真实地图事件脚本定位，并通过地图确认键触发；`eventCalling` 仅保留非 NPC 事件与 NPC 26 tile 事件
 - [ ] 浏览器 smoke 从地图角色碰撞/确认键触发真实 NPC 事件，而不是直接注入 `eventCalling`
 - [x] 夫妻联机协议完成后补传授/接受成功路径的浏览器 smoke
 
