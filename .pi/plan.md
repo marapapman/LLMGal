@@ -364,7 +364,7 @@ project-scaffold (无依赖，最先)
 - [x] 秘籍门派限制第一阶段接入（读书入逍遥 + 非本门阻止）
 - [x] 夫妻传授 `studyType=2` 第一阶段接入（`actor.coupleKungfuList`）
 - [x] `Scene_Study` 教师请教入口第一阶段接入（`Scene_Event` 菜单）
-- [ ] `Scene_Study` 教师事件完整接入（自定义 Scene_Event 拜师链路）
+- [x] `Scene_Study` 教师事件完整接入（自定义 Scene_Event 拜师链路；P16/P21）
 - [ ] 师徒/夫妻/帮派等可学武功列表来源与 Ruby 事件链路接入
 - [ ] 武功装备、特殊技能使用、练功与战斗公式完整联动
 - [ ] 武功列表/学艺状态在菜单或任务 UI 中展示
@@ -394,10 +394,10 @@ project-scaffold (无依赖，最先)
 
 **后续范围**：
 
-- [ ] Interpreter/事件脚本接入教师、秘籍、夫妻传授入口
+- [x] Interpreter/事件脚本接入教师、秘籍、夫妻传授入口（P11/P12/P14）
 - [x] 按 Ruby 补齐续学确认窗口和学习进度条
-- [ ] 学习期间帧率/地图背景行为补齐
-- [ ] 师徒/夫妻/帮派 skill list 数据源接入
+- [x] 学习期间帧率/地图背景行为补齐（P55）
+- [x] 师徒/夫妻/秘籍 skill list 数据源接入（P11/P12/P14/P16）
 
 ---
 
@@ -425,8 +425,8 @@ project-scaffold (无依赖，最先)
 **后续范围**：
 
 - [x] 学艺从事件解释器实际切入 `Scene_Study`（`Scene_Study.new(id,type)` 数字形式）
-- [ ] 学艺期间地图背景/帧率表现与 Ruby 进一步对齐
-- [ ] 使用导出的教师、秘籍、夫妻传授数据源替代测试构造列表
+- [x] 学艺期间地图背景/帧率表现与 Ruby 进一步对齐（P55）
+- [x] 使用导出的教师、秘籍、夫妻传授数据源替代测试构造列表（P11/P12/P14）
 
 ---
 
@@ -455,7 +455,7 @@ project-scaffold (无依赖，最先)
 
 - [x] `Scene_Event` NPC 菜单“请教”链路接入 `Scene_Study`
 - [x] 秘籍 item `skill_list` 解析后接入 `studyType=1`
-- [ ] 夫妻传授 `studyType=2` 与 actor couple skill list 接入
+- [x] 夫妻传授 `studyType=2` 与 actor couple skill list 接入（P14/P48）
 
 ---
 
@@ -644,7 +644,7 @@ project-scaffold (无依赖，最先)
 - [x] `Scene_Event` 非 NPC type 分支第十阶段（桃花源已有房屋返回）接入
 - [x] `Scene_Event` 非 NPC type 分支第十一阶段（桃花源首次发现/山大王）接入
 - [x] `Scene_Event` 非 NPC type 分支第十二阶段（铸剑命名输入）接入
-- [ ] `Scene_Event` 非 NPC type 剩余分支（游戏厅小游戏）接入
+- [x] `Scene_Event` 非 NPC type 剩余分支（游戏厅小游戏）接入（P47）
 - [x] 拜师链路接入
 - [x] 交易链路接入
 - [x] 战斗链路接入
