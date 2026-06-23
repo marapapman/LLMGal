@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import { Game_Actors } from "../../src/data/Game_Actors";
 import { Game_Map } from "../../src/data/map/Game_Map";
 import { Game_Party } from "../../src/data/Game_Party";
@@ -14,6 +14,7 @@ import { Input } from "../../src/rgss/Input";
 import { Scene_Map } from "../../src/scenes/Scene_Map";
 import { Scene_Study } from "../../src/scenes/Scene_Study";
 import { SceneRegistry } from "../../src/scenes/scene-registry";
+import { Spriteset_Map } from "../../src/systems/Spriteset_Map";
 import {
 	$game_actor,
 	$game_party,
@@ -82,6 +83,18 @@ describe("Scene_Study", () => {
 		resetGlobals();
 	});
 
+	it("creates and updates the map spriteset behind the study windows", () => {
+		const { registry, scene } = startStudy([[2, 10]]);
+		const update = vi.spyOn(scene.spriteset, "update");
+
+		expect(scene.spriteset).toBeInstanceOf(Spriteset_Map);
+		expect(scene.spriteset.layers.length).toBeGreaterThanOrEqual(3);
+
+		registry.tick();
+
+		expect(update).toHaveBeenCalledTimes(1);
+	});
+
 	it("lists teacher kungfu entries and studies the selected skill", () => {
 		$game_actor.gainPot(2);
 		$game_party.gainGold(20);
@@ -100,6 +113,7 @@ describe("Scene_Study", () => {
 		expect(scene.confirmWindow.active).toBe(true);
 		expect(scene.skillWindow.active).toBe(false);
 		expect(scene.progressWindow.visible).toBe(false);
+		expect(registry.graphics.frame_rate).toBe(40);
 	});
 
 	it("shows progress without opening confirm when a study step does not level up", () => {
@@ -117,6 +131,7 @@ describe("Scene_Study", () => {
 		expect(scene.progressWindow.required).toBe(36);
 		expect(scene.confirmWindow.visible).toBe(false);
 		expect(scene.skillWindow.active).toBe(true);
+		expect(registry.graphics.frame_rate).toBe(120);
 	});
 
 	it("continues learning from the confirm window", () => {
@@ -170,9 +185,11 @@ describe("Scene_Study", () => {
 
 	it("returns to the map when canceled", () => {
 		const { registry } = startStudy([[2, 10]]);
+		registry.graphics.frame_rate = 120;
 
 		tap("Escape", registry);
 
 		expect(registry.$scene).toBeInstanceOf(Scene_Map);
+		expect(registry.graphics.frame_rate).toBe(40);
 	});
 });

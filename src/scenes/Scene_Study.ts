@@ -6,6 +6,7 @@ import { WindowCommand } from "../rgss/window/WindowCommand";
 import { WindowHelp } from "../rgss/window/WindowHelp";
 import { Window_StudyProgress } from "../rgss/window/Window_StudyProgress";
 import { $game_map, $game_player } from "../shell/globals";
+import { Spriteset_Map } from "../systems/Spriteset_Map";
 import { studyKungfuStep, type StudyFailureReason } from "../systems/study";
 import { Scene } from "./Scene";
 import { Scene_Map } from "./Scene_Map";
@@ -38,6 +39,7 @@ export class Scene_Study extends Scene {
 	private _helpWindow?: WindowHelp;
 	private _confirmWindow?: WindowCommand;
 	private _progressWindow?: Window_StudyProgress;
+	private _spriteset?: Spriteset_Map;
 
 	constructor(
 		input: Input,
@@ -86,12 +88,21 @@ export class Scene_Study extends Scene {
 		return this._progressWindow;
 	}
 
+	get spriteset(): Spriteset_Map {
+		if (!this._spriteset) {
+			throw new Error("spriteset has not been created");
+		}
+		return this._spriteset;
+	}
+
 	get selectedStudyEntry(): StudySkillEntry | null {
 		const index = this._skillWindow?.index ?? -1;
 		return index >= 0 ? this._skillList[index] ?? null : null;
 	}
 
 	start(): void {
+		this._registry.graphics.frame_rate = 40;
+		this._spriteset = new Spriteset_Map(this.phaserScene, $game_map);
 		this._helpWindow = new WindowHelp(0, 0, 640, 64);
 		this._confirmWindow = new WindowCommand(200, 416, 240, 64, [
 			"继续",
@@ -126,18 +137,24 @@ export class Scene_Study extends Scene {
 
 		if (this._confirmWindow?.active) {
 			this._updateConfirm();
+			this._spriteset?.update();
 			return;
 		}
 		if (this._input.trigger("B")) {
 			this._returnToMap();
+			this._spriteset?.update();
 			return;
 		}
 		if (this._input.trigger("C")) {
 			this._studySelected();
 		}
+		this._spriteset?.update();
 	}
 
 	dispose(): void {
+		this._registry.graphics.frame_rate = 40;
+		this._spriteset?.dispose();
+		this._spriteset = undefined;
 		this._helpWindow?.dispose();
 		this._helpWindow = undefined;
 		this._confirmWindow?.dispose();
@@ -200,6 +217,7 @@ export class Scene_Study extends Scene {
 			if (this._progressWindow) {
 				this._progressWindow.visible = false;
 			}
+			this._registry.graphics.frame_rate = 40;
 			this._helpWindow?.set_text(
 				this._failureText(result.reason),
 				`${name}  等级:${result.level}`,
@@ -210,6 +228,7 @@ export class Scene_Study extends Scene {
 		if (this._progressWindow) {
 			this._progressWindow.visible = !result.leveledUp;
 		}
+		this._registry.graphics.frame_rate = result.leveledUp ? 40 : 120;
 		this._helpWindow?.set_text(
 			result.leveledUp ? `${name} 进步了` : `学习了 ${name}`,
 			`等级:${result.level}  进度:${result.points}/${result.required}  潜能:${this._actor.pot}`,
@@ -241,6 +260,7 @@ export class Scene_Study extends Scene {
 		if (!this._confirmWindow) {
 			return;
 		}
+		this._registry.graphics.frame_rate = 40;
 		this._confirmWindow.index = 0;
 		this._confirmWindow.visible = true;
 		this._confirmWindow.active = true;
@@ -251,6 +271,7 @@ export class Scene_Study extends Scene {
 	}
 
 	private _closeConfirm(): void {
+		this._registry.graphics.frame_rate = 40;
 		if (this._confirmWindow) {
 			this._confirmWindow.visible = false;
 			this._confirmWindow.active = false;
@@ -279,6 +300,7 @@ export class Scene_Study extends Scene {
 	}
 
 	private _returnToMap(): void {
+		this._registry.graphics.frame_rate = 40;
 		this._registry.$scene = new Scene_Map(
 			this._registry.graphics,
 			$game_map.mapId,

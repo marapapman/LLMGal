@@ -18,6 +18,15 @@ describe('Graphics', () => {
     expect(g.frame_count).toBe(0);
   });
 
+  it('tracks the RGSS frame_rate value', () => {
+    const g = new Graphics();
+    expect(g.frame_rate).toBe(40);
+    g.frame_rate = 120;
+    expect(g.frame_rate).toBe(120);
+    g.frame_rate = 0;
+    expect(g.frame_rate).toBe(1);
+  });
+
   it('completes a transition after the requested duration', () => {
     const g = new Graphics();
     g.freeze();

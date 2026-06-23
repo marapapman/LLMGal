@@ -1,5 +1,6 @@
 export class Graphics {
   private _frameCount = 0;
+  private _frameRate = 40;
   private frozen = false;
   private transitionFrames = 0;
   private transitionDuration = 0;
@@ -12,6 +13,14 @@ export class Graphics {
 
   get frame_count(): number {
     return this._frameCount;
+  }
+
+  get frame_rate(): number {
+    return this._frameRate;
+  }
+
+  set frame_rate(value: number) {
+    this._frameRate = Math.max(1, Math.floor(Number(value) || 1));
   }
 
   get fadeLevel(): number {
