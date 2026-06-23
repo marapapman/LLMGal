@@ -213,4 +213,105 @@ describe('Scene_Skill', () => {
     expect(actor.parryKungfuId).toBe(12);
     expect(actor.kungfuList.find((entry) => entry.id === 12)?.equipped).toBe(true);
   });
+
+  it('keeps the category window active when the selected category has no entries', () => {
+    resetGlobals([
+      null as unknown as ActorData,
+      {
+        id: 1,
+        name: 'Hero',
+        character_name: 'MainChar_Boy',
+        class_id: 1,
+        initial_level: 1,
+        parameters: [
+          [0, 0, 0, 0, 0, 0],
+          [100, 100, 10, 5, 5, 5],
+        ],
+      } as ActorData,
+    ]);
+    $game_party.addActor(1);
+
+    const input = new Input();
+    const registry = new SceneRegistry(new Graphics(), input);
+    const scene = new Scene_Skill(input, registry, $game_party, $game_actors);
+    scene.start();
+    scene.categoryWindow.index = 5;
+    scene.update();
+
+    expect(scene.skillWindow.entries.length).toBe(0);
+
+    tap(scene, input);
+
+    expect(scene.categoryWindow.active).toBe(true);
+    expect(scene.skillWindow.active).toBe(false);
+    expect(scene.helpWindow.visible).toBe(false);
+  });
+
+  it('does not equip knowledge kungfu from the skill list', () => {
+    resetGlobals([
+      null as unknown as ActorData,
+      {
+        id: 1,
+        name: 'Hero',
+        character_name: 'MainChar_Boy',
+        class_id: 1,
+        initial_level: 1,
+        parameters: [
+          [0, 0, 0, 0, 0, 0],
+          [100, 100, 10, 5, 5, 5],
+        ],
+      } as ActorData,
+    ]);
+
+    const actor = $game_actors.get(1);
+    if (!actor) throw new Error('actor 1 not found');
+    $game_party.addActor(1);
+    actor.learnKungfu(11, 3, 4);
+
+    const input = new Input();
+    const registry = new SceneRegistry(new Graphics(), input);
+    const scene = new Scene_Skill(input, registry, $game_party, $game_actors);
+    scene.start();
+    scene.categoryWindow.index = 6;
+    scene.update();
+
+    tap(scene, input);
+    tap(scene, input);
+
+    expect(actor.kungfuList.find((entry) => entry.id === 11)?.equipped).toBe(false);
+    expect(scene.skillWindow.active).toBe(true);
+  });
+
+  it('does not equip basic attack kungfu outside the parry category', () => {
+    resetGlobals([
+      null as unknown as ActorData,
+      {
+        id: 1,
+        name: 'Hero',
+        character_name: 'MainChar_Boy',
+        class_id: 1,
+        initial_level: 1,
+        parameters: [
+          [0, 0, 0, 0, 0, 0],
+          [100, 100, 10, 5, 5, 5],
+        ],
+      } as ActorData,
+    ]);
+
+    const actor = $game_actors.get(1);
+    if (!actor) throw new Error('actor 1 not found');
+    $game_party.addActor(1);
+    actor.learnKungfu(2, 10, 0);
+
+    const input = new Input();
+    const registry = new SceneRegistry(new Graphics(), input);
+    const scene = new Scene_Skill(input, registry, $game_party, $game_actors);
+    scene.start();
+
+    tap(scene, input);
+    tap(scene, input);
+
+    expect(actor.kungfuList.find((entry) => entry.id === 2)?.equipped).toBe(false);
+    expect(scene.skillWindow.active).toBe(true);
+  });
 });
