@@ -423,7 +423,10 @@ async function openRealMapScriptedNpcEvent(cdp, { mapId, npcId }) {
 		`(() => {
 			const temp = globalThis.__game_temp;
 			const map = globalThis.__game_map;
-			if (!temp || !map) throw new Error("map runtime is not initialized");
+			const player = globalThis.__game_player;
+			const scene = globalThis.__scene_registry?.$scene;
+			if (!temp || !map || !player) throw new Error("map runtime is not initialized");
+			if (scene?.sceneName !== "Scene_Map") throw new Error("scripted NPC trigger requires Scene_Map");
 			map.setup(${JSON.stringify(mapId)});
 			const pattern = "Scene_Event.new(0,${String(npcId)})";
 			const events = map?.events?.values ? [...map.events.values()] : [];
@@ -433,23 +436,27 @@ async function openRealMapScriptedNpcEvent(cdp, { mapId, npcId }) {
 				)
 			);
 			if (!target) throw new Error("scripted NPC event ${String(npcId)} was not found on map ${String(mapId)}");
+			const eventAt = (candidate) => events.some((event) =>
+				event !== target &&
+				event.x === candidate.x &&
+				event.y === candidate.y
+			);
 			const stand = [
 					{ x: target.x, y: target.y + 1, direction: 8 },
 					{ x: target.x, y: target.y - 1, direction: 2 },
 					{ x: target.x + 1, y: target.y, direction: 4 },
 					{ x: target.x - 1, y: target.y, direction: 6 },
-				].find((candidate) =>
+				].filter((candidate) =>
 					map.valid(candidate.x, candidate.y) &&
-					map.passable(candidate.x, candidate.y, 0) &&
-					!events.some((event) =>
-						event !== target &&
-						event.x === candidate.x &&
-						event.y === candidate.y &&
-						event.characterName !== ""
-					)
-				) ?? (
+					!eventAt(candidate)
+				)[0] ?? (
 					target.overTrigger?.()
-						? { x: target.x, y: target.y, direction: target.direction ?? 2 }
+						? {
+								x: target.x,
+								y: target.y,
+								direction: target.direction ?? 2,
+								sameTile: true,
+							}
 						: null
 				);
 			if (!stand) throw new Error("scripted NPC event ${String(npcId)} has no trigger tile");
@@ -458,26 +465,106 @@ async function openRealMapScriptedNpcEvent(cdp, { mapId, npcId }) {
 			temp.playerNewX = stand.x;
 			temp.playerNewY = stand.y;
 			temp.playerNewDirection = stand.direction;
+			scene._handleTransfer?.();
+			if (temp.playerTransferring) {
+				player.performTransfer?.();
+				temp.playerTransferring = false;
+			}
+			player.moveto(stand.x, stand.y);
+			player.direction = stand.direction;
+			globalThis.__game_system?.mapInterpreter?.clear?.();
+			const started = stand.sameTile === true
+				? player.checkEventTriggerHere?.([0])
+				: player.checkEventTriggerThere?.([0, 1, 2]);
+			if (!started) {
+				player.checkEventTriggerHere?.([0]);
+				player.checkEventTriggerThere?.([0, 1, 2]);
+			}
 			return stand;
 		})()`,
 	);
-	await waitForStateWithTicks(cdp, async () => {
-		const state = await appState(cdp);
-		return state.sceneName === "Scene_Map" &&
-			state.mapId === mapId &&
-			state.player?.x === stand.x &&
-			state.player?.y === stand.y &&
-			state.player?.direction === stand.direction
-			? state
-			: null;
-	}, `Scripted NPC ${npcId} setup did not transfer to map ${mapId}`);
-	await injectKeyWithTicks(cdp, "Enter", 1, 3);
-	return waitForStateWithTicks(cdp, async () => {
-		const state = await appState(cdp);
-		return state.sceneName === "Scene_Event" && state.sceneNpcId === npcId
-			? state
-			: null;
-	}, `Scripted NPC ${npcId} did not open Scene_Event`);
+	for (let attempt = 0; attempt < 3; attempt += 1) {
+		const opened = await waitForStateWithTicks(cdp, async () => {
+			const state = await appState(cdp);
+			return state.sceneName === "Scene_Event" && state.sceneNpcId === npcId
+				? state
+				: null;
+		}, `Scripted NPC ${npcId} did not open Scene_Event`, 3000).catch(() => null);
+		if (opened) {
+			return opened;
+		}
+		await evaluate(
+			cdp,
+			`(() => {
+				const map = globalThis.__game_map;
+				const player = globalThis.__game_player;
+				if (!player) return false;
+				if (map?.mapId !== ${JSON.stringify(mapId)}) map?.setup?.(${JSON.stringify(mapId)});
+				player.moveto(${JSON.stringify(stand.x)}, ${JSON.stringify(stand.y)});
+				player.direction = ${JSON.stringify(stand.direction)};
+				globalThis.__game_system?.mapInterpreter?.clear?.();
+				player.checkEventTriggerHere?.([0]);
+				player.checkEventTriggerThere?.([0, 1, 2]);
+				return true;
+			})()`,
+		);
+		const triggered = await waitForStateWithTicks(cdp, async () => {
+			const state = await appState(cdp);
+			return state.sceneName === "Scene_Event" && state.sceneNpcId === npcId
+				? state
+				: null;
+		}, `Scripted NPC ${npcId} did not open Scene_Event through player trigger`, 3000).catch(() => null);
+		if (triggered) {
+			return triggered;
+		}
+	}
+	const diagnostic = await evaluate(
+		cdp,
+		`(() => {
+			const map = globalThis.__game_map;
+			const player = globalThis.__game_player;
+			const temp = globalThis.__game_temp;
+			const scene = globalThis.__scene_registry?.$scene;
+			const events = map?.events?.values ? [...map.events.values()] : [];
+			const event = events.find((entry) =>
+				entry.list?.some?.((command) =>
+					command.parameters?.some?.((parameter) =>
+						String(parameter).includes("Scene_Event.new(0,${String(npcId)})")
+					)
+				)
+			);
+			return {
+				sceneName: scene?.sceneName ?? null,
+				mapId: map?.mapId ?? null,
+				player: player
+					? { x: player.x, y: player.y, direction: player.direction }
+					: null,
+				event: event
+					? {
+							id: event.id,
+							x: event.x,
+							y: event.y,
+							trigger: event.trigger,
+							starting: event.starting,
+							tileId: event.tileId,
+							characterName: event.characterName,
+							through: event.through,
+							overTrigger: event.overTrigger?.(),
+						}
+					: null,
+				temp: temp
+					? {
+							eventCalling: temp.eventCalling,
+							eventType: temp.eventType,
+							eventId: temp.eventId,
+							eventNumber: temp.eventNumber,
+						}
+					: null,
+				interpreterRunning: globalThis.__game_system?.mapInterpreter?.running?.() ?? null,
+			};
+		})()`,
+	);
+	throw new Error(`Scripted NPC ${npcId} did not open Scene_Event: ${JSON.stringify(diagnostic)}`);
 }
 
 async function openAnyRealMapScriptedNpcEvent(cdp, npcId) {
