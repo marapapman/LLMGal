@@ -205,6 +205,7 @@ async function appState(cdp) {
 					.join("\\n");
 			return {
 				sceneName: scene?.sceneName ?? globalThis.__current_scene_name ?? null,
+				endingId: scene?.endingId ?? null,
 				canvasCount: document.querySelectorAll("canvas").length,
 				actorCount: party?.actors?.length ?? 0,
 				actorName: actor?.name ?? null,
@@ -227,6 +228,7 @@ async function appState(cdp) {
 				taskStoneTime: task?.stoneTime ?? null,
 				taskGuReward: task?.guReward ?? null,
 				taskFinishFlag: task?.finishFlag ?? null,
+				toEnd: globalThis.__game_temp?.toEnd ?? null,
 				bossBattle: globalThis.__game_temp?.bossBattle ?? null,
 				actorExp: actor?.exp ?? null,
 				actorMorals: actor?.morals ?? null,
@@ -1087,7 +1089,39 @@ async function run() {
 			})()`,
 		);
 		await injectKeyWithTicks(cdp, "Enter", 1, 5);
-		await waitForSceneWithTicks(cdp, "Scene_Map", "Non-NPC boss battle did not return to the map");
+		state = await waitForStateWithTicks(cdp, async () => {
+			const next = await appState(cdp);
+			return next.sceneName === "Scene_Scroll" &&
+				next.toEnd === 3 &&
+				next.endingId === 3
+				? next
+				: null;
+		}, "Non-NPC boss battle did not open the high-morals ending scroll");
+		await screenshot(cdp, "04n2-non-npc-boss-ending");
+
+		await cdp.send("Page.reload", { ignoreCache: true });
+		await waitFor(
+			() => evaluate(cdp, "document.querySelectorAll('canvas').length > 0"),
+			"Canvas did not reappear after boss ending reload",
+			15000,
+		);
+		await delay(800);
+		await press(cdp, "Enter");
+		await delay(500);
+		await press(cdp, "Enter");
+		await delay(500);
+		for (const key of ["KeyH", "KeyE", "KeyR", "KeyO"]) {
+			await press(cdp, key);
+		}
+		for (let i = 0; i < 5; i++) {
+			await press(cdp, "ArrowDown");
+		}
+		await press(cdp, "Enter");
+		state = await waitFor(async () => {
+			const next = await appState(cdp);
+			return next.actorCount === 1 && next.mapId > 0 ? next : null;
+		}, "Create flow after boss ending reload did not enter the map");
+		await screenshot(cdp, "04n3-map-after-boss-ending-reload");
 
 		await evaluate(
 			cdp,

@@ -708,6 +708,7 @@ project-scaffold (无依赖，最先)
   - [x] `Scene_Event.call_battle` 记录 `mapBgm` 并按 `bossBattle` 选择 `battle_bgm`/`boss_bgm`
   - [x] `Scene_Battle` 进入战斗设置 `inBattle`，胜利/逃跑/回地图时还原 `mapBgm`
   - [x] `Scene_Map` 随机遇敌路径保存 `mapBgm`，播放 `battle_start_se` 与 `battle_bgm`
+  - [x] Boss 战胜利设置 `toEnd = enemy.id - 193` 并切入 `Scene_Scroll`
 - [x] 真实地图 NPC 发起战斗的浏览器交互 smoke
 
 ---

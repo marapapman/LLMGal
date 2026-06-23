@@ -15,6 +15,7 @@ import { Spriteset_Battle } from './Spriteset_Battle';
 
 import { Scene_Gameover } from './Scene_Gameover';
 import { Scene_Map } from '../Scene_Map';
+import { Scene_Scroll } from '../Scene_Scroll';
 import { splitHelpText } from '../help-text';
 import type { EquipItem } from '../../data/Game_Actor';
 import type { AudioFile } from '../../data/Game_System';
@@ -322,6 +323,10 @@ export class Scene_Battle extends Scene {
   }
 
   private _startVictory(): void {
+    if ($game_temp.bossBattle) {
+      this._startBossEnding();
+      return;
+    }
     if (this._battleType === 1) {
       this._handleSwordVictory();
       return;
@@ -343,6 +348,13 @@ export class Scene_Battle extends Scene {
       return;
     }
     this._returnToMap();
+  }
+
+  private _startBossEnding(): void {
+    const enemyId = this._troop.enemies[0]?.id ?? this._troopId;
+    $game_temp.gameover = false;
+    $game_temp.toEnd = enemyId - 193;
+    this._registry.$scene = new Scene_Scroll($game_temp.toEnd, this.phaserScene);
   }
 
   private _showReward(text: string): void {

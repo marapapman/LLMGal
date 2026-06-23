@@ -4,6 +4,7 @@ import { Graphics } from '../../../src/rgss/Graphics';
 import { Input } from '../../../src/rgss/Input';
 import { SceneRegistry } from '../../../src/scenes/scene-registry';
 import { Scene_Map } from '../../../src/scenes/Scene_Map';
+import { Scene_Scroll } from '../../../src/scenes/Scene_Scroll';
 import {
   initGlobals,
   $game_party,
@@ -142,6 +143,37 @@ describe('Scene_Battle', () => {
     expect($game_task.wantedPlace).toBe(0);
     expect($game_temp.badmanPlace).toBe(0);
     expect($game_temp.badMan).toBeNull();
+  });
+
+  it('switches to the ending scroll after boss victory', () => {
+    const graphics = new Graphics();
+    const input = new Input();
+    setInput(input);
+    const registry = new SceneRegistry(graphics, input);
+    const scene = new Scene_Battle(graphics, input, registry, 196);
+    $game_temp.bossBattle = true;
+    $game_temp.gameover = true;
+
+    registry.$scene = scene;
+    scene.start();
+
+    expect(scene.troop.enemies[0]?.id).toBe(196);
+
+    scene.troop.enemies[0].hp = 0;
+    input.injectKeyDown('Enter');
+    input.update();
+    scene.update();
+    scene.update();
+    scene.update();
+    scene.update();
+    input.injectKeyUp('Enter');
+    input.update();
+    registry.tick();
+
+    expect($game_temp.gameover).toBe(false);
+    expect($game_temp.toEnd).toBe(3);
+    expect(registry.$scene).toBeInstanceOf(Scene_Scroll);
+    expect((registry.$scene as Scene_Scroll).endingId).toBe(3);
   });
 
   it('falls back to a single NPC enemy and shows tan reward text', () => {
