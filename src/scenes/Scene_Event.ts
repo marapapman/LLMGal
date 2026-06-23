@@ -111,6 +111,10 @@ interface GmudTextData {
 	choose_type?: string;
 	sword_is_making?: string;
 	sword_status?: string;
+	sword_no_exp?: string;
+	sword_no_gold?: string;
+	sword_unequip?: string;
+	rename_sword?: string;
 	sword_ask?: string;
 	enter_sword?: string;
 }
@@ -205,6 +209,7 @@ export class Scene_Event extends Scene {
 	private _talkStep = 0;
 	private _fishStep = 0;
 	private _gameStep = 0;
+	private _makeSwordStep = 0;
 	private _suicideStep = 0;
 	private _textQueue: string[] = [];
 	private _textQueueDone: (() => void) | null = null;
@@ -596,10 +601,13 @@ export class Scene_Event extends Scene {
 		this._setHelpText(this._makeSwordText(actor));
 		if (actor.swordType === -1) {
 			this._talkStep = 11;
+			this._makeSwordStep = 1;
 			this._showSwordWindow();
 			return;
 		}
-		this._talkStep = 3;
+		this._talkStep = 11;
+		this._makeSwordStep = 1;
+		this._showConfirmWindow();
 	}
 
 	private _startBossEvent(): void {
@@ -841,18 +849,60 @@ export class Scene_Event extends Scene {
 			return;
 		}
 		const actor = this._actor ?? $game_actor;
-		if (!actor || actor.swordType !== -1) {
+		if (!actor) {
 			this._returnToMap();
 			return;
 		}
-		actor.swordType = this._swordWindow?.index ?? 0;
-		actor.inputName = true;
-		if (this._swordWindow) {
-			this._swordWindow.active = false;
-			this._swordWindow.visible = false;
+		if (this._makeSwordStep === 2) {
+			if (this._confirmWindow?.index === 0) {
+				actor.inputName = true;
+			} else {
+				actor.swordTimes += 1;
+			}
+			this._returnToMap();
+			return;
 		}
-		this._talkStep = 3;
-		this._setHelpText(GMUD_TEXT.sword_is_making ?? "你的武器正在铸造！");
+		if (actor.swordType === -1) {
+			actor.swordType = this._swordWindow?.index ?? 0;
+			actor.inputName = true;
+			if (this._swordWindow) {
+				this._swordWindow.active = false;
+				this._swordWindow.visible = false;
+			}
+			this._talkStep = 3;
+			this._setHelpText(GMUD_TEXT.sword_is_making ?? "你的武器正在铸造！");
+			return;
+		}
+		if (this._confirmWindow?.index !== 0) {
+			this._returnToMap();
+			return;
+		}
+		const needExp = this._makeSwordNeedExp(actor);
+		const needGold = this._makeSwordNeedGold(actor);
+		const party = this._party ?? $game_party;
+		if (actor.exp < needExp) {
+			this._hideConfirmWindow();
+			this._talkStep = 3;
+			this._setHelpText(GMUD_TEXT.sword_no_exp ?? "从上次铸造至今，你江湖历练还不够呀！");
+			return;
+		}
+		if (party.gold < needGold) {
+			this._hideConfirmWindow();
+			this._talkStep = 3;
+			this._setHelpText(GMUD_TEXT.sword_no_gold ?? "铸造要花钱的。");
+			return;
+		}
+		if (actor.equips[0]?.id === 31) {
+			this._hideConfirmWindow();
+			this._talkStep = 3;
+			this._setHelpText(GMUD_TEXT.sword_unequip ?? "你必须先放下自制的武器才能铸造。");
+			return;
+		}
+		party.loseGold(needGold);
+		this._refreshSwordData(actor);
+		this._setHelpText(GMUD_TEXT.rename_sword ?? "铸造成功！要给你的新武器重新起名吗？");
+		this._showConfirmWindow();
+		this._makeSwordStep = 2;
 	}
 
 	private _updateSuicide(input: Input): void {
@@ -1261,11 +1311,54 @@ export class Scene_Event extends Scene {
 		if (actor.swordType === -1) {
 			return `${welcome}${GMUD_TEXT.choose_type ?? "你想要铸造什么兵器？"}`;
 		}
-		const status = GMUD_TEXT.sword_status ?? "你的『name』\n铸造需要经验：exp\n铸造需要金钱：gold";
-		return `${welcome}${status}`
-			.replace("name", actor.swordName || "自制武器")
-			.replace("exp", String((actor.swordTimes + 1) * 100000))
-			.replace("gold", String(Math.floor(actor.exp / 2)));
+		return `${welcome}你的『${actor.swordName || "自制武器"}』\n` +
+			`经验：${this._makeSwordNeedExp(actor)}  金钱：${this._makeSwordNeedGold(actor)}`;
+	}
+
+	private _makeSwordNeedExp(actor: Game_Actor): number {
+		return (actor.swordTimes + 1) * 100000;
+	}
+
+	private _makeSwordNeedGold(actor: Game_Actor): number {
+		return Math.floor(actor.exp / 2);
+	}
+
+	private _refreshSwordData(actor: Game_Actor): void {
+		let randFactor = this._randomInt(100);
+		const nBase = Math.floor(Math.min(actor.exp, 1100000) / 20000) - 5;
+		const c = nBase * 2;
+		const b = 20;
+		const firstFactor = this._newSwordFactor(nBase, b, c);
+		const judge = firstFactor > 0 ? this._randomInt(firstFactor) : 0;
+		let factor = this._newSwordFactor(19, b, c);
+		let rank = factor < judge ? 20 : 1;
+		while (this._newSwordFactor(rank, b, c) < judge) {
+			rank += 1;
+		}
+		actor.sword1 = Math.max(rank, 0) * 5 + this._randomInt(5);
+		actor.sword2 = 0;
+		randFactor = this._randomInt(Math.max(1, 100 - randFactor)) + actor.luck;
+		let suffix = Math.min(randFactor - 80, 40);
+		if (suffix >= 0) {
+			actor.sword2 = Math.floor(suffix / 10) * 3 + (this._randomInt(4) + 1) * 100;
+		}
+		actor.sword3 = 0;
+		randFactor = this._randomInt(Math.max(1, 100 - randFactor));
+		if (randFactor >= 20) {
+			suffix = Math.min(randFactor + actor.luck - 40, 80);
+			if (suffix >= 0) {
+				actor.sword3 = Math.floor(suffix / 20) * 5 + (this._randomInt(5) + 1) * 100;
+			}
+		}
+	}
+
+	private _newSwordFactor(a: number, b: number, c: number): number {
+		return Math.floor(((a - 1) * a * c) / 4 + a * b);
+	}
+
+	private _randomInt(maxExclusive: number): number {
+		const max = Math.max(1, Math.floor(maxExclusive));
+		return Math.floor(this._rng() * max);
 	}
 
 	private _showConfirmWindow(): void {
@@ -1274,6 +1367,13 @@ export class Scene_Event extends Scene {
 			this._confirmWindow.index = 0;
 			this._confirmWindow.visible = true;
 			this._confirmWindow.active = true;
+		}
+	}
+
+	private _hideConfirmWindow(): void {
+		if (this._confirmWindow) {
+			this._confirmWindow.active = false;
+			this._confirmWindow.visible = false;
 		}
 	}
 

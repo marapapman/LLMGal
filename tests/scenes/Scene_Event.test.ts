@@ -1319,4 +1319,71 @@ describe("Scene_Event", () => {
 		tap(registry);
 		expect(registry.$scene?.sceneName).toBe("Scene_Map");
 	});
+
+	it("checks experience before reforging a custom sword", () => {
+		const actor = $game_actors.get(1);
+		if (!actor) throw new Error("actor 1 not found");
+		actor.swordType = 0;
+		actor.swordName = "青锋";
+		actor.swordTimes = 1;
+		actor.inputName = false;
+
+		const registry = new SceneRegistry(new Graphics(), $input);
+		const scene = new Scene_Event({
+			eventType: 14,
+			input: $input,
+			registry,
+			actor,
+			party: $game_party,
+		});
+		registry.$scene = scene;
+		registry.tick();
+
+		expect(scene.talkStep).toBe(11);
+		expect(helpText(scene)).toContain("青锋");
+		expect(scene.confirmWindow.visible).toBe(true);
+
+		tap(registry);
+
+		expect(helpText(scene)).toContain("江湖历练");
+		expect(scene.confirmWindow.visible).toBe(false);
+		expect($game_party.gold).toBe(0);
+	});
+
+	it("reforges a custom sword without renaming", () => {
+		const actor = $game_actors.get(1);
+		if (!actor) throw new Error("actor 1 not found");
+		actor.swordType = 0;
+		actor.swordName = "青锋";
+		actor.swordTimes = 1;
+		actor.inputName = false;
+		actor.gainExp(300000);
+		$game_party.gainGold(150000);
+
+		const registry = new SceneRegistry(new Graphics(), $input);
+		const scene = new Scene_Event({
+			eventType: 14,
+			input: $input,
+			registry,
+			actor,
+			party: $game_party,
+			rng: () => 0.5,
+		});
+		registry.$scene = scene;
+		registry.tick();
+
+		tap(registry);
+
+		expect($game_party.gold).toBe(0);
+		expect(actor.sword1).toBeGreaterThan(0);
+		expect(helpText(scene)).toContain("铸造成功");
+		expect(scene.confirmWindow.visible).toBe(true);
+
+		scene.confirmWindow.index = 1;
+		tap(registry);
+
+		expect(actor.swordTimes).toBe(2);
+		expect(actor.inputName).toBe(false);
+		expect(registry.$scene?.sceneName).toBe("Scene_Map");
+	});
 });

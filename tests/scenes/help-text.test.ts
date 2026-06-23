@@ -14,4 +14,11 @@ describe("splitHelpText", () => {
 			"你看了看干匠，还考什么？",
 		]);
 	});
+
+	it("keeps explicit line breaks within the two-line help window", () => {
+		expect(splitHelpText("欢迎来到铸剑谷！你的『青锋』\n铸造需要经验：200000\n铸造需要金钱：150000")).toEqual([
+			"欢迎来到铸剑谷！你的『青锋』",
+			"铸造需要经验：200000 铸造需要金钱：150000",
+		]);
+	});
 });

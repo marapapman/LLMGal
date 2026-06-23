@@ -233,6 +233,8 @@ async function appState(cdp) {
 				swordBattle: actor?.swordBattle ?? null,
 				swordType: actor?.swordType ?? null,
 				inputName: actor?.inputName ?? null,
+				swordTimes: actor?.swordTimes ?? null,
+				sword1: actor?.sword1 ?? null,
 				haveNewHome: actor?.haveNewHome ?? null,
 				roomLevel: actor?.roomLevel ?? null,
 				badmanPlace: globalThis.__game_temp?.badmanPlace ?? null,
@@ -833,10 +835,16 @@ async function run() {
 		await evaluate(
 			cdp,
 			`(() => {
-				const actor = globalThis.__game_party?.actors?.[0] ?? globalThis.__game_actor;
-				if (!actor) throw new Error("game actor is not initialized");
-				actor.swordType = -1;
-				actor.inputName = false;
+				const actors = [
+					globalThis.__game_actor,
+					globalThis.__game_party?.actors?.[0],
+					globalThis.__game_actors?.get?.(1),
+				].filter((entry, index, list) => entry && list.indexOf(entry) === index);
+				if (actors.length === 0) throw new Error("game actor is not initialized");
+				for (const actor of actors) {
+					actor.swordType = -1;
+					actor.inputName = false;
+				}
 				return true;
 			})()`,
 		);
@@ -868,13 +876,74 @@ async function run() {
 		await evaluate(
 			cdp,
 			`(() => {
+				const actors = [
+					globalThis.__game_actor,
+					globalThis.__game_party?.actors?.[0],
+					globalThis.__game_actors?.get?.(1),
+				].filter((entry, index, list) => entry && list.indexOf(entry) === index);
+				if (actors.length === 0) throw new Error("game actor is not initialized");
+				for (const actor of actors) {
+					actor._exp = 300000;
+					actor.swordType = 0;
+					actor.inputName = false;
+					actor.swordName = "青锋";
+					actor.swordTimes = 1;
+					actor.sword1 = 0;
+				}
+				globalThis.__game_party.loseGold(9999999);
+				globalThis.__game_party.gainGold(150000);
+				return true;
+			})()`,
+		);
+		await callGameEvent(cdp, 14, 0, 1);
+		state = await waitFor(async () => {
+			const next = await appState(cdp);
+			return next.sceneName === "Scene_Event" &&
+				next.talkStep === 11 &&
+				next.confirmWindowVisible === true &&
+				String(next.helpText ?? "").includes("青锋") &&
+				String(next.helpText ?? "").includes("经验：")
+				? next
+				: null;
+		}, "Non-NPC reforge event did not show the custom sword status");
+		await screenshot(cdp, "04t-non-npc-reforge-status");
+		await injectKeyWithTicks(cdp, "Enter", 1, 3);
+		state = await waitFor(async () => {
+			const next = await appState(cdp);
+			return next.sceneName === "Scene_Event" &&
+				next.confirmWindowVisible === true &&
+				next.gold === 0 &&
+				next.sword1 > 0 &&
+				String(next.helpText ?? "").includes("铸造成功")
+				? next
+				: null;
+		}, "Non-NPC reforge event did not complete and ask about renaming");
+		await screenshot(cdp, "04u-non-npc-reforge-rename");
+		await injectKeyWithTicks(cdp, "ArrowRight", 1, 2);
+		await injectKeyWithTicks(cdp, "Enter", 1, 3);
+		state = await waitForScene(cdp, "Scene_Map", "Non-NPC reforge no-rename did not return to the map");
+		assert(state.swordTimes === 2, "Non-NPC reforge no-rename did not increase swordTimes");
+
+		await evaluate(
+			cdp,
+			`(() => {
 				const actor = globalThis.__game_party?.actors?.[0] ?? globalThis.__game_actor;
 				actor?.equipByType?.("armor", null);
-				if (actor) {
+				const actors = [
+					globalThis.__game_actor,
+					globalThis.__game_party?.actors?.[0],
+					globalThis.__game_actors?.get?.(1),
+				].filter((entry, index, list) => entry && list.indexOf(entry) === index);
+				for (const actor of actors) {
 					actor.haveNewHome = false;
 					actor.roomLevel = 0;
 					actor.swordType = -1;
 					actor.inputName = false;
+					actor.swordName = "";
+					actor.swordTimes = 0;
+					actor.sword1 = 0;
+					actor.sword2 = 0;
+					actor.sword3 = 0;
 				}
 				globalThis.__game_party.loseGold(18000);
 				globalThis.__game_party.loseGold(50);
