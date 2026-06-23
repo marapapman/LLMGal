@@ -714,8 +714,8 @@ project-scaffold (无依赖，最先)
 **已实现**：
 
 - [x] `Scene_Event` NPC 菜单选择“查看”时隐藏菜单并显示状态窗口
-- [x] 状态窗口展示 NPC 名称、年龄、经验、气血、攻防身法、携带物与 `des_text`
-- [x] 携带物名称从 Items/Weapons/Armors 数据表解析
+- [x] 状态窗口按 Ruby `npc_status_text` 展示 NPC 名称、年龄、等级评价、出手评价、携带物与 `des_text`
+- [x] 携带物名称从 Items/Weapons/Armors 数据表解析，并按 Ruby 包含武器装备
 - [x] 查看状态下按 B/C 按 Ruby `update_text` 语义返回地图
 
 **验收**：
@@ -729,7 +729,7 @@ project-scaffold (无依赖，最先)
 
 **后续范围**：
 
-- [ ] 等级/攻击评价文本按 Ruby `$data_system.levels/attack_lv` 补齐
+- [x] 等级/攻击评价文本按 Ruby `$data_system.levels/attack_lv` 补齐
 - [ ] 真实地图 NPC 查看入口浏览器交互 smoke
 
 ---

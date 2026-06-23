@@ -22,9 +22,12 @@ import enemiesJson from "../../public/data/Enemies.json";
 import itemsJson from "../../public/data/Items.json";
 import weaponsJson from "../../public/data/Weapons.json";
 import armorsJson from "../../public/data/Armors.json";
+import gmudArmorJson from "../../public/data/GmudArmor.json";
+import gmudKungfuJson from "../../public/data/GmudKungfu.json";
 import gmudSystemJson from "../../public/data/GmudSystem.json";
 import gmudTaskJson from "../../public/data/GmudTask.json";
 import gmudTextJson from "../../public/data/GmudText.json";
+import gmudWeaponJson from "../../public/data/GmudWeapon.json";
 import mapInfosJson from "../../public/data/MapInfos.json";
 import {
 	$game_actor,
@@ -46,10 +49,16 @@ interface EnemyData {
 	hp?: number;
 	maxhp?: number;
 	atk?: number;
+	base_atk?: number;
+	str?: number;
+	base_str?: number;
+	fp_plus?: number;
 	pdef?: number;
 	agi?: number;
+	weapon_id?: number;
 	type?: number;
 	sell_item?: unknown;
+	skill_use?: unknown;
 	skill_list?: unknown;
 	des_text?: unknown;
 	item1?: unknown;
@@ -138,6 +147,19 @@ interface GmudSystemData {
 	set_weapon_name?: unknown;
 	weapon_title?: string;
 	name_error?: string;
+	npc_status_text?: unknown;
+	levels?: unknown;
+	attack_lv?: unknown;
+}
+
+interface GmudKungfuData {
+	type?: number;
+}
+
+interface GmudEquipData {
+	add_atk?: number;
+	add_str?: number;
+	type?: number;
 }
 
 class WindowNpcStatus extends WindowBase {
@@ -197,9 +219,23 @@ const COUPLE_NET_CANCEL_TEXT = "取消连接！";
 const COUPLE_NET_IP_TEXT = "请输入对方IP地址";
 const COUPLE_NET_WAIT_TEXT = "等待对方操作……";
 const DEFAULT_NORMAL_TALK = "name打了个哈哈：今天的天气真是，哈哈。";
+const DEFAULT_NPC_STATUS_TEXT = [
+	"name看起来约age0多岁",
+	"武艺看起来lv",
+	"出手似乎attack",
+	"带着：item",
+	"des1",
+	"des2",
+	"des3",
+	"des4",
+	"des5",
+] as const;
 const TASK_DATA = new RPG_Task(gmudTaskJson as RPG_TaskData);
 const GMUD_TEXT = gmudTextJson as GmudTextData;
 const GMUD_SYSTEM = gmudSystemJson as GmudSystemData;
+const GMUD_ARMORS = gmudArmorJson as readonly (GmudEquipData | null)[];
+const GMUD_KUNGFU = gmudKungfuJson as readonly (GmudKungfuData | null)[];
+const GMUD_WEAPONS = gmudWeaponJson as readonly (GmudEquipData | null)[];
 const TEACHER_TEXT: Record<number, readonly string[]> = {
 	39: [
 		"我八卦门功夫一向传男不传女，你还是另择名师吧。",
@@ -2181,17 +2217,183 @@ export class Scene_Event extends Scene {
 	}
 
 	private _buildStatusLines(enemy: EnemyData): string[] {
-		const name = enemy.name ?? "";
-		const age = Math.max(1, Math.floor(Number(enemy.age ?? 0) / 10));
-		const items = this._npcItemNames(enemy);
 		const descriptions = this._descriptionLines(enemy.des_text);
-		return [
-			`${name}  年龄:${age}`,
-			`经验:${Number(enemy.exp ?? 0)}  气血:${Number(enemy.hp ?? 0)}/${Number(enemy.maxhp ?? 0)}`,
-			`攻击:${Number(enemy.atk ?? 0)}  防御:${Number(enemy.pdef ?? 0)}  身法:${Number(enemy.agi ?? 0)}`,
-			`携带:${items.length > 0 ? items.join(" ") : "无"}`,
-			...descriptions,
-		].slice(0, 9);
+		const replacements: Record<string, string> = {
+			name: enemy.name ?? "",
+			age: String(Math.max(1, Math.floor(this._numberValue(enemy.age) / 10))),
+			lv: this._npcLevelLabel(enemy),
+			attack: this._npcAttackLabel(enemy),
+			item: this._npcItemText(enemy),
+			des1: descriptions[0] ?? "",
+			des2: descriptions[1] ?? "",
+			des3: descriptions[2] ?? "",
+			des4: descriptions[3] ?? "",
+			des5: descriptions[4] ?? "",
+		};
+		return this._npcStatusTemplates().map((line) => this._replaceStatusTokens(line, replacements));
+	}
+
+	private _npcStatusTemplates(): string[] {
+		const configured = this._systemTextList(GMUD_SYSTEM.npc_status_text, DEFAULT_NPC_STATUS_TEXT);
+		return DEFAULT_NPC_STATUS_TEXT.map((fallback, index) => configured[index] ?? fallback);
+	}
+
+	private _replaceStatusTokens(line: string, replacements: Record<string, string>): string {
+		let result = line;
+		for (const [token, value] of Object.entries(replacements)) {
+			result = result.split(token).join(value);
+		}
+		return result;
+	}
+
+	private _npcLevelLabel(enemy: EnemyData): string {
+		const levels = this._systemTextList(GMUD_SYSTEM.levels, []);
+		const index = this._npcLevelIndex(enemy);
+		return levels[index] ?? String(index);
+	}
+
+	private _npcAttackLabel(enemy: EnemyData): string {
+		const attackLabels = this._systemTextList(GMUD_SYSTEM.attack_lv, []);
+		const index = this._npcAttackLevelIndex(enemy);
+		return attackLabels[index] ?? String(index);
+	}
+
+	private _npcLevelIndex(enemy: EnemyData): number {
+		const attack = this._npcAttackKungfuLevel(enemy);
+		const dodge = this._npcEffectiveKungfuLevel(enemy, this._skillUseAt(enemy, 2) || 9);
+		const parry = this._npcParryKungfuLevel(enemy);
+		const effective = Math.floor((attack + Math.floor((dodge + parry) / 2)) / 3);
+		return this._clamp(Math.floor(effective / 5), 0, 49);
+	}
+
+	private _npcAttackLevelIndex(enemy: EnemyData): number {
+		const value = this._npcStr(enemy) + this._npcAtk(enemy) + Math.floor(this._numberValue(enemy.fp_plus) / 2);
+		return this._clamp(Math.floor(value / 20), 0, 5);
+	}
+
+	private _npcStr(enemy: EnemyData): number {
+		return this._numberValue(enemy.base_str ?? enemy.str)
+			+ Math.floor(this._skillLevel(enemy, 2) / 10)
+			+ this._equipBonus(enemy, "add_str");
+	}
+
+	private _npcAtk(enemy: EnemyData): number {
+		return this._numberValue(enemy.base_atk ?? enemy.atk)
+			+ this._equipBonus(enemy, "add_atk");
+	}
+
+	private _npcAttackKungfuLevel(enemy: EnemyData): number {
+		if (this._numberValue(enemy.weapon_id) <= 0) {
+			return this._npcEffectiveKungfuLevel(enemy, this._skillUseAt(enemy, 0) || 2);
+		}
+		return this._npcWeaponKungfuLevel(enemy);
+	}
+
+	private _npcWeaponKungfuLevel(enemy: EnemyData): number {
+		if (this._npcWeaponMatchesKungfu(enemy)) {
+			return this._npcEffectiveKungfuLevel(enemy, this._skillUseAt(enemy, 1));
+		}
+		return Math.floor(this._skillLevel(enemy, this._npcWeaponBasicKungfuId(enemy)) / 2);
+	}
+
+	private _npcParryKungfuLevel(enemy: EnemyData): number {
+		return Math.floor(this._skillLevel(enemy, 10) / 2)
+			+ this._skillLevel(enemy, this._skillUseAt(enemy, 4));
+	}
+
+	private _npcEffectiveKungfuLevel(enemy: EnemyData, kungfuId: number): number {
+		if (kungfuId <= 0) {
+			return 0;
+		}
+		const basicId = this._kungfuType(kungfuId) ?? 0;
+		const basicLevel = Math.floor(this._skillLevel(enemy, basicId) / 2);
+		const specialLevel = kungfuId >= 12 ? this._skillLevel(enemy, kungfuId) : 0;
+		return basicLevel + specialLevel;
+	}
+
+	private _npcWeaponMatchesKungfu(enemy: EnemyData): boolean {
+		const weaponId = this._numberValue(enemy.weapon_id);
+		const kungfuId = this._skillUseAt(enemy, 1);
+		if (weaponId <= 0 || kungfuId <= 0) {
+			return false;
+		}
+		const weaponType = this._weaponType(weaponId);
+		const kungfuType = this._kungfuType(kungfuId);
+		return weaponType != null && kungfuType != null && weaponType === kungfuType - 3;
+	}
+
+	private _npcWeaponBasicKungfuId(enemy: EnemyData): number {
+		const weaponType = this._weaponType(this._numberValue(enemy.weapon_id));
+		return weaponType == null ? 0 : weaponType + 3;
+	}
+
+	private _skillUseAt(enemy: EnemyData, index: number): number {
+		if (!Array.isArray(enemy.skill_use)) {
+			return 0;
+		}
+		return Math.max(0, this._numberValue(enemy.skill_use[index]));
+	}
+
+	private _skillLevel(enemy: EnemyData, kungfuId: number): number {
+		if (kungfuId <= 0 || !Array.isArray(enemy.skill_list)) {
+			return 0;
+		}
+		for (const entry of enemy.skill_list) {
+			if (!Array.isArray(entry) || entry.length < 2) {
+				continue;
+			}
+			if (this._numberValue(entry[0]) === kungfuId) {
+				return Math.max(0, this._numberValue(entry[1]));
+			}
+		}
+		return 0;
+	}
+
+	private _weaponType(weaponId: number): number | null {
+		const type = GMUD_WEAPONS[weaponId]?.type;
+		if (type == null) {
+			return null;
+		}
+		return this._numberValue(type);
+	}
+
+	private _kungfuType(kungfuId: number): number | null {
+		const type = GMUD_KUNGFU[kungfuId]?.type;
+		if (type == null) {
+			return null;
+		}
+		return this._numberValue(type);
+	}
+
+	private _equipBonus(enemy: EnemyData, key: "add_atk" | "add_str"): number {
+		const weaponId = this._numberValue(enemy.weapon_id);
+		let value = weaponId > 0 ? this._numberValue(GMUD_WEAPONS[weaponId]?.[key]) : 0;
+		for (const armorId of this._npcArmorIds(enemy)) {
+			value += this._numberValue(GMUD_ARMORS[armorId]?.[key]);
+		}
+		return value;
+	}
+
+	private _npcArmorIds(enemy: EnemyData): number[] {
+		return [enemy.item1, enemy.item2, enemy.item3, enemy.item4]
+			.map((entry) => this._npcItemTuple(entry))
+			.filter((entry): entry is [number, number] => entry != null)
+			.filter(([type, id]) => type === 3 && id > 0)
+			.map(([, id]) => id);
+	}
+
+	private _npcItemText(enemy: EnemyData): string {
+		const names = this._npcItemNames(enemy);
+		return names.length > 0 ? ` ${names.join(" ")} ` : " ";
+	}
+
+	private _numberValue(value: unknown): number {
+		const number = Number(value);
+		return Number.isFinite(number) ? Math.floor(number) : 0;
+	}
+
+	private _clamp(value: number, min: number, max: number): number {
+		return Math.max(min, Math.min(max, value));
 	}
 
 	private _descriptionLines(value: unknown): string[] {
@@ -2202,18 +2404,50 @@ export class Scene_Event extends Scene {
 	}
 
 	private _npcItemNames(enemy: EnemyData): string[] {
-		return [enemy.item1, enemy.item2, enemy.item3, enemy.item4]
+		return this._npcItemEntries(enemy)
 			.map((entry) => this._npcItemName(entry))
 			.filter((name): name is string => name != null && name.length > 0);
 	}
 
-	private _npcItemName(value: unknown): string | null {
+	private _npcItemEntries(enemy: EnemyData): [number, number][] {
+		const entries: [number, number][] = [];
+		const weaponId = this._numberValue(enemy.weapon_id);
+		if (weaponId > 0) {
+			entries.push([2, weaponId]);
+		}
+		const item1 = this._npcItemTuple(enemy.item1);
+		if (item1 && item1[0] > 0) {
+			entries.push(item1);
+		}
+		const npcId = this._numberValue(enemy.id ?? this._npcId);
+		if (entries.length === 2 && npcId > 162 && npcId < 171) {
+			entries.reverse();
+		}
+		for (const entry of [enemy.item2, enemy.item3, enemy.item4]) {
+			const tuple = this._npcItemTuple(entry);
+			if (tuple && tuple[0] > 0) {
+				entries.push(tuple);
+			}
+		}
+		return entries;
+	}
+
+	private _npcItemTuple(value: unknown): [number, number] | null {
 		if (!Array.isArray(value)) {
 			return null;
 		}
 		const type = Number(value[0]);
 		const id = Number(value[1]);
-		if (!Number.isFinite(type) || !Number.isFinite(id) || id <= 0) {
+		if (!Number.isFinite(type) || !Number.isFinite(id)) {
+			return null;
+		}
+		return [Math.floor(type), Math.floor(id)];
+	}
+
+	private _npcItemName(value: [number, number]): string | null {
+		const type = value[0];
+		const id = value[1];
+		if (id <= 0) {
 			return null;
 		}
 		switch (Math.floor(type)) {

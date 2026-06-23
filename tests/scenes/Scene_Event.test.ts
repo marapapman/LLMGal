@@ -1193,9 +1193,45 @@ describe("Scene_Event", () => {
 
 		expect(scene.npcMenu.visible).toBe(false);
 		expect(scene.statusWindow.visible).toBe(true);
-		expect(scene.statusLines[0]).toContain("潘小莲");
-		expect(scene.statusLines.join("\n")).toContain("粉红绸衫");
-		expect(scene.statusLines.join("\n")).toContain("豆腐店");
+		expect(scene.statusLines).toEqual([
+			"潘小莲看起来约30多岁",
+			"武艺看起来不足挂齿",
+			"出手似乎极轻",
+			"带着： 粉红绸衫 绣花小鞋 ",
+			"潘小莲开了家豆腐店，别看她年过三十可风韵",
+			"犹存，不少人想吃她的豆腐呢。",
+			"",
+			"",
+			"",
+		]);
+	});
+
+	it("uses Ruby level labels and weapon equipment for teacher NPC status", () => {
+		const actor = $game_actors.get(1);
+		if (!actor) throw new Error("actor 1 not found");
+		$game_party.addActor(1);
+
+		const registry = new SceneRegistry(new Graphics(), $input);
+		const scene = new Scene_Event({
+			npcId: 39,
+			input: $input,
+			registry,
+			actor,
+			party: $game_party,
+		});
+		registry.$scene = scene;
+		registry.tick();
+
+		expect(scene.npcMenu.get_command_name(1)).toBe("查看");
+		scene.npcMenu.index = 1;
+
+		$input.injectKeyDown("Enter");
+		registry.tick();
+
+		expect(scene.statusLines[0]).toBe("商宝震看起来约20多岁");
+		expect(scene.statusLines[1]).toBe("武艺看起来半生不熟");
+		expect(scene.statusLines[2]).toBe("出手似乎不轻");
+		expect(scene.statusLines[3]).toBe("带着： 钢刀 布衣 ");
 	});
 
 	it("sets teacher and class after a successful apprentice command", () => {
