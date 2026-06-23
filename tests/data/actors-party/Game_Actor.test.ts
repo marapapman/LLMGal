@@ -65,6 +65,9 @@ describe("Game_Actor", () => {
 			baseBon: 31,
 			baseFace: 24,
 			baseLuck: 19,
+			age: 22,
+			fp_plus: 5,
+			mpPlus: 7,
 			maxmp: 1000,
 			mp: 800,
 		});
@@ -86,6 +89,7 @@ describe("Game_Actor", () => {
 		expect(actor.baseAgi).toBe(21);
 		expect(actor.baseInt).toBe(18);
 		expect(actor.baseBon).toBe(31);
+		expect(actor.age).toBe(22);
 		expect(actor.baseFace).toBe(24);
 		expect(actor.strength).toBe(35);
 		expect(actor.naturalAgi).toBe(24);
@@ -93,6 +97,10 @@ describe("Game_Actor", () => {
 		expect(actor.bon).toBe(34);
 		expect(actor.face).toBe(31);
 		expect(actor.luck).toBe(19);
+		expect(actor.fpPlus).toBe(5);
+		expect(actor.fp_plus).toBe(5);
+		expect(actor.mpPlus).toBe(7);
+		expect(actor.mp_plus).toBe(7);
 		expect(actor.maxmp).toBe(1000);
 		expect(actor.mp).toBe(800);
 
@@ -103,7 +111,10 @@ describe("Game_Actor", () => {
 		expect(restored.naturalAgi).toBe(24);
 		expect(restored.intelligence).toBe(25);
 		expect(restored.bon).toBe(34);
+		expect(restored.age).toBe(22);
 		expect(restored.face).toBe(31);
+		expect(restored.fpPlus).toBe(5);
+		expect(restored.mpPlus).toBe(7);
 		expect(restored.maxmp).toBe(1000);
 		expect(restored.mp).toBe(800);
 	});

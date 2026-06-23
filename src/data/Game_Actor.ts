@@ -74,6 +74,15 @@ function parseBoolean(value: unknown): boolean | null {
 	return null;
 }
 
+function boundedMeditationResource(value: unknown, maximum: number): number {
+	const number = Number(value);
+	if (!Number.isFinite(number)) {
+		return 0;
+	}
+	const cap = Math.max(1, Math.min(Math.floor(maximum) * 2, 65535));
+	return Math.max(0, Math.min(Math.floor(number), cap));
+}
+
 function normalizeKungfuTeachingList(value: unknown): KungfuTeachingTuple[] {
 	if (!Array.isArray(value)) {
 		return [];
@@ -113,10 +122,13 @@ export class Game_Actor extends Game_Battler {
 	classId: number;
 	teacherId: number;
 	gender: number;
+	age = 14;
 	marry = 0;
 	marryName = "";
 	marryCrc: MarryCrc | null = null;
 	morals = 128;
+	fpPlus = 0;
+	mpPlus = 0;
 	killNum = 0;
 	badmanKill = 0;
 	taskKill = 0;
@@ -237,6 +249,22 @@ export class Game_Actor extends Game_Battler {
 		return this._baseBon;
 	}
 
+	get fp_plus(): number {
+		return this.fpPlus;
+	}
+
+	set fp_plus(value: number) {
+		this.fpPlus = parseNonNegativeInteger(value) ?? 0;
+	}
+
+	get mp_plus(): number {
+		return this.mpPlus;
+	}
+
+	set mp_plus(value: number) {
+		this.mpPlus = parseNonNegativeInteger(value) ?? 0;
+	}
+
 	get baseFace(): number {
 		return this._baseFace;
 	}
@@ -355,6 +383,10 @@ export class Game_Actor extends Game_Battler {
 		this.sp += amount;
 	}
 
+	setSpForMeditation(value: number): void {
+		this._sp = boundedMeditationResource(value, this._maxsp);
+	}
+
 	gainMaxSp(amount: number): void {
 		const value = Math.floor(amount);
 		if (!Number.isFinite(value) || value === 0) {
@@ -372,6 +404,10 @@ export class Game_Actor extends Game_Battler {
 		}
 		this._maxmp = Math.max(0, this._maxmp + value);
 		this._mp = Math.max(0, Math.min(this._mp + Math.max(0, value), this._maxmp));
+	}
+
+	setMpForMeditation(value: number): void {
+		this._mp = boundedMeditationResource(value, this._maxmp);
 	}
 
 	gainPot(amount: number): void {
@@ -554,10 +590,13 @@ export class Game_Actor extends Game_Battler {
 			classId: this.classId,
 			teacherId: this.teacherId,
 			gender: this.gender,
+			age: this.age,
 			marry: this.marry,
 			marryName: this.marryName,
 			marryCrc: this.marryCrc == null ? null : [...this.marryCrc],
 			morals: this.morals,
+			fpPlus: this.fpPlus,
+			mpPlus: this.mpPlus,
 			killNum: this.killNum,
 			badmanKill: this.badmanKill,
 			taskKill: this.taskKill,
@@ -612,6 +651,7 @@ export class Game_Actor extends Game_Battler {
 		if (Number.isFinite(gender)) {
 			this.gender = Math.max(0, Math.floor(gender));
 		}
+		this.age = parseNonNegativeInteger(record.age) ?? this.age;
 		this.marry = parseNonNegativeInteger(record.marry) ?? this.marry;
 		const marryName = record.marryName ?? record.marry_name;
 		if (typeof marryName === "string") {
@@ -627,6 +667,12 @@ export class Game_Actor extends Game_Battler {
 		if (Number.isFinite(morals)) {
 			this.morals = Math.floor(morals);
 		}
+		this.fpPlus =
+			parseNonNegativeInteger(record.fpPlus ?? record.fp_plus) ??
+			this.fpPlus;
+		this.mpPlus =
+			parseNonNegativeInteger(record.mpPlus ?? record.mp_plus) ??
+			this.mpPlus;
 		this.killNum = parseNonNegativeInteger(record.killNum ?? record.kill_num) ?? this.killNum;
 		this.badmanKill =
 			parseNonNegativeInteger(record.badmanKill ?? record.badman_kill) ??
