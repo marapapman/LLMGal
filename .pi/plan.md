@@ -677,7 +677,7 @@ project-scaffold (无依赖，最先)
 **后续范围**：
 
 - [x] 按 Ruby `actor.sell_list` 精细化当铺/卖出限制
-- [ ] 交易菜单接入真实地图 NPC 交互 smoke
+- [x] 交易菜单接入真实地图 NPC 交互 smoke
 
 ---
 
@@ -731,7 +731,7 @@ project-scaffold (无依赖，最先)
 **后续范围**：
 
 - [x] 等级/攻击评价文本按 Ruby `$data_system.levels/attack_lv` 补齐
-- [ ] 真实地图 NPC 查看入口浏览器交互 smoke
+- [x] 真实地图 NPC 查看入口浏览器交互 smoke
 
 ---
 

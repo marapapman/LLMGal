@@ -197,6 +197,7 @@ async function appState(cdp) {
 			const swordWindow = scene?._swordWindow ?? null;
 			const stepWindow = scene?._stepWindow ?? null;
 			const nameWindow = scene?._nameWindow ?? null;
+			const shopBuySelected = scene?.buyWindow?.selectedGood ?? null;
 			const helpText = helpWindow == null
 				? null
 				: [helpWindow.text ?? "", helpWindow.text2 ?? ""]
@@ -247,7 +248,10 @@ async function appState(cdp) {
 				badmanEventOnMap: mapEvents.some((event) =>
 					event.x === badMan?.x &&
 					event.y === badMan?.y &&
-					event.characterName === badMan?.pages?.[0]?.graphic?.character_name
+					(
+						event.characterName === badMan?.pages?.[0]?.graphic?.character_name ||
+						event._eventData?.name === badMan?.name
+					)
 				),
 				pot: actor?.pot ?? null,
 				actorDance: actor?.dance ?? null,
@@ -275,6 +279,12 @@ async function appState(cdp) {
 				statusText: scene?.statusWindow?.contents?.textOps
 					?.map?.((op) => op.text)
 					?.join?.("\\n") ?? null,
+				shopBuySelected: shopBuySelected == null
+					? null
+					: {
+							id: shopBuySelected.id,
+							name: shopBuySelected.name,
+						},
 				skillCategoryActive: scene?.categoryWindow?.active ?? null,
 				skillCategoryIndex: scene?.categoryWindow?.index ?? null,
 				skillWindowActive: scene?.skillWindow?.active ?? null,
@@ -381,6 +391,38 @@ async function callSceneEvent(cdp, npcId) {
 			? state
 			: null;
 	}, `Scene_Event did not open for NPC ${npcId}`);
+}
+
+async function openRealMapNpcEvent(cdp, { mapId, x, y, direction, npcId }) {
+	await evaluate(
+		cdp,
+		`(() => {
+			const temp = globalThis.__game_temp;
+			if (!temp) throw new Error("game temp is not initialized");
+			temp.playerTransferring = true;
+			temp.playerNewMapId = ${JSON.stringify(mapId)};
+			temp.playerNewX = ${JSON.stringify(x)};
+			temp.playerNewY = ${JSON.stringify(y)};
+			temp.playerNewDirection = ${JSON.stringify(direction)};
+			return true;
+		})()`,
+	);
+	await waitForStateWithTicks(cdp, async () => {
+		const state = await appState(cdp);
+		return state.sceneName === "Scene_Map" &&
+			state.mapId === mapId &&
+			state.player?.x === x &&
+			state.player?.y === y
+			? state
+			: null;
+	}, `Map NPC setup did not transfer to map ${mapId}`);
+	await injectKeyWithTicks(cdp, "Enter", 1, 3);
+	return waitForStateWithTicks(cdp, async () => {
+		const state = await appState(cdp);
+		return state.sceneName === "Scene_Event" && state.sceneNpcId === npcId
+			? state
+			: null;
+	}, `Real map NPC ${npcId} did not open Scene_Event`);
 }
 
 async function tickFrames(cdp, count = 1) {
@@ -517,6 +559,48 @@ async function run() {
 		}, "Create flow did not enter the map");
 		assert(state.actorName === "HERO", `Unexpected actor name: ${state.actorName}`);
 		await screenshot(cdp, "04-map");
+
+		state = await openRealMapNpcEvent(cdp, {
+			mapId: 8,
+			x: 9,
+			y: 7,
+			direction: 8,
+			npcId: 1,
+		});
+		assert(state.sceneNpcId === 1, "Real map inspect smoke opened the wrong NPC");
+		await screenshot(cdp, "04v-real-map-npc-menu");
+		await confirmMenuIndex(cdp, 1);
+		state = await waitFor(async () => {
+			const next = await appState(cdp);
+			return next.sceneName === "Scene_Event" &&
+				String(next.statusText ?? "").includes("潘小莲看起来约30多岁") &&
+				String(next.statusText ?? "").includes("武艺看起来不足挂齿") &&
+				String(next.statusText ?? "").includes("出手似乎极轻")
+				? next
+				: null;
+		}, "Real map NPC inspect did not show Ruby status text");
+		await screenshot(cdp, "04w-real-map-npc-status");
+		await injectKeyWithTicks(cdp, "Enter", 1, 3);
+		await waitForScene(cdp, "Scene_Map", "Real map NPC inspect did not return to the map");
+
+		await openRealMapNpcEvent(cdp, {
+			mapId: 8,
+			x: 9,
+			y: 7,
+			direction: 8,
+			npcId: 1,
+		});
+		await confirmMenuIndex(cdp, 3);
+		state = await waitFor(async () => {
+			const next = await appState(cdp);
+			return next.sceneName === "Scene_Shop" &&
+				next.shopBuySelected?.id === 7
+				? next
+				: null;
+		}, "Real map NPC trade did not open merchant shop");
+		await screenshot(cdp, "04x-real-map-npc-shop");
+		await injectKeyWithTicks(cdp, "Escape", 1, 3);
+		await waitForScene(cdp, "Scene_Map", "Real map NPC shop did not return to the map");
 
 		await callGameEvent(cdp, 1, 2, 2);
 		state = await waitFor(async () => {
