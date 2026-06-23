@@ -706,6 +706,7 @@ project-scaffold (无依赖，最先)
 
 - [ ] Boss/type 参数、战斗 BGM、胜负后特殊事件分支对齐 Ruby
   - [x] `Scene_Event.call_battle` 记录 `mapBgm` 并按 `bossBattle` 选择 `battle_bgm`/`boss_bgm`
+  - [x] `Scene_Battle` 进入战斗设置 `inBattle`，胜利/逃跑/回地图时还原 `mapBgm`
 - [x] 真实地图 NPC 发起战斗的浏览器交互 smoke
 
 ---

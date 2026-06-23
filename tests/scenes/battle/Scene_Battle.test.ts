@@ -7,6 +7,7 @@ import { Scene_Map } from '../../../src/scenes/Scene_Map';
 import {
   initGlobals,
   $game_party,
+  $game_system,
   $game_task,
   $game_temp,
   setGameMap,
@@ -42,6 +43,7 @@ describe('Scene_Battle', () => {
     scene.start();
 
     expect(scene.phase).toBe('input');
+    expect($game_temp.inBattle).toBe(true);
     expect(scene.troop.enemies.length).toBeGreaterThan(0);
   });
 
@@ -65,6 +67,9 @@ describe('Scene_Battle', () => {
     setInput(input);
     const registry = new SceneRegistry(graphics, input);
     const scene = new Scene_Battle(graphics, input, registry, 1);
+    const mapBgm = { name: 'MapTheme', volume: 90, pitch: 100 };
+    $game_temp.mapBgm = mapBgm;
+    $game_system.bgmPlay({ name: 'BattleTheme', volume: 100, pitch: 100 });
 
     registry.$scene = scene;
     scene.start();
@@ -85,6 +90,8 @@ describe('Scene_Battle', () => {
     registry.tick();
 
     expect(registry.$scene).toBeInstanceOf(Scene_Map);
+    expect($game_temp.inBattle).toBe(false);
+    expect($game_system.playingBgm?.name).toBe(mapBgm.name);
   });
 
   it('uses wanted badman data for battle 198 and clears the wanted event on victory', () => {
@@ -94,10 +101,14 @@ describe('Scene_Battle', () => {
     const registry = new SceneRegistry(graphics, input);
     $game_task.setBadman($game_temp);
     const scene = new Scene_Battle(graphics, input, registry, 198);
+    const mapBgm = { name: 'MapTheme', volume: 90, pitch: 100 };
+    $game_temp.mapBgm = mapBgm;
+    $game_system.bgmPlay({ name: 'BattleTheme', volume: 100, pitch: 100 });
 
     registry.$scene = scene;
     registry.tick();
 
+    expect($game_temp.inBattle).toBe(true);
     expect(scene.troop.enemies).toHaveLength(1);
     expect(scene.troop.enemies[0].id).toBe(198);
     expect(scene.troop.enemies[0].name).toBe($game_task.wantedName);
@@ -125,6 +136,8 @@ describe('Scene_Battle', () => {
     registry.tick();
 
     expect(registry.$scene).toBeInstanceOf(Scene_Map);
+    expect($game_temp.inBattle).toBe(false);
+    expect($game_system.playingBgm?.name).toBe(mapBgm.name);
     expect($game_party.actors[0].badmanKill).toBe(1);
     expect($game_task.wantedPlace).toBe(0);
     expect($game_temp.badmanPlace).toBe(0);
@@ -201,6 +214,38 @@ describe('Scene_Battle', () => {
     registry.tick();
 
     expect(registry.$scene).toBeInstanceOf(Scene_Map);
+  });
+
+  it('restores the map BGM after escaping', () => {
+    const graphics = new Graphics();
+    const input = new Input();
+    setInput(input);
+    const registry = new SceneRegistry(graphics, input);
+    const scene = new Scene_Battle(graphics, input, registry, 1);
+    const mapBgm = { name: 'MapTheme', volume: 90, pitch: 100 };
+    $game_temp.mapBgm = mapBgm;
+    $game_system.bgmPlay({ name: 'BattleTheme', volume: 100, pitch: 100 });
+
+    registry.$scene = scene;
+    scene.start();
+
+    for (let i = 0; i < 4; i += 1) {
+      input.injectKeyDown('ArrowDown');
+      input.update();
+      scene.update();
+      input.injectKeyUp('ArrowDown');
+      input.update();
+      scene.update();
+    }
+    input.injectKeyDown('Enter');
+    input.update();
+    scene.update();
+    scene.update();
+    registry.tick();
+
+    expect(registry.$scene).toBeInstanceOf(Scene_Map);
+    expect($game_temp.inBattle).toBe(false);
+    expect($game_system.playingBgm?.name).toBe(mapBgm.name);
   });
 
   it('runs the sword challenge stages and transfers to Sword Valley after passing', () => {
