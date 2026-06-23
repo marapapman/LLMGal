@@ -42,9 +42,10 @@
 | P31 | 通缉犯奖励发放与战斗奖励 UI | ✅ 第一阶段完成 | 648417f |
 | P32 | 坛主单敌战斗与坛任务奖励发放 | ✅ 第一阶段完成 | 5d7a162 |
 | P33 | 铸剑挑战入口、四段战斗与通关传送 | ✅ 第一阶段完成 | de7950e |
-| P34 | 状态页任务摘要与浏览器验证 | ✅ 第一阶段完成 | 本轮提交 |
+| P34 | 状态页任务摘要与浏览器验证 | ✅ 第一阶段完成 | b3e8804 |
+| P35 | Scene_Event 非 NPC 拾取/喝水事件 | ✅ 第一阶段完成 | 本轮提交 |
 
-验收现状：`npm test` 466/466 通过；`npm run build` 干净；`npm run export` 产出 96 data + 69 地图 + manifest；`npm run verify:browser-smoke -- <url>` 已在 dev server 与 production preview 各跑通（新游戏/创建/地图/商店购买/Scene_Event 交易/交谈/隐藏任务交换/中年妇人找物确认/顾炎武领奖/过期找物任务奖励清零/0 奖励文本/捕快发布通缉犯/通缉犯真实地图事件/198 号恶人战斗/通缉奖励 UI/击杀清理/坛主单敌战斗/坛奖励 UI/干匠铸剑挑战入口/四段墨邪挑战/通关传送铸剑谷/平一指发击杀任务/目标 NPC 战斗/战斗结果回写/拜师/夫妻传授取消/菜单/装备/状态页任务摘要/任务状态/武功潜能与铸剑挑战状态存档/继续）；当前 `package.json` 未配置覆盖率脚本，本轮未重跑 c8，最近一次记录为约 90.63% statements / 76.74% branches。
+验收现状：`npm test` 469/469 通过；`npm run build` 干净；`npm run export` 产出 96 data + 69 地图 + manifest；`npm run verify:browser-smoke -- <url>` 已在 dev server 与 production preview 各跑通（新游戏/创建/地图/非 NPC 拾取物品/拾取武器/拾取防具/喝水/商店购买/Scene_Event 交易/交谈/隐藏任务交换/中年妇人找物确认/顾炎武领奖/过期找物任务奖励清零/0 奖励文本/捕快发布通缉犯/通缉犯真实地图事件/198 号恶人战斗/通缉奖励 UI/击杀清理/坛主单敌战斗/坛奖励 UI/干匠铸剑挑战入口/四段墨邪挑战/通关传送铸剑谷/平一指发击杀任务/目标 NPC 战斗/战斗结果回写/拜师/夫妻传授取消/菜单/装备/状态页任务摘要/任务状态/武功潜能与铸剑挑战状态存档/继续）；当前 `package.json` 未配置覆盖率脚本，本轮未重跑 c8，最近一次记录为约 90.63% statements / 76.74% branches。
 
 ---
 
@@ -605,7 +606,8 @@ project-scaffold (无依赖，最先)
 
 **后续范围**：
 
-- [ ] `Scene_Event` 非 NPC type 分支（物品拾取、钓鱼、喝水、义工、告示牌等）接入
+- [x] `Scene_Event` 非 NPC type 分支第一阶段（物品/武器/防具拾取、喝水）接入
+- [ ] `Scene_Event` 非 NPC type 剩余分支（钓鱼、义工、告示牌等）接入
 - [x] 拜师链路接入
 - [x] 交易链路接入
 - [x] 战斗链路接入
@@ -1093,6 +1095,28 @@ project-scaffold (无依赖，最先)
 
 ---
 
+# P35：Scene_Event 非 NPC 拾取/喝水事件 ✅
+
+参考：`RMXP-Hero/Script/081 - Scene_Event 1.rb#get_item/#drink_water`、`082 - Scene_Event 2.rb#update_text`。
+
+**已实现**：
+
+- [x] `Scene_Event.start()` 按 `eventType` 分流，非 NPC 事件不再创建 NPC 菜单，而是进入文本确认返回地图流程
+- [x] type 1/2/3 分别接入物品、武器、防具拾取，按 `eventNumber` 写入 `Game_Party` 库存并显示 `发现name。`
+- [x] type 5 喝水事件接入第一阶段，显示 Ruby 文本并回复当前角色 HP
+- [x] 浏览器 smoke 覆盖 `Scene_Event.new(1,2,2)` 拾取包子、`Scene_Event.new(2,2)` 拾取匕首、`Scene_Event.new(3,3)` 拾取绿牡丹、`Scene_Event.new(5)` 喝水并返回地图
+
+**验收**：
+
+- [x] `npm test -- Scene_Event` 通过（30/30）
+- [x] `npm run build` 通过
+- [x] `npm test` 通过（469/469）
+- [x] `npm run verify:browser-smoke -- http://127.0.0.1:5173/` 通过，输出 `/tmp/llmgal-browser-smoke-dev-p35-nonnpc`
+- [x] `npm run verify:browser-smoke -- http://127.0.0.1:4173/` 通过，输出 `/tmp/llmgal-browser-smoke-preview-p35-nonnpc`
+- [x] 人工查看 `/tmp/llmgal-browser-smoke-preview-p35-nonnpc/04c-non-npc-weapon-pickup.png`，确认非 NPC 拾取文本显示正常
+
+---
+
 # 待办与遗留
 
 - [x] 同步 P5 提交
@@ -1131,5 +1155,7 @@ project-scaffold (无依赖，最先)
 - [x] 通缉犯奖励发放与战斗奖励 UI
 - [x] 坛主单敌战斗与坛任务奖励发放
 - [x] 任务系统后续（铸剑奖励 UI）
+- [x] Scene_Event 非 NPC 拾取/喝水事件第一阶段
+- [ ] Scene_Event 非 NPC 剩余分支（钓鱼、义工、告示牌等）
 - [ ] 武功/学艺后续（Scene_Event 夫妻联机完整协议、技能装备/战斗联动、学艺地图背景/帧率对齐）
 - [ ] 覆盖率继续补强（优先：Game_Character 剩余移动路线分支、Game_Event、Scene_Skill、Scene_Item）

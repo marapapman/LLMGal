@@ -66,6 +66,9 @@ interface GmudTextData {
 	normal_talk?: unknown;
 	sp_talk_text?: Record<string, unknown>;
 	quest_talk?: Record<string, unknown>;
+	find_item_text?: string;
+	drink_water_text?: string;
+	hp_recover?: string;
 	i_know_text?: string;
 	give_task_text?: unknown;
 	task_undo_text?: unknown;
@@ -233,6 +236,14 @@ export class Scene_Event extends Scene {
 		this._helpWindow = new WindowHelp(0, 0, 640, 64);
 		this._statusWindow = new WindowNpcStatus(64, 80, 512, 320);
 		this._statusWindow.visible = false;
+		if (this.phaserScene) {
+			this._helpWindow.bindScene(this.phaserScene);
+			this._statusWindow.bindScene(this.phaserScene);
+		}
+		if (this._eventType !== 0) {
+			this._startNonNpcEvent();
+			return;
+		}
 		const commands = this._menuCommands();
 		const height = commands.length * 32 + 32;
 		this._npcMenu = new WindowCommand(20, 96, 160, height, commands);
@@ -247,8 +258,6 @@ export class Scene_Event extends Scene {
 		this._confirmWindow.visible = false;
 		this._confirmWindow.z = 800;
 		if (this.phaserScene) {
-			this._helpWindow.bindScene(this.phaserScene);
-			this._statusWindow.bindScene(this.phaserScene);
 			this._npcMenu.bindScene(this.phaserScene);
 			this._confirmWindow.bindScene(this.phaserScene);
 		}
@@ -261,7 +270,7 @@ export class Scene_Event extends Scene {
 		this._statusWindow?.update();
 		this._npcMenu?.update();
 		this._confirmWindow?.update();
-		if (!input || !this._npcMenu) {
+		if (!input) {
 			return;
 		}
 		if (this._statusWindow?.visible) {
@@ -272,6 +281,9 @@ export class Scene_Event extends Scene {
 		}
 		if (this._talkStep > 0) {
 			this._updateTalk(input);
+			return;
+		}
+		if (!this._npcMenu) {
 			return;
 		}
 		if (this._mode === "couple" && this._marryStep !== 1) {
@@ -317,6 +329,50 @@ export class Scene_Event extends Scene {
 			return ["交谈", "查看", "战斗", "交易"];
 		}
 		return ["交谈", "查看", "战斗"];
+	}
+
+	private _startNonNpcEvent(): void {
+		switch (this._eventType) {
+			case 1:
+			case 2:
+			case 3:
+				this._startPickupEvent();
+				return;
+			case 5:
+				this._startDrinkWaterEvent();
+				return;
+			default:
+				this._talkStep = 3;
+				this._setHelpText("这个事件还没有接入");
+				return;
+		}
+	}
+
+	private _startPickupEvent(): void {
+		const party = this._party ?? $game_party;
+		const id = this._npcId;
+		const amount = Math.max(1, Math.floor(this._eventNumber));
+		const name = this._pickupName(this._eventType, id);
+		switch (this._eventType) {
+			case 1:
+				party.gainItem(id, amount);
+				break;
+			case 2:
+				party.gainWeapon(id, amount);
+				break;
+			case 3:
+				party.gainArmor(id, amount);
+				break;
+		}
+		this._talkStep = 3;
+		this._setHelpText((GMUD_TEXT.find_item_text ?? "发现name。").replace("name", name));
+	}
+
+	private _startDrinkWaterEvent(): void {
+		const actor = this._actor ?? $game_actor;
+		actor?.gainHp(Math.max(0, actor.maxhp - actor.hp));
+		this._talkStep = 3;
+		this._setHelpText(GMUD_TEXT.drink_water_text ?? GMUD_TEXT.hp_recover ?? "你深深吸了口气，脸色看起来好多了！");
 	}
 
 	private _confirmMenu(): void {
@@ -945,6 +1001,19 @@ export class Scene_Event extends Scene {
 
 	private _dataName(data: readonly unknown[], id: number): string {
 		return String((data[Math.floor(id)] as NamedData | undefined)?.name ?? "");
+	}
+
+	private _pickupName(type: number, id: number): string {
+		switch (type) {
+			case 1:
+				return this._dataName(itemsJson, id);
+			case 2:
+				return this._dataName(weaponsJson, id);
+			case 3:
+				return this._dataName(armorsJson, id);
+			default:
+				return "";
+		}
 	}
 
 	private _startTeacher(): void {

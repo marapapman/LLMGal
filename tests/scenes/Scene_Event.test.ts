@@ -81,6 +81,75 @@ describe("Scene_Event", () => {
 		scene.dispose();
 	});
 
+	it("handles non-NPC item pickup events and returns to the map", () => {
+		const registry = new SceneRegistry(new Graphics(), $input);
+		const scene = new Scene_Event({
+			eventType: 1,
+			npcId: 1,
+			eventNumber: 2,
+			input: $input,
+			registry,
+			party: $game_party,
+		});
+		registry.$scene = scene;
+		registry.tick();
+
+		expect($game_party.itemNumber(1)).toBe(2);
+		expect(scene.helpWindow.text).toContain("烤鸡腿");
+
+		tap(registry);
+
+		expect(registry.$scene?.sceneName).toBe("Scene_Map");
+	});
+
+	it("handles non-NPC weapon and armor pickup events", () => {
+		const registry = new SceneRegistry(new Graphics(), $input);
+		const weaponScene = new Scene_Event({
+			eventType: 2,
+			npcId: 1,
+			input: $input,
+			registry,
+			party: $game_party,
+		});
+		registry.$scene = weaponScene;
+		registry.tick();
+
+		expect($game_party.weaponNumber(1)).toBe(1);
+		expect(weaponScene.helpWindow.text).toContain("菜刀");
+
+		tap(registry);
+		const armorScene = new Scene_Event({
+			eventType: 3,
+			npcId: 1,
+			input: $input,
+			registry,
+			party: $game_party,
+		});
+		registry.$scene = armorScene;
+		registry.tick();
+
+		expect($game_party.armorNumber(1)).toBe(1);
+		expect(armorScene.helpWindow.text).toContain("黑衣");
+	});
+
+	it("handles non-NPC drink water events", () => {
+		const actor = $game_actors.get(1);
+		if (!actor) throw new Error("actor 1 not found");
+		actor.gainHp(-actor.hp + 10);
+		const registry = new SceneRegistry(new Graphics(), $input);
+		const scene = new Scene_Event({
+			eventType: 5,
+			input: $input,
+			registry,
+			actor,
+		});
+		registry.$scene = scene;
+		registry.tick();
+
+		expect(actor.hp).toBe(actor.maxhp);
+		expect(scene.helpWindow.text).toContain("井水");
+	});
+
 	it("opens Scene_Study from a teacher's study command", () => {
 		const actor = $game_actors.get(1);
 		if (!actor) throw new Error("actor 1 not found");

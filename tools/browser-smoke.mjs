@@ -202,6 +202,8 @@ async function appState(cdp) {
 				canvasCount: document.querySelectorAll("canvas").length,
 				actorCount: party?.actors?.length ?? 0,
 				actorName: actor?.name ?? null,
+				actorHp: actor?.hp ?? null,
+				actorMaxhp: actor?.maxhp ?? null,
 				mapId: map?.mapId ?? null,
 				player: player
 					? { x: player.x, y: player.y }
@@ -237,6 +239,8 @@ async function appState(cdp) {
 				classId: actor?.classId ?? null,
 				kungfu11Level: actor?.getKungfuLevel?.(11) ?? null,
 				sceneNpcId: scene?.npcId ?? null,
+				sceneEventType: scene?.eventType ?? null,
+				sceneEventNumber: scene?.eventNumber ?? null,
 				helpText,
 				statusText: scene?.statusWindow?.contents?.textOps
 					?.map?.((op) => op.text)
@@ -247,15 +251,18 @@ async function appState(cdp) {
 				marryStep: scene?.marryStep ?? null,
 				talkStep: scene?.talkStep ?? null,
 				item1Count: party?.itemNumber?.(1) ?? 0,
+				item2Count: party?.itemNumber?.(2) ?? 0,
 				item6Count: party?.itemNumber?.(6) ?? 0,
 				item21Count: party?.itemNumber?.(21) ?? 0,
 				weaponCount: party?.weaponNumber?.(1) ?? 0,
+				weapon2Count: party?.weaponNumber?.(2) ?? 0,
 				weapon8Count: party?.weaponNumber?.(8) ?? 0,
 				weapon15Count: party?.weaponNumber?.(15) ?? 0,
 				weapon21Count: party?.weaponNumber?.(21) ?? 0,
 				weapon25Count: party?.weaponNumber?.(25) ?? 0,
 				armorCount: party?.armorNumber?.(1) ?? 0,
 				armor2Count: party?.armorNumber?.(2) ?? 0,
+				armor3Count: party?.armorNumber?.(3) ?? 0,
 				equips: actor?.equips?.map((item) =>
 					item == null ? null : { id: item.id, name: item.name ?? "" },
 				) ?? [],
@@ -287,17 +294,29 @@ async function waitForStateWithTicks(cdp, fn, message, timeoutMs = 10000) {
 	}, message, timeoutMs);
 }
 
-async function callSceneEvent(cdp, npcId) {
+async function callGameEvent(cdp, eventType, eventId = 0, eventNumber = 1) {
 	await evaluate(
 		cdp,
 		`(() => {
 			globalThis.__game_temp.eventCalling = true;
-			globalThis.__game_temp.eventType = 0;
-			globalThis.__game_temp.eventId = ${JSON.stringify(npcId)};
-			globalThis.__game_temp.eventNumber = 1;
+			globalThis.__game_temp.eventType = ${JSON.stringify(eventType)};
+			globalThis.__game_temp.eventId = ${JSON.stringify(eventId)};
+			globalThis.__game_temp.eventNumber = ${JSON.stringify(eventNumber)};
 			return true;
 		})()`,
 	);
+	return waitFor(async () => {
+		const state = await appState(cdp);
+		return state.sceneName === "Scene_Event" &&
+			state.sceneEventType === eventType &&
+			state.sceneNpcId === eventId
+			? state
+			: null;
+	}, `Scene_Event did not open for event type ${eventType} id ${eventId}`);
+}
+
+async function callSceneEvent(cdp, npcId) {
+	await callGameEvent(cdp, 0, npcId, 1);
 	return waitFor(async () => {
 		const state = await appState(cdp);
 		return state.sceneName === "Scene_Event" && state.sceneNpcId === npcId
@@ -439,6 +458,67 @@ async function run() {
 		}, "Create flow did not enter the map");
 		assert(state.actorName === "HERO", `Unexpected actor name: ${state.actorName}`);
 		await screenshot(cdp, "04-map");
+
+		await callGameEvent(cdp, 1, 2, 2);
+		state = await waitFor(async () => {
+			const next = await appState(cdp);
+			return next.sceneName === "Scene_Event" &&
+				next.item2Count === 2 &&
+				String(next.helpText ?? "").includes("包子")
+				? next
+				: null;
+		}, "Non-NPC item pickup event did not add item 2");
+		await screenshot(cdp, "04b-non-npc-item-pickup");
+		await press(cdp, "Enter");
+		await waitForScene(cdp, "Scene_Map", "Non-NPC item pickup did not return to the map");
+
+		await callGameEvent(cdp, 2, 2, 1);
+		state = await waitFor(async () => {
+			const next = await appState(cdp);
+			return next.sceneName === "Scene_Event" &&
+				next.weapon2Count === 1 &&
+				String(next.helpText ?? "").includes("匕首")
+				? next
+				: null;
+		}, "Non-NPC weapon pickup event did not add weapon 2");
+		await screenshot(cdp, "04c-non-npc-weapon-pickup");
+		await press(cdp, "Enter");
+		await waitForScene(cdp, "Scene_Map", "Non-NPC weapon pickup did not return to the map");
+
+		await callGameEvent(cdp, 3, 3, 1);
+		state = await waitFor(async () => {
+			const next = await appState(cdp);
+			return next.sceneName === "Scene_Event" &&
+				next.armor3Count === 1 &&
+				String(next.helpText ?? "").includes("绿牡丹")
+				? next
+				: null;
+		}, "Non-NPC armor pickup event did not add armor 3");
+		await screenshot(cdp, "04d-non-npc-armor-pickup");
+		await press(cdp, "Enter");
+		await waitForScene(cdp, "Scene_Map", "Non-NPC armor pickup did not return to the map");
+
+		await evaluate(
+			cdp,
+			`(() => {
+				const actor = globalThis.__game_party?.actors?.[0] ?? globalThis.__game_actor;
+				if (!actor) throw new Error("game actor is not initialized");
+				actor.gainHp(-actor.hp + 10);
+				return true;
+			})()`,
+		);
+		await callGameEvent(cdp, 5, 0, 1);
+		state = await waitFor(async () => {
+			const next = await appState(cdp);
+			return next.sceneName === "Scene_Event" &&
+				next.actorHp === next.actorMaxhp &&
+				String(next.helpText ?? "").includes("井水")
+				? next
+				: null;
+		}, "Non-NPC drink water event did not recover HP");
+		await screenshot(cdp, "04e-non-npc-drink-water");
+		await press(cdp, "Enter");
+		await waitForScene(cdp, "Scene_Map", "Non-NPC drink water did not return to the map");
 
 		await evaluate(
 			cdp,
@@ -1014,6 +1094,9 @@ async function run() {
 		await evaluate(
 			cdp,
 			`(() => {
+				globalThis.__game_party.loseItem(2, 99);
+				globalThis.__game_party.loseWeapon(2, 99);
+				globalThis.__game_party.loseArmor(3, 99);
 				globalThis.__game_party.gainWeapon(1, 1);
 				globalThis.__game_party.gainArmor(1, 1);
 				return true;
