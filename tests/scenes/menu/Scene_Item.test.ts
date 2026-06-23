@@ -350,4 +350,101 @@ describe("Scene_Item", () => {
 		expect(actor.equips[1]).toBeNull();
 		expect($game_party.armorNumber(1)).toBe(1);
 	});
+
+	it("ignores confirm input when the inventory is empty", () => {
+		const registry = new SceneRegistry(new Graphics(), $input);
+		const scene = new Scene_Item($input, registry, $game_party, $game_actors);
+		registry.$scene = scene;
+		registry.tick();
+
+		expect(scene.itemWindow.entries.length).toBe(0);
+
+		$input.injectKeyDown("Enter");
+		registry.tick();
+
+		expect(registry.$scene).toBe(scene);
+		expect(scene.itemWindow.entries.length).toBe(0);
+	});
+
+	it("does not consume non-recovery items from the item scene", () => {
+		const actor = $game_actors.get(1);
+		if (!actor) throw new Error("actor 1 not found");
+		$game_party.addActor(1);
+		$game_party.gainItem(10, 1);
+		const beforeHp = actor.hp;
+
+		const registry = new SceneRegistry(new Graphics(), $input);
+		const scene = new Scene_Item($input, registry, $game_party, $game_actors);
+		registry.$scene = scene;
+		registry.tick();
+
+		expect(scene.itemWindow.selectedItem?.name).toBe("海外仙丹");
+
+		$input.injectKeyDown("Enter");
+		registry.tick();
+
+		expect(registry.$scene).toBe(scene);
+		expect(actor.hp).toBe(beforeHp);
+		expect($game_party.itemNumber(10)).toBe(1);
+	});
+
+	it("cancels Caihua Baodian confirmation with B", () => {
+		const actor = $game_actors.get(1);
+		if (!actor) throw new Error("actor 1 not found");
+		actor.learnKungfu(11, 1);
+		actor.gender = 0;
+		$game_party.addActor(1);
+		$game_party.gainItem(20, 1);
+
+		const registry = new SceneRegistry(new Graphics(), $input);
+		const scene = new Scene_Item($input, registry, $game_party, $game_actors);
+		registry.$scene = scene;
+		registry.tick();
+
+		$input.injectKeyDown("Enter");
+		registry.tick();
+		expect(scene.confirmWindow.visible).toBe(true);
+
+		$input.injectKeyUp("Enter");
+		$input.update();
+		$input.injectKeyDown("Escape");
+		registry.tick();
+
+		expect(registry.$scene).toBe(scene);
+		expect(scene.confirmWindow.visible).toBe(false);
+		expect(scene.itemWindow.active).toBe(true);
+		expect(actor.gender).toBe(0);
+	});
+
+	it("ignores readable books when no actor is in the party", () => {
+		$game_party.gainItem(11, 1);
+
+		const registry = new SceneRegistry(new Graphics(), $input);
+		const scene = new Scene_Item($input, registry, $game_party, $game_actors);
+		registry.$scene = scene;
+		registry.tick();
+
+		$input.injectKeyDown("Enter");
+		registry.tick();
+
+		expect(registry.$scene).toBe(scene);
+		expect(scene.confirmWindow.visible).toBe(false);
+		expect($game_party.itemNumber(11)).toBe(1);
+	});
+
+	it("ignores equipment entries when no actor is in the party", () => {
+		$game_party.gainWeapon(1, 1);
+
+		const registry = new SceneRegistry(new Graphics(), $input);
+		const scene = new Scene_Item($input, registry, $game_party, $game_actors);
+		registry.$scene = scene;
+		registry.tick();
+
+		$input.injectKeyDown("Enter");
+		registry.tick();
+
+		expect(registry.$scene).toBe(scene);
+		expect($game_party.weaponNumber(1)).toBe(1);
+		expect(scene.itemWindow.selectedItem?.equipped).toBe(false);
+	});
 });

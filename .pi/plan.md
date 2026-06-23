@@ -66,9 +66,10 @@
 | P55 | 学艺地图背景/帧率对齐 | ✅ 第一阶段完成 | ee55eb5 |
 | P56 | 独立招架槽 UI/存档 | ✅ 第一阶段完成 | fadf054 |
 | P57 | Game_Character 移动路线覆盖率补强 | ✅ 完成 | eb9b08a |
-| P58 | Scene_Skill 覆盖率补强 | ✅ 完成 | 本轮提交 |
+| P58 | Scene_Skill 覆盖率补强 | ✅ 完成 | 35dfd27 |
+| P59 | Scene_Item 覆盖率补强 | ✅ 完成 | 本轮提交 |
 
-验收现状：`npm test` 528/528 通过；`npm run build` 干净；`npm run export` 产出 96 data + 69 地图 + manifest；`npm run verify:browser-smoke -- <url>` 已在 dev server 与 production preview 各跑通（新游戏/创建/地图/非 NPC 拾取物品/拾取武器/拾取防具/喝水/游戏厅确认与放弃/游戏厅跳舞毯得分/游戏厅投铅球得分/钓鱼/义工/告示牌/喝酒/坛地图跳转/BOSS 对话与 196 号战斗/上吊二次确认取消/桃花源小屋传送/桃花源已有房屋返回/桃花源首次发现与山大王/铸剑首次类别选择/铸剑重铸确认/铸剑命名输入/商店购买/Scene_Event 交易/交谈/隐藏任务交换/中年妇人找物确认/顾炎武领奖/过期找物任务奖励清零/0 奖励文本/捕快发布通缉犯/通缉犯真实地图事件/198 号恶人战斗/通缉奖励 UI/击杀清理/坛主单敌战斗/坛奖励 UI/干匠铸剑挑战入口/四段墨邪挑战/通关传送铸剑谷/平一指发击杀任务/目标 NPC 战斗/战斗结果回写/拜师/夫妻传授取消/夫妻接受 kf_list 成功/武功分类装备/装备拳脚攻击加成/装备兵刃类型与刀法攻击状态/轻功与基础招架命中率/菜单/装备/状态页任务摘要/任务状态/武功潜能与铸剑挑战状态存档/继续）；当前 `package.json` 未配置覆盖率脚本，本轮未重跑 c8，最近一次记录为约 90.63% statements / 76.74% branches。
+验收现状：`npm test` 533/533 通过；`npm run build` 干净；`npm run export` 产出 96 data + 69 地图 + manifest；`npm run verify:browser-smoke -- <url>` 已在 dev server 与 production preview 各跑通（新游戏/创建/地图/非 NPC 拾取物品/拾取武器/拾取防具/喝水/游戏厅确认与放弃/游戏厅跳舞毯得分/游戏厅投铅球得分/钓鱼/义工/告示牌/喝酒/坛地图跳转/BOSS 对话与 196 号战斗/上吊二次确认取消/桃花源小屋传送/桃花源已有房屋返回/桃花源首次发现与山大王/铸剑首次类别选择/铸剑重铸确认/铸剑命名输入/商店购买/Scene_Event 交易/交谈/隐藏任务交换/中年妇人找物确认/顾炎武领奖/过期找物任务奖励清零/0 奖励文本/捕快发布通缉犯/通缉犯真实地图事件/198 号恶人战斗/通缉奖励 UI/击杀清理/坛主单敌战斗/坛奖励 UI/干匠铸剑挑战入口/四段墨邪挑战/通关传送铸剑谷/平一指发击杀任务/目标 NPC 战斗/战斗结果回写/拜师/夫妻传授取消/夫妻接受 kf_list 成功/武功分类装备/装备拳脚攻击加成/装备兵刃类型与刀法攻击状态/轻功与基础招架命中率/菜单/装备/状态页任务摘要/任务状态/武功潜能与铸剑挑战状态存档/继续）；当前 `package.json` 未配置覆盖率脚本，本轮未重跑 c8，最近一次记录为约 90.63% statements / 76.74% branches。
 
 ---
 
@@ -1672,6 +1673,28 @@ project-scaffold (无依赖，最先)
 
 ---
 
+# P59：Scene_Item 覆盖率补强 ✅
+
+范围：`tests/scenes/menu/Scene_Item.test.ts`，仅补测试，不改生产代码。
+
+**已覆盖新增分支**：
+
+- [x] 空背包按确定时保持当前 `Scene_Item`，不产生副作用
+- [x] 非恢复物品在当前第一阶段物品菜单中不消耗、不改 HP
+- [x] `菜花宝典` 二次确认可用 B 键取消，角色性别与窗口激活状态正确恢复
+- [x] 队伍无 actor 时使用秘籍或装备条目均被 guard 掉，不切场景、不丢物品
+
+**验收**：
+
+- [x] `npm test -- Scene_Item` 通过（16/16）
+- [x] `npm run build` 通过
+- [x] `npm test` 通过（533/533）
+- [x] `git diff --check` 通过
+- [x] `npm run verify:browser-smoke -- http://127.0.0.1:5173` 通过，输出 `/tmp/llmgal-browser-smoke`
+- [x] `npm run verify:browser-smoke -- http://127.0.0.1:4173` 通过，输出 `/tmp/llmgal-browser-smoke`
+
+---
+
 # 待办与遗留
 
 - [x] 同步 P5 提交
@@ -1735,4 +1758,5 @@ project-scaffold (无依赖，最先)
 - [ ] 武功/学艺后续（Scene_Event 夫妻 CRC/真实联机、完整内功资源/法术特殊状态）
 - [x] Game_Character 移动路线覆盖率补强
 - [x] Scene_Skill 覆盖率补强
-- [ ] 覆盖率继续补强（优先：Game_Event、Scene_Item）
+- [x] Scene_Item 覆盖率补强
+- [ ] 覆盖率继续补强（优先：Game_Event）
