@@ -2,6 +2,7 @@ import { describe, it, expect, beforeEach } from 'vitest';
 import { Scene_Map } from '../../src/scenes/Scene_Map';
 import { Scene_Event } from '../../src/scenes/Scene_Event';
 import { Scene_Study } from '../../src/scenes/Scene_Study';
+import { Scene_Battle } from '../../src/scenes/battle/Scene_Battle';
 import { Scene_Shop } from '../../src/scenes/shop/Scene_Shop';
 import { Game_Map, type MapEventData } from '../../src/data/map/Game_Map';
 import { Game_Player } from '../../src/data/map/Game_Player';
@@ -17,6 +18,7 @@ import { Input } from '../../src/rgss/Input';
 import { Graphics } from '../../src/rgss/Graphics';
 import { Spriteset_Map } from '../../src/systems/Spriteset_Map';
 import actorsJson from '../../public/data/Actors.json';
+import gmudSystemJson from '../../public/data/GmudSystem.json';
 import {
   $game_map,
   $game_player,
@@ -38,6 +40,9 @@ import {
   setGameActor,
   setInput,
 } from '../../src/shell/globals';
+
+const exportedBattleBgm = gmudSystemJson.battle_bgm as { name: string };
+const exportedBattleStartSe = gmudSystemJson.battle_start_se as { name: string };
 
 function resetGlobals(): void {
   setGameSwitches(new Game_Switches());
@@ -285,6 +290,30 @@ describe('Scene_Map', () => {
 
     expect($game_temp.menuCalling).toBe(true);
     expect($game_temp.menuBeep).toBe(true);
+  });
+
+  it('switches to Scene_Battle with the exported battle audio when battleCalling is true', async () => {
+    const registry = new (await import('../../src/scenes/scene-registry')).SceneRegistry(new Graphics(), $input);
+    const scene = new Scene_Map(registry.graphics, 1, 0, 0, undefined, registry);
+    registry.$scene = scene;
+    registry.tick();
+    const mapBgm = { name: 'MapTheme', volume: 90, pitch: 100 };
+    $game_system.bgmPlay(mapBgm);
+
+    $game_temp.battleCalling = true;
+    $game_temp.battleTroopId = 3;
+    registry.tick();
+
+    expect(registry.$scene).toBeInstanceOf(Scene_Battle);
+    expect($game_temp.battleCalling).toBe(false);
+    expect(($game_temp.mapBgm as { name?: string } | null)?.name).toBe(mapBgm.name);
+    expect($game_system.playingBgm?.name).toBe(exportedBattleBgm.name);
+    if (exportedBattleStartSe.name.length > 0) {
+      expect($game_system.lastSe?.name).toBe(exportedBattleStartSe.name);
+    } else {
+      expect($game_system.lastSe).toBeNull();
+    }
+    expect($game_temp.inBattle).toBe(true);
   });
 
   it('switches to Scene_Shop when shopCalling is true', async () => {

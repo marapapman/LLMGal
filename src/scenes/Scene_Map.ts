@@ -6,8 +6,10 @@ import type { SceneRegistry } from "./scene-registry";
 import { Scene_Menu } from "./menu/Scene_Menu";
 import { Scene_Battle } from "./battle/Scene_Battle";
 import { Window_Message } from "../rgss/window/Window_Message";
+import type { AudioFile } from "../data/Game_System";
 import enemiesJson from "../../public/data/Enemies.json";
 import gmudItemsJson from "../../public/data/GmudItem.json";
+import gmudSystemJson from "../../public/data/GmudSystem.json";
 import {
 	$game_map,
 	$game_player,
@@ -25,6 +27,31 @@ interface StudySourceData {
 }
 
 type StudySkillTuple = readonly [number, number];
+
+interface GmudSystemData {
+	battle_bgm?: unknown;
+	battle_start_se?: unknown;
+}
+
+const GMUD_SYSTEM = gmudSystemJson as GmudSystemData;
+
+function audioFile(value: unknown): AudioFile | null {
+	if (typeof value !== "object" || value == null) {
+		return null;
+	}
+	const record = value as { name?: unknown; volume?: unknown; pitch?: unknown };
+	const name = String(record.name ?? "");
+	if (name.length === 0) {
+		return null;
+	}
+	const volume = Number(record.volume ?? 100);
+	const pitch = Number(record.pitch ?? 100);
+	return {
+		name,
+		volume: Number.isFinite(volume) ? volume : 100,
+		pitch: Number.isFinite(pitch) ? pitch : 100,
+	};
+}
 
 export class Scene_Map extends Scene {
 	private readonly _graphics: Graphics;
@@ -115,6 +142,9 @@ export class Scene_Map extends Scene {
 			!(this._registry.$scene instanceof Scene_Battle)
 		) {
 			$game_temp.battleCalling = false;
+			$game_temp.mapBgm = $game_system.playingBgm;
+			$game_system.sePlay(audioFile(GMUD_SYSTEM.battle_start_se));
+			$game_system.bgmPlay(audioFile(GMUD_SYSTEM.battle_bgm));
 			this._registry.$scene = new Scene_Battle(
 				this._graphics,
 				$input,
