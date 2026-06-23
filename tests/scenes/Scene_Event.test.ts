@@ -67,6 +67,10 @@ function tap(registry: SceneRegistry, code = "Enter"): void {
 	registry.tick();
 }
 
+function helpText(scene: Scene_Event): string {
+	return [scene.helpWindow.text, scene.helpWindow.text2].join("\n");
+}
+
 describe("Scene_Event", () => {
 	beforeEach(() => {
 		resetGlobals();
@@ -148,6 +152,161 @@ describe("Scene_Event", () => {
 
 		expect(actor.hp).toBe(actor.maxhp);
 		expect(scene.helpWindow.text).toContain("井水");
+	});
+
+	it("handles non-NPC fishing success events", () => {
+		const actor = $game_actors.get(1);
+		if (!actor) throw new Error("actor 1 not found");
+		actor.equip(1, { id: 31, name: "钓竿" });
+		actor.hp = actor.maxhp;
+		$game_party.gainItem(18, 1);
+		const beforeHp = actor.hp;
+		const registry = new SceneRegistry(new Graphics(), $input);
+		const scene = new Scene_Event({
+			eventType: 4,
+			input: $input,
+			registry,
+			actor,
+			party: $game_party,
+			rng: () => 0.25,
+		});
+		registry.$scene = scene;
+		registry.tick();
+
+		expect(scene.talkStep).toBe(7);
+		expect(actor.hp).toBe(beforeHp - 40);
+		expect(helpText(scene)).toContain("开始钓鱼");
+
+		tap(registry);
+		expect(helpText(scene)).toContain("有了");
+		expect($game_party.itemNumber(17)).toBe(0);
+
+		tap(registry);
+		expect($game_party.itemNumber(17)).toBe(1);
+		expect(helpText(scene)).toContain("鱼放进鱼篓");
+
+		tap(registry);
+		expect(registry.$scene?.sceneName).toBe("Scene_Map");
+	});
+
+	it("handles non-NPC fishing without a pole", () => {
+		const actor = $game_actors.get(1);
+		if (!actor) throw new Error("actor 1 not found");
+		const registry = new SceneRegistry(new Graphics(), $input);
+		const scene = new Scene_Event({
+			eventType: 4,
+			input: $input,
+			registry,
+			actor,
+			party: $game_party,
+			rng: () => 0.25,
+		});
+		registry.$scene = scene;
+		registry.tick();
+
+		expect(scene.talkStep).toBe(3);
+		expect(helpText(scene)).toContain("钓竿");
+		expect($game_party.itemNumber(17)).toBe(0);
+	});
+
+	it("handles non-NPC free work rewards", () => {
+		const actor = $game_actors.get(1);
+		if (!actor) throw new Error("actor 1 not found");
+		actor.hp = actor.maxhp;
+		const beforeHp = actor.hp;
+		$game_task.freeWork = 2;
+		const registry = new SceneRegistry(new Graphics(), $input);
+		const scene = new Scene_Event({
+			eventType: 7,
+			npcId: 2,
+			input: $input,
+			registry,
+			actor,
+			party: $game_party,
+		});
+		registry.$scene = scene;
+		registry.tick();
+
+		expect(scene.talkStep).toBe(8);
+		expect(helpText(scene)).toContain("挑水");
+		expect(actor.hp).toBe(beforeHp - 40);
+		expect($game_task.freeWork).toBe(0);
+		expect(actor.exp).toBe(20);
+		expect(actor.pot).toBe(10);
+		expect($game_party.gold).toBe(50);
+
+		for (let i = 0; i < 6; i += 1) {
+			tap(registry);
+		}
+		expect(registry.$scene?.sceneName).toBe("Scene_Map");
+	});
+
+	it("handles non-NPC free work when stamina is too low", () => {
+		const actor = $game_actors.get(1);
+		if (!actor) throw new Error("actor 1 not found");
+		actor.hp = 30;
+		$game_task.freeWork = 1;
+		const registry = new SceneRegistry(new Graphics(), $input);
+		const scene = new Scene_Event({
+			eventType: 7,
+			npcId: 1,
+			input: $input,
+			registry,
+			actor,
+			party: $game_party,
+		});
+		registry.$scene = scene;
+		registry.tick();
+
+		expect(scene.talkStep).toBe(3);
+		expect($game_task.freeWork).toBe(0);
+		expect(actor.hp).toBe(30);
+		expect(helpText(scene)).toContain("累");
+	});
+
+	it("handles non-NPC wanted board events", () => {
+		const actor = $game_actors.get(1);
+		if (!actor) throw new Error("actor 1 not found");
+		const registry = new SceneRegistry(new Graphics(), $input);
+		const cleanBoard = new Scene_Event({
+			eventType: 9,
+			input: $input,
+			registry,
+			actor,
+		});
+		registry.$scene = cleanBoard;
+		registry.tick();
+
+		expect(helpText(cleanBoard)).toContain("治安良好");
+
+		tap(registry);
+		$game_task.wantedPlace = 3;
+		$game_task.wantedName = "赵梅";
+		const wantedBoard = new Scene_Event({
+			eventType: 9,
+			input: $input,
+			registry,
+			actor,
+		});
+		registry.$scene = wantedBoard;
+		registry.tick();
+
+		expect(helpText(wantedBoard)).toContain("赵梅");
+		expect(helpText(wantedBoard)).toContain("出没地点");
+
+		tap(registry);
+		actor.morals = 80;
+		actor.name = "小恶人";
+		const badActorBoard = new Scene_Event({
+			eventType: 9,
+			input: $input,
+			registry,
+			actor,
+		});
+		registry.$scene = badActorBoard;
+		registry.tick();
+
+		expect(helpText(badActorBoard)).toContain("小恶人");
 	});
 
 	it("opens Scene_Study from a teacher's study command", () => {

@@ -43,9 +43,10 @@
 | P32 | 坛主单敌战斗与坛任务奖励发放 | ✅ 第一阶段完成 | 5d7a162 |
 | P33 | 铸剑挑战入口、四段战斗与通关传送 | ✅ 第一阶段完成 | de7950e |
 | P34 | 状态页任务摘要与浏览器验证 | ✅ 第一阶段完成 | b3e8804 |
-| P35 | Scene_Event 非 NPC 拾取/喝水事件 | ✅ 第一阶段完成 | 本轮提交 |
+| P35 | Scene_Event 非 NPC 拾取/喝水事件 | ✅ 第一阶段完成 | 1b15002 |
+| P36 | Scene_Event 非 NPC 钓鱼/义工/告示牌 | ✅ 第一阶段完成 | 本轮提交 |
 
-验收现状：`npm test` 469/469 通过；`npm run build` 干净；`npm run export` 产出 96 data + 69 地图 + manifest；`npm run verify:browser-smoke -- <url>` 已在 dev server 与 production preview 各跑通（新游戏/创建/地图/非 NPC 拾取物品/拾取武器/拾取防具/喝水/商店购买/Scene_Event 交易/交谈/隐藏任务交换/中年妇人找物确认/顾炎武领奖/过期找物任务奖励清零/0 奖励文本/捕快发布通缉犯/通缉犯真实地图事件/198 号恶人战斗/通缉奖励 UI/击杀清理/坛主单敌战斗/坛奖励 UI/干匠铸剑挑战入口/四段墨邪挑战/通关传送铸剑谷/平一指发击杀任务/目标 NPC 战斗/战斗结果回写/拜师/夫妻传授取消/菜单/装备/状态页任务摘要/任务状态/武功潜能与铸剑挑战状态存档/继续）；当前 `package.json` 未配置覆盖率脚本，本轮未重跑 c8，最近一次记录为约 90.63% statements / 76.74% branches。
+验收现状：`npm test` 475/475 通过；`npm run build` 干净；`npm run export` 产出 96 data + 69 地图 + manifest；`npm run verify:browser-smoke -- <url>` 已在 dev server 与 production preview 各跑通（新游戏/创建/地图/非 NPC 拾取物品/拾取武器/拾取防具/喝水/钓鱼/义工/告示牌/商店购买/Scene_Event 交易/交谈/隐藏任务交换/中年妇人找物确认/顾炎武领奖/过期找物任务奖励清零/0 奖励文本/捕快发布通缉犯/通缉犯真实地图事件/198 号恶人战斗/通缉奖励 UI/击杀清理/坛主单敌战斗/坛奖励 UI/干匠铸剑挑战入口/四段墨邪挑战/通关传送铸剑谷/平一指发击杀任务/目标 NPC 战斗/战斗结果回写/拜师/夫妻传授取消/菜单/装备/状态页任务摘要/任务状态/武功潜能与铸剑挑战状态存档/继续）；当前 `package.json` 未配置覆盖率脚本，本轮未重跑 c8，最近一次记录为约 90.63% statements / 76.74% branches。
 
 ---
 
@@ -607,7 +608,8 @@ project-scaffold (无依赖，最先)
 **后续范围**：
 
 - [x] `Scene_Event` 非 NPC type 分支第一阶段（物品/武器/防具拾取、喝水）接入
-- [ ] `Scene_Event` 非 NPC type 剩余分支（钓鱼、义工、告示牌等）接入
+- [x] `Scene_Event` 非 NPC type 分支第二阶段（钓鱼、义工、告示牌）接入
+- [ ] `Scene_Event` 非 NPC type 剩余分支（游戏厅、BOSS、上吊、喝酒、跳转地图、铸剑/桃花源等）接入
 - [x] 拜师链路接入
 - [x] 交易链路接入
 - [x] 战斗链路接入
@@ -1117,6 +1119,29 @@ project-scaffold (无依赖，最先)
 
 ---
 
+# P36：Scene_Event 非 NPC 钓鱼/义工/告示牌 ✅
+
+参考：`RMXP-Hero/Script/081 - Scene_Event 1.rb#fish/#free_work/#arrest_board`、`082 - Scene_Event 2.rb#update_fish`。
+
+**已实现**：
+
+- [x] type 4 钓鱼事件接入：检查已装备 31 号钓竿、HP>40 才能开始，按 Ruby 消耗 40 HP，鱼篓存在时成功获得 17 号鲤鱼
+- [x] type 7 义工事件接入：匹配 `$game_task.freeWork` 后调用 `checkWorkHp()` 扣体力，按 Ruby 文案队列展示并发放 20 经验/10 潜能/50 金钱
+- [x] type 9 告示牌事件接入：低道德显示玩家通缉文本，已有通缉任务时显示恶人姓名和地图，否则显示治安良好
+- [x] `WindowBase` 在 Phaser renderer context 暂不可用时延迟同步 Phaser Text，避免 CDP/manual tick 刷新文本时崩溃
+- [x] 浏览器 smoke 覆盖钓鱼开始/上钩/入鱼篓、义工奖励、告示牌通缉文本并返回地图
+
+**验收**：
+
+- [x] `npm test -- Scene_Event` 通过（35/35）
+- [x] `npm run build` 通过
+- [x] `npm test` 通过（475/475）
+- [x] `npm run verify:browser-smoke -- http://127.0.0.1:5173/` 通过，输出 `/tmp/llmgal-browser-smoke-dev-p36-nonnpc-rest`
+- [x] `npm run verify:browser-smoke -- http://127.0.0.1:4173/` 通过，输出 `/tmp/llmgal-browser-smoke-preview-p36-nonnpc-rest`
+- [x] 人工查看 `/tmp/llmgal-browser-smoke-preview-p36-nonnpc-rest/04h-non-npc-fishing-success.png`、`04i-non-npc-free-work.png`、`04j-non-npc-wanted-board.png`，确认文本显示正常
+
+---
+
 # 待办与遗留
 
 - [x] 同步 P5 提交
@@ -1156,6 +1181,7 @@ project-scaffold (无依赖，最先)
 - [x] 坛主单敌战斗与坛任务奖励发放
 - [x] 任务系统后续（铸剑奖励 UI）
 - [x] Scene_Event 非 NPC 拾取/喝水事件第一阶段
-- [ ] Scene_Event 非 NPC 剩余分支（钓鱼、义工、告示牌等）
+- [x] Scene_Event 非 NPC 钓鱼/义工/告示牌第一阶段
+- [ ] Scene_Event 非 NPC 其他分支（游戏厅、BOSS、上吊、喝酒、跳转地图、铸剑/桃花源等）
 - [ ] 武功/学艺后续（Scene_Event 夫妻联机完整协议、技能装备/战斗联动、学艺地图背景/帧率对齐）
 - [ ] 覆盖率继续补强（优先：Game_Character 剩余移动路线分支、Game_Event、Scene_Skill、Scene_Item）

@@ -26,6 +26,28 @@ interface PhaserText {
 	destroy: () => void;
 }
 
+function phaserTextContextReady(scene: unknown): boolean {
+	if (scene === null || typeof scene !== "object") {
+		return false;
+	}
+	const sys = (scene as { sys?: unknown }).sys;
+	if (sys === null || typeof sys !== "object") {
+		return true;
+	}
+	const game = (sys as { game?: unknown }).game;
+	if (game === null || typeof game !== "object") {
+		return true;
+	}
+	const renderer = (game as { renderer?: unknown }).renderer;
+	if (renderer === null || typeof renderer !== "object") {
+		return true;
+	}
+	if (!("context" in renderer)) {
+		return true;
+	}
+	return (renderer as { context?: unknown }).context != null;
+}
+
 function parseHexColor(color: string): number {
 	const normalized = color.startsWith("#") ? color.slice(1) : color;
 	if (normalized.length === 3) {
@@ -56,6 +78,7 @@ export class WindowBase {
 	private _container?: PhaserContainer;
 	private _graphics?: PhaserGraphics;
 	private _textObjects: PhaserText[] = [];
+	private _textSyncPending = false;
 
 	get visible(): boolean {
 		return this._visible;
@@ -121,6 +144,9 @@ export class WindowBase {
 
 	update(): void {
 		this._syncPhaserBackground();
+		if (this._textSyncPending) {
+			this._syncPhaserText();
+		}
 	}
 
 	refresh(): void {
@@ -160,27 +186,36 @@ export class WindowBase {
 
 	protected _syncPhaserText(): void {
 		if (!this._container || !this._scene) return;
+		if (!phaserTextContextReady(this._scene)) {
+			this._textSyncPending = true;
+			return;
+		}
 		this._textObjects.forEach((text) => text.destroy());
 		this._textObjects = [];
-		for (const op of this.contents.textOps) {
-			const text = (
-				this._scene as {
-					add: {
-						text: (
-							x: number,
-							y: number,
-							content: string,
-							style?: unknown,
-						) => PhaserText;
-					};
-				}
-			).add.text(op.x + 16, op.y + 16, op.text, {
-				fontFamily: "Arial",
-				fontSize: "24px",
-				color: "#FFFFFF",
-			});
-			this._textObjects.push(text);
-			this._container.add(text);
+		try {
+			for (const op of this.contents.textOps) {
+				const text = (
+					this._scene as {
+						add: {
+							text: (
+								x: number,
+								y: number,
+								content: string,
+								style?: unknown,
+							) => PhaserText;
+						};
+					}
+				).add.text(op.x + 16, op.y + 16, op.text, {
+					fontFamily: "Arial",
+					fontSize: "24px",
+					color: "#FFFFFF",
+				});
+				this._textObjects.push(text);
+				this._container.add(text);
+			}
+			this._textSyncPending = false;
+		} catch {
+			this._textSyncPending = true;
 		}
 	}
 

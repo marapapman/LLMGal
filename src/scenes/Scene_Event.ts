@@ -67,8 +67,18 @@ interface GmudTextData {
 	sp_talk_text?: Record<string, unknown>;
 	quest_talk?: Record<string, unknown>;
 	find_item_text?: string;
+	start_fish?: string;
+	fish_no_hp?: string;
+	fish_no_item?: unknown;
+	fish_suc?: unknown;
+	fish_fail?: string;
 	drink_water_text?: string;
 	hp_recover?: string;
+	work_text?: unknown;
+	work_tired_text?: string;
+	finish_work_text?: string;
+	wanted_text?: string;
+	no_wanted_text?: string;
 	i_know_text?: string;
 	give_task_text?: unknown;
 	task_undo_text?: unknown;
@@ -116,6 +126,7 @@ export interface SceneEventOptions {
 	actor?: Game_Actor;
 	party?: Game_Party;
 	phaserScene?: unknown;
+	rng?: () => number;
 }
 
 const COUPLE_EVENT_ID = 100000;
@@ -126,6 +137,9 @@ const SWORD_SMITH_NPC_ID = 148;
 const SWORD_CHALLENGE_NPC_ID = 149;
 const DAXIA_EXP_REQUIREMENT = 200000;
 const SWORD_CHALLENGE_EXP_REQUIREMENT = 150000;
+const FISH_POLE_ARMOR_ID = 31;
+const FISH_BASKET_ITEM_ID = 18;
+const FISH_ITEM_ID = 17;
 const HAVE_SCHOOL_TEXT = [
 	"你已自创门派，无需拜师吧？",
 	"你已另有名师，还想到我这儿来偷学师艺吗？",
@@ -156,6 +170,7 @@ export class Scene_Event extends Scene {
 	private readonly _registry?: SceneRegistry;
 	private readonly _actor?: Game_Actor;
 	private readonly _party?: Game_Party;
+	private readonly _rng: () => number;
 	private _npcMenu?: WindowCommand;
 	private _confirmWindow?: WindowCommand;
 	private _helpWindow?: WindowHelp;
@@ -164,6 +179,8 @@ export class Scene_Event extends Scene {
 	private _mode: "npc" | "couple" = "npc";
 	private _marryStep = 1;
 	private _talkStep = 0;
+	private _fishStep = 0;
+	private _textQueue: string[] = [];
 
 	constructor(options: SceneEventOptions = {}) {
 		super(options.phaserScene);
@@ -174,6 +191,7 @@ export class Scene_Event extends Scene {
 		this._registry = options.registry;
 		this._actor = options.actor;
 		this._party = options.party;
+		this._rng = options.rng ?? (() => Math.random());
 	}
 
 	get eventType(): number {
@@ -338,8 +356,17 @@ export class Scene_Event extends Scene {
 			case 3:
 				this._startPickupEvent();
 				return;
+			case 4:
+				this._startFishEvent();
+				return;
 			case 5:
 				this._startDrinkWaterEvent();
+				return;
+			case 7:
+				this._startFreeWorkEvent();
+				return;
+			case 9:
+				this._startArrestBoardEvent();
 				return;
 			default:
 				this._talkStep = 3;
@@ -373,6 +400,54 @@ export class Scene_Event extends Scene {
 		actor?.gainHp(Math.max(0, actor.maxhp - actor.hp));
 		this._talkStep = 3;
 		this._setHelpText(GMUD_TEXT.drink_water_text ?? GMUD_TEXT.hp_recover ?? "你深深吸了口气，脸色看起来好多了！");
+	}
+
+	private _startFishEvent(): void {
+		const actor = this._actor ?? $game_actor;
+		if (!actor?.isEquipped(FISH_POLE_ARMOR_ID)) {
+			this._talkStep = 3;
+			this._setHelpText(this._textArrayEntry(
+				GMUD_TEXT.fish_no_item,
+				0,
+				"你看着池塘的鱼，心想：要是现在有个钓竿该多好啊！",
+			));
+			return;
+		}
+		if (actor.hp <= 40) {
+			this._talkStep = 3;
+			this._setHelpText(GMUD_TEXT.fish_no_hp ?? "现在体力不足，恐怕钓不了鱼。");
+			return;
+		}
+		actor.gainHp(-40);
+		this._fishStep = this._rng() < 0.5 ? 1 : 2;
+		this._talkStep = 7;
+		this._setHelpText(GMUD_TEXT.start_fish ?? "你开始钓鱼。");
+	}
+
+	private _startFreeWorkEvent(): void {
+		const task = $game_task;
+		if (!task || task.freeWork !== this._npcId) {
+			this._returnToMap();
+			return;
+		}
+		if (!task.checkWorkHp()) {
+			this._talkStep = 3;
+			this._setHelpText(GMUD_TEXT.work_tired_text ?? "你已经累得干不动活了。");
+			return;
+		}
+		const workLines = this._nestedTextList(GMUD_TEXT.work_text, this._npcId - 1);
+		const rewardText = formatRewardText(task.giveReward(20, 10, 50));
+		task.freeWork = 0;
+		this._startTextQueue([
+			...workLines,
+			GMUD_TEXT.finish_work_text ?? "费了老大力气，总算干完了！",
+			rewardText,
+		]);
+	}
+
+	private _startArrestBoardEvent(): void {
+		this._talkStep = 3;
+		this._setHelpText(this._wantedBoardText());
 	}
 
 	private _confirmMenu(): void {
@@ -467,6 +542,14 @@ export class Scene_Event extends Scene {
 			this._updateSwordChallengeChoice(input);
 			return;
 		}
+		if (this._talkStep === 7) {
+			this._updateFish(input);
+			return;
+		}
+		if (this._talkStep === 8) {
+			this._updateTextQueue(input);
+			return;
+		}
 		if (!input.trigger("B") && !input.trigger("C")) {
 			return;
 		}
@@ -478,6 +561,60 @@ export class Scene_Event extends Scene {
 			}
 		}
 		this._returnToMap();
+	}
+
+	private _updateFish(input: Input): void {
+		if (!input.trigger("B") && !input.trigger("C")) {
+			return;
+		}
+		const party = this._party ?? $game_party;
+		switch (this._fishStep) {
+			case 1:
+				this._setHelpText(this._textArrayEntry(
+					GMUD_TEXT.fish_suc,
+					0,
+					"浮子猛然沉了下去，你手疾眼快，一提钓竿，有了！",
+				));
+				this._fishStep = party.itemNumber(FISH_BASKET_ITEM_ID) === 0 ? 3 : 4;
+				return;
+			case 2:
+				this._talkStep = 3;
+				this._setHelpText(GMUD_TEXT.fish_fail ?? "过了很久也没有鱼上钩。");
+				return;
+			case 3:
+				this._talkStep = 3;
+				this._setHelpText(this._textArrayEntry(
+					GMUD_TEXT.fish_no_item,
+					1,
+					"你猛然想起：坏了，没带鱼篓！",
+				));
+				return;
+			case 4:
+				party.gainItem(FISH_ITEM_ID, 1);
+				this._talkStep = 3;
+				this._setHelpText(this._textArrayEntry(
+					GMUD_TEXT.fish_suc,
+					1,
+					"你把鱼放进鱼篓，心里乐开了花！",
+				));
+				return;
+			default:
+				this._returnToMap();
+				return;
+		}
+	}
+
+	private _updateTextQueue(input: Input): void {
+		if (!input.trigger("B") && !input.trigger("C")) {
+			return;
+		}
+		this._textQueue.shift();
+		const nextText = this._textQueue[0];
+		if (nextText == null) {
+			this._returnToMap();
+			return;
+		}
+		this._setHelpText(nextText);
 	}
 
 	private _showQuestChoice(): void {
@@ -736,6 +873,47 @@ export class Scene_Event extends Scene {
 	private _textArrayEntry(value: unknown, index: number, fallback: string): string {
 		const list = this._talkList(value);
 		return list?.[index] ?? fallback;
+	}
+
+	private _nestedTextList(value: unknown, index: number): string[] {
+		if (!Array.isArray(value)) {
+			return [];
+		}
+		const entry = value[index];
+		if (!Array.isArray(entry)) {
+			return [];
+		}
+		return entry.map((line) => String(line ?? "")).filter((line) => line.length > 0);
+	}
+
+	private _startTextQueue(lines: string[]): void {
+		this._textQueue = lines.filter((line) => line.length > 0);
+		const firstText = this._textQueue[0];
+		if (firstText == null) {
+			this._talkStep = 3;
+			this._setHelpText("");
+			return;
+		}
+		this._talkStep = 8;
+		this._setHelpText(firstText);
+	}
+
+	private _wantedBoardText(): string {
+		const actor = this._actor ?? $game_actor;
+		const task = $game_task;
+		let name = "";
+		let place = "";
+		let template = GMUD_TEXT.no_wanted_text ?? "本镇治安良好。";
+		if ((actor?.morals ?? 128) < 128) {
+			name = actor?.name ?? "";
+			place = this._mapName($game_map?.mapId || 1);
+			template = GMUD_TEXT.wanted_text ?? "悬赏缉拿人犯『name』。";
+		} else if (task && task.wantedPlace > 0) {
+			name = task.wantedName;
+			place = this._mapName(task.wantedPlace);
+			template = GMUD_TEXT.wanted_text ?? "悬赏缉拿人犯『name』。";
+		}
+		return template.replace("name", name).replace("place", place);
 	}
 
 	private _showConfirmWindow(): void {

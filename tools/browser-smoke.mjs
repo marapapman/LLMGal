@@ -253,6 +253,8 @@ async function appState(cdp) {
 				item1Count: party?.itemNumber?.(1) ?? 0,
 				item2Count: party?.itemNumber?.(2) ?? 0,
 				item6Count: party?.itemNumber?.(6) ?? 0,
+				item17Count: party?.itemNumber?.(17) ?? 0,
+				item18Count: party?.itemNumber?.(18) ?? 0,
 				item21Count: party?.itemNumber?.(21) ?? 0,
 				weaponCount: party?.weaponNumber?.(1) ?? 0,
 				weapon2Count: party?.weaponNumber?.(2) ?? 0,
@@ -263,6 +265,7 @@ async function appState(cdp) {
 				armorCount: party?.armorNumber?.(1) ?? 0,
 				armor2Count: party?.armorNumber?.(2) ?? 0,
 				armor3Count: party?.armorNumber?.(3) ?? 0,
+				armor31Count: party?.armorNumber?.(31) ?? 0,
 				equips: actor?.equips?.map((item) =>
 					item == null ? null : { id: item.id, name: item.name ?? "" },
 				) ?? [],
@@ -347,6 +350,7 @@ async function injectKeyWithTicks(cdp, code, ticksWhileDown = 1, ticksAfterUp = 
 			if (!input?.injectKeyDown || !input?.injectKeyUp || !registry?.tick) {
 				return false;
 			}
+			input.clear?.();
 			input.injectKeyDown(${JSON.stringify(code)});
 			for (let i = 0; i < ${JSON.stringify(ticksWhileDown)}; i += 1) registry.tick();
 			input.injectKeyUp(${JSON.stringify(code)});
@@ -519,6 +523,128 @@ async function run() {
 		await screenshot(cdp, "04e-non-npc-drink-water");
 		await press(cdp, "Enter");
 		await waitForScene(cdp, "Scene_Map", "Non-NPC drink water did not return to the map");
+
+		await evaluate(
+			cdp,
+			`(() => {
+				const actor = globalThis.__game_party?.actors?.[0] ?? globalThis.__game_actor;
+				if (!actor) throw new Error("game actor is not initialized");
+				actor.hp = actor.maxhp;
+				actor.equip?.(1, { id: 31, name: "钓竿" });
+				globalThis.__game_party.gainArmor(31, 1);
+				globalThis.__game_party.gainItem(18, 1);
+				return true;
+			})()`,
+		);
+		const hpBeforeFish = (await appState(cdp)).actorHp;
+		await callGameEvent(cdp, 4, 0, 1);
+		state = await waitFor(async () => {
+			const next = await appState(cdp);
+			return next.sceneName === "Scene_Event" &&
+				next.talkStep === 7 &&
+				next.actorHp === hpBeforeFish - 40 &&
+				String(next.helpText ?? "").includes("开始钓鱼")
+				? next
+				: null;
+		}, "Non-NPC fishing event did not start");
+		await screenshot(cdp, "04f-non-npc-fishing-start");
+		await evaluate(
+			cdp,
+			`(() => {
+				const scene = globalThis.__scene_registry?.$scene;
+				if (scene?.sceneName !== "Scene_Event") {
+					throw new Error("fishing Scene_Event is not active");
+				}
+				scene._fishStep = 1;
+				return true;
+			})()`,
+		);
+		await injectKeyWithTicks(cdp, "Enter", 1, 3);
+		state = await waitFor(async () => {
+			const next = await appState(cdp);
+			return next.sceneName === "Scene_Event" &&
+				String(next.helpText ?? "").includes("有了")
+				? next
+				: null;
+		}, "Non-NPC fishing event did not hook a fish");
+		await screenshot(cdp, "04g-non-npc-fishing-hooked");
+		await injectKeyWithTicks(cdp, "Enter", 1, 3);
+		state = await waitFor(async () => {
+			const next = await appState(cdp);
+			return next.sceneName === "Scene_Event" &&
+				next.item17Count === 1 &&
+				String(next.helpText ?? "").includes("鱼放进鱼篓")
+				? next
+				: null;
+		}, "Non-NPC fishing event did not add fish");
+		await screenshot(cdp, "04h-non-npc-fishing-success");
+		await injectKeyWithTicks(cdp, "Enter", 1, 3);
+		await waitForScene(cdp, "Scene_Map", "Non-NPC fishing did not return to the map");
+
+		await evaluate(
+			cdp,
+			`(() => {
+				const actor = globalThis.__game_party?.actors?.[0] ?? globalThis.__game_actor;
+				if (!actor) throw new Error("game actor is not initialized");
+				actor.hp = actor.maxhp;
+				globalThis.__game_task.freeWork = 2;
+				return true;
+			})()`,
+		);
+		const freeWorkBefore = await appState(cdp);
+		await callGameEvent(cdp, 7, 2, 1);
+		state = await waitFor(async () => {
+			const next = await appState(cdp);
+			return next.sceneName === "Scene_Event" &&
+				next.talkStep === 8 &&
+				next.taskFreeWork === 0 &&
+				next.actorHp === freeWorkBefore.actorMaxhp - 40 &&
+				next.actorExp >= freeWorkBefore.actorExp + 20 &&
+				next.pot >= freeWorkBefore.pot + 10 &&
+				next.gold >= freeWorkBefore.gold + 50 &&
+				String(next.helpText ?? "").includes("挑水")
+				? next
+				: null;
+		}, "Non-NPC free work event did not apply reward");
+		await screenshot(cdp, "04i-non-npc-free-work");
+		for (let i = 0; i < 6; i += 1) {
+			await injectKeyWithTicks(cdp, "Enter", 1, 3);
+		}
+		await waitForScene(cdp, "Scene_Map", "Non-NPC free work did not return to the map");
+
+		await evaluate(
+			cdp,
+			`(() => {
+				globalThis.__game_task.wantedPlace = 3;
+				globalThis.__game_task.wantedName = "赵梅";
+				return true;
+			})()`,
+		);
+		await callGameEvent(cdp, 9, 0, 1);
+		state = await waitFor(async () => {
+			const next = await appState(cdp);
+			return next.sceneName === "Scene_Event" &&
+				String(next.helpText ?? "").includes("赵梅") &&
+				String(next.helpText ?? "").includes("出没地点")
+				? next
+				: null;
+		}, "Non-NPC wanted board did not show wanted data");
+		await screenshot(cdp, "04j-non-npc-wanted-board");
+		await injectKeyWithTicks(cdp, "Enter", 1, 3);
+		await waitForScene(cdp, "Scene_Map", "Non-NPC wanted board did not return to the map");
+		await evaluate(
+			cdp,
+			`(() => {
+				const actor = globalThis.__game_party?.actors?.[0] ?? globalThis.__game_actor;
+				actor?.equipByType?.("armor", null);
+				globalThis.__game_party.loseGold(50);
+				globalThis.__game_party.loseItem(17, 99);
+				globalThis.__game_party.loseItem(18, 99);
+				globalThis.__game_party.loseArmor(31, 99);
+				globalThis.__game_task.clearWanted?.(globalThis.__game_temp);
+				return true;
+			})()`,
+		);
 
 		await evaluate(
 			cdp,

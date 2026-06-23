@@ -149,6 +149,28 @@ describe('RGSS Window System - Golden Tests', () => {
       expect(textCalls).toContain('Line1');
       expect(textCalls).toContain('Line2');
     });
+
+    it('defers Phaser text sync when renderer context is temporarily unavailable', () => {
+      const scene = createWindowScene();
+      Object.assign(scene.sys, { game: { renderer: { context: null as unknown } } });
+      const help = new WindowHelp(0, 0, 160, 80);
+      help.bindScene(scene);
+
+      expect(() => help.set_text('Deferred')).not.toThrow();
+      expect(help.contents.textOps.map((op) => op.text)).toContain('Deferred');
+      expect(scene.add.text).not.toHaveBeenCalledWith(
+        expect.any(Number),
+        expect.any(Number),
+        'Deferred',
+        expect.anything(),
+      );
+
+      (scene.sys as { game: { renderer: { context: unknown } } }).game.renderer.context = {};
+      help.update();
+
+      const textCalls = scene.add.text.mock.calls.map((call) => call[2]);
+      expect(textCalls).toContain('Deferred');
+    });
   });
 
   describe('Window_Base', () => {
