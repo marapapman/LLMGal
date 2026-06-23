@@ -704,7 +704,7 @@ project-scaffold (无依赖，最先)
 **后续范围**：
 
 - [ ] Boss/type 参数、战斗 BGM、胜负后特殊事件分支对齐 Ruby
-- [ ] 真实地图 NPC 发起战斗的浏览器交互 smoke
+- [x] 真实地图 NPC 发起战斗的浏览器交互 smoke
 
 ---
 

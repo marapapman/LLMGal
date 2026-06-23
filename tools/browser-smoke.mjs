@@ -212,7 +212,7 @@ async function appState(cdp) {
 				actorMaxhp: actor?.maxhp ?? null,
 				mapId: map?.mapId ?? null,
 				player: player
-					? { x: player.x, y: player.y }
+					? { x: player.x, y: player.y, direction: player.direction }
 					: null,
 				gold: party?.gold ?? 0,
 				taskFreeWork: task?.freeWork ?? null,
@@ -601,6 +601,34 @@ async function run() {
 		await screenshot(cdp, "04x-real-map-npc-shop");
 		await injectKeyWithTicks(cdp, "Escape", 1, 3);
 		await waitForScene(cdp, "Scene_Map", "Real map NPC shop did not return to the map");
+
+		await openRealMapNpcEvent(cdp, {
+			mapId: 8,
+			x: 9,
+			y: 7,
+			direction: 8,
+			npcId: 1,
+		});
+		await confirmMenuIndex(cdp, 2);
+		state = await waitForSceneWithTicks(
+			cdp,
+			"Scene_Battle",
+			"Real map NPC battle did not open",
+		);
+		assert(state.battleEnemyIds.includes(1), "Real map NPC battle did not include enemy 1");
+		assert(state.battleEnemyNames.includes("潘小莲"), "Real map NPC battle did not use NPC enemy data");
+		await screenshot(cdp, "04y-real-map-npc-battle");
+		await evaluate(
+			cdp,
+			`(() => {
+				const scene = globalThis.__scene_registry?.$scene;
+				if (!scene?.troop?.enemies) throw new Error("real map NPC battle troop is not initialized");
+				for (const enemy of scene.troop.enemies) enemy.hp = 0;
+				return true;
+			})()`,
+		);
+		await injectKeyWithTicks(cdp, "Enter", 1, 5);
+		await waitForSceneWithTicks(cdp, "Scene_Map", "Real map NPC battle did not return to the map");
 
 		await callGameEvent(cdp, 1, 2, 2);
 		state = await waitFor(async () => {
@@ -1677,14 +1705,31 @@ async function run() {
 				}
 				map.setup(task.wantedPlace);
 				const badMan = temp.badMan;
+				const events = map?.events?.values ? [...map.events.values()] : [];
+				const badManEvent = events.find((event) =>
+					event._eventData?.name === badMan.name ||
+					(
+						event.x === badMan.x &&
+						event.y === badMan.y &&
+						event.characterName === badMan.pages?.[0]?.graphic?.character_name
+					)
+				) ?? badMan;
 				const candidates = [
-					{ x: badMan.x, y: badMan.y + 1, direction: 8 },
-					{ x: badMan.x, y: badMan.y - 1, direction: 2 },
-					{ x: badMan.x + 1, y: badMan.y, direction: 4 },
-					{ x: badMan.x - 1, y: badMan.y, direction: 6 },
+					{ x: badManEvent.x, y: badManEvent.y + 1, direction: 8 },
+					{ x: badManEvent.x, y: badManEvent.y - 1, direction: 2 },
+					{ x: badManEvent.x + 1, y: badManEvent.y, direction: 4 },
+					{ x: badManEvent.x - 1, y: badManEvent.y, direction: 6 },
 				];
-				const stand = candidates.find((candidate) => map.valid(candidate.x, candidate.y)) ??
-					{ x: badMan.x, y: badMan.y, direction: 2 };
+				const stand = candidates.find((candidate) =>
+					map.valid(candidate.x, candidate.y) &&
+					map.passable(candidate.x, candidate.y, 0) &&
+					!events.some((event) =>
+						event !== badManEvent &&
+						event.x === candidate.x &&
+						event.y === candidate.y &&
+						event.characterName !== ""
+					)
+				) ?? { x: badManEvent.x, y: badManEvent.y, direction: 2 };
 				temp.playerTransferring = true;
 				temp.playerNewMapId = task.wantedPlace;
 				temp.playerNewX = stand.x;
