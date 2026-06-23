@@ -113,6 +113,8 @@ describe("Game_Actor", () => {
 		actor.sword1 = 30;
 		actor.sword2 = 103;
 		actor.sword3 = 205;
+		actor.dance = 321;
+		actor.ball = 456;
 		actor.gainMaxSp(150);
 
 		const restored = new Game_Actor(actorOne);
@@ -136,6 +138,8 @@ describe("Game_Actor", () => {
 		expect(restored.sword1).toBe(30);
 		expect(restored.sword2).toBe(103);
 		expect(restored.sword3).toBe(205);
+		expect(restored.dance).toBe(321);
+		expect(restored.ball).toBe(456);
 		expect(restored.maxsp).toBe(actor.maxsp);
 	});
 

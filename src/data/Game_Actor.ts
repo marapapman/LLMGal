@@ -103,6 +103,8 @@ export class Game_Actor extends Game_Battler {
 	sword1 = 0;
 	sword2 = 0;
 	sword3 = 0;
+	dance = 100;
+	ball = 100;
 
 	private readonly _parameters: number[][];
 	private readonly _finalLevel: number;
@@ -453,6 +455,8 @@ export class Game_Actor extends Game_Battler {
 			sword1: this.sword1,
 			sword2: this.sword2,
 			sword3: this.sword3,
+			dance: this.dance,
+			ball: this.ball,
 			killList: [...this._killList],
 			level: this._level,
 			exp: this._exp,
@@ -521,6 +525,8 @@ export class Game_Actor extends Game_Battler {
 		this.sword1 = parseNonNegativeInteger(record.sword1) ?? this.sword1;
 		this.sword2 = parseNonNegativeInteger(record.sword2) ?? this.sword2;
 		this.sword3 = parseNonNegativeInteger(record.sword3) ?? this.sword3;
+		this.dance = parseNonNegativeInteger(record.dance) ?? this.dance;
+		this.ball = parseNonNegativeInteger(record.ball) ?? this.ball;
 		this._killList.splice(
 			0,
 			this._killList.length,

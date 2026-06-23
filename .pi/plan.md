@@ -54,9 +54,10 @@
 | P43 | Scene_Event 非 NPC 铸剑重铸确认 | ✅ 第一阶段完成 | a7e0d13 |
 | P44 | Scene_Event 非 NPC 桃花源已有房屋返回 | ✅ 第一阶段完成 | 9f452e2 |
 | P45 | Scene_Event 非 NPC 桃花源首次发现与山大王 | ✅ 第一阶段完成 | 9e6438c |
-| P46 | Scene_Event 非 NPC 铸剑命名输入 | ✅ 第一阶段完成 | 本轮提交 |
+| P46 | Scene_Event 非 NPC 铸剑命名输入 | ✅ 第一阶段完成 | f219282 |
+| P47 | Scene_Event 非 NPC 游戏厅小游戏 | ✅ 第一阶段完成 | 本轮提交 |
 
-验收现状：`npm test` 494/494 通过；`npm run build` 干净；`npm run export` 产出 96 data + 69 地图 + manifest；`npm run verify:browser-smoke -- <url>` 已在 dev server 与 production preview 各跑通（新游戏/创建/地图/非 NPC 拾取物品/拾取武器/拾取防具/喝水/游戏厅确认与放弃/钓鱼/义工/告示牌/喝酒/坛地图跳转/BOSS 对话与 196 号战斗/上吊二次确认取消/桃花源小屋传送/桃花源已有房屋返回/桃花源首次发现与山大王/铸剑首次类别选择/铸剑重铸确认/铸剑命名输入/商店购买/Scene_Event 交易/交谈/隐藏任务交换/中年妇人找物确认/顾炎武领奖/过期找物任务奖励清零/0 奖励文本/捕快发布通缉犯/通缉犯真实地图事件/198 号恶人战斗/通缉奖励 UI/击杀清理/坛主单敌战斗/坛奖励 UI/干匠铸剑挑战入口/四段墨邪挑战/通关传送铸剑谷/平一指发击杀任务/目标 NPC 战斗/战斗结果回写/拜师/夫妻传授取消/菜单/装备/状态页任务摘要/任务状态/武功潜能与铸剑挑战状态存档/继续）；当前 `package.json` 未配置覆盖率脚本，本轮未重跑 c8，最近一次记录为约 90.63% statements / 76.74% branches。
+验收现状：`npm test` 498/498 通过；`npm run build` 干净；`npm run export` 产出 96 data + 69 地图 + manifest；`npm run verify:browser-smoke -- <url>` 已在 dev server 与 production preview 各跑通（新游戏/创建/地图/非 NPC 拾取物品/拾取武器/拾取防具/喝水/游戏厅确认与放弃/游戏厅跳舞毯得分/游戏厅投铅球得分/钓鱼/义工/告示牌/喝酒/坛地图跳转/BOSS 对话与 196 号战斗/上吊二次确认取消/桃花源小屋传送/桃花源已有房屋返回/桃花源首次发现与山大王/铸剑首次类别选择/铸剑重铸确认/铸剑命名输入/商店购买/Scene_Event 交易/交谈/隐藏任务交换/中年妇人找物确认/顾炎武领奖/过期找物任务奖励清零/0 奖励文本/捕快发布通缉犯/通缉犯真实地图事件/198 号恶人战斗/通缉奖励 UI/击杀清理/坛主单敌战斗/坛奖励 UI/干匠铸剑挑战入口/四段墨邪挑战/通关传送铸剑谷/平一指发击杀任务/目标 NPC 战斗/战斗结果回写/拜师/夫妻传授取消/菜单/装备/状态页任务摘要/任务状态/武功潜能与铸剑挑战状态存档/继续）；当前 `package.json` 未配置覆盖率脚本，本轮未重跑 c8，最近一次记录为约 90.63% statements / 76.74% branches。
 
 ---
 
@@ -1385,6 +1386,31 @@ project-scaffold (无依赖，最先)
 
 ---
 
+# P47：Scene_Event 非 NPC 游戏厅小游戏 ✅
+
+参考：`RMXP-Hero/Script/082 - Scene_Event 2.rb#update_hall`、`102 - Scene_Dance.rb`、`103 - Scene_ThrowBall.rb`、`GmudText.game_score`。
+
+**已实现**：
+
+- [x] 游戏厅确认后第二级菜单不再只放弃，选择“跳舞毯”动态进入 `Scene_Dance`，选择“投铅球”动态进入 `Scene_ThrowBall`
+- [x] `Game_Actor` 接入 `dance` / `ball` 最高分字段，并纳入存档序列化与恢复
+- [x] `Scene_Dance` 第一阶段对齐 Ruby 玩法：显示 SCORE/TOP，按当前方向得 3 分并刷新方向，按错或 B/Esc 返回地图
+- [x] `Scene_ThrowBall` 第一阶段对齐 Ruby 玩法：Enter 开始/投球，命中 110..128 区间加 10 分，失误累计 7 次或 B/Esc 返回地图
+- [x] 单测覆盖两个小游戏得分与返回地图，`Scene_Event` 覆盖游戏厅菜单进入两个小游戏
+- [x] 浏览器 smoke 覆盖游戏厅确认、跳舞毯得分、投铅球得分、放弃返回地图，并暴露小游戏状态用于断言
+
+**验收**：
+
+- [x] `npm test -- Scene_GameHall Scene_Event Game_Actor` 通过（69/69）
+- [x] `npm run build` 通过
+- [x] `npm test` 通过（498/498）
+- [x] `git diff --check` 通过
+- [x] `npm run verify:browser-smoke -- http://127.0.0.1:5173/` 通过，输出 `/tmp/llmgal-browser-smoke-dev-p47-game-hall-games`
+- [x] `npm run verify:browser-smoke -- http://127.0.0.1:4173/` 通过，输出 `/tmp/llmgal-browser-smoke-preview-p47-game-hall-games`
+- [x] 人工查看 `/tmp/llmgal-browser-smoke-dev-p47-game-hall-games/04e4-non-npc-dance-start.png`、`04e5-non-npc-dance-score.png`、`04e6-non-npc-throw-ball-start.png`、`04e7-non-npc-throw-ball-score.png`，确认两个小游戏窗口与得分显示正常
+
+---
+
 # 待办与遗留
 
 - [x] 同步 P5 提交
@@ -1435,6 +1461,6 @@ project-scaffold (无依赖，最先)
 - [x] Scene_Event 非 NPC 桃花源已有房屋返回第一阶段
 - [x] Scene_Event 非 NPC 桃花源首次发现/山大王第一阶段
 - [x] Scene_Event 非 NPC 铸剑命名输入第一阶段
-- [ ] Scene_Event 非 NPC 其他分支（游戏厅小游戏）
+- [x] Scene_Event 非 NPC 游戏厅小游戏第一阶段
 - [ ] 武功/学艺后续（Scene_Event 夫妻联机完整协议、技能装备/战斗联动、学艺地图背景/帧率对齐）
 - [ ] 覆盖率继续补强（优先：Game_Character 剩余移动路线分支、Game_Event、Scene_Skill、Scene_Item）

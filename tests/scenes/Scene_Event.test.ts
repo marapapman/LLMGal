@@ -1,6 +1,8 @@
 import { beforeEach, describe, expect, it } from "vitest";
 import { Scene } from "../../src/scenes/Scene";
 import { Scene_Event } from "../../src/scenes/Scene_Event";
+import { Scene_Dance } from "../../src/scenes/Scene_Dance";
+import { Scene_ThrowBall } from "../../src/scenes/Scene_ThrowBall";
 import { Scene_Map } from "../../src/scenes/Scene_Map";
 import { Scene_Study } from "../../src/scenes/Scene_Study";
 import { Scene_Battle } from "../../src/scenes/battle/Scene_Battle";
@@ -200,6 +202,56 @@ describe("Scene_Event", () => {
 		scene.gameWindow.index = 2;
 		tap(registry);
 		expect(registry.$scene?.sceneName).toBe("Scene_Map");
+	});
+
+	it("opens the dance mini-game from the non-NPC game hall", async () => {
+		const registry = new SceneRegistry(new Graphics(), $input);
+		const scene = new Scene_Event({
+			eventType: 6,
+			input: $input,
+			registry,
+			party: $game_party,
+		});
+		registry.$scene = scene;
+		registry.tick();
+
+		tap(registry);
+		scene.gameWindow.index = 0;
+		tap(registry);
+		for (let i = 0; i < 20; i += 1) {
+			await new Promise((resolve) => setTimeout(resolve, 0));
+			registry.tick();
+			if (registry.$scene instanceof Scene_Dance) {
+				break;
+			}
+		}
+
+		expect(registry.$scene).toBeInstanceOf(Scene_Dance);
+	});
+
+	it("opens the throw-ball mini-game from the non-NPC game hall", async () => {
+		const registry = new SceneRegistry(new Graphics(), $input);
+		const scene = new Scene_Event({
+			eventType: 6,
+			input: $input,
+			registry,
+			party: $game_party,
+		});
+		registry.$scene = scene;
+		registry.tick();
+
+		tap(registry);
+		scene.gameWindow.index = 1;
+		tap(registry);
+		for (let i = 0; i < 20; i += 1) {
+			await new Promise((resolve) => setTimeout(resolve, 0));
+			registry.tick();
+			if (registry.$scene instanceof Scene_ThrowBall) {
+				break;
+			}
+		}
+
+		expect(registry.$scene).toBeInstanceOf(Scene_ThrowBall);
 	});
 
 	it("handles non-NPC fishing success events", () => {

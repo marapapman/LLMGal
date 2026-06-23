@@ -890,7 +890,52 @@ export class Scene_Event extends Scene {
 			this._gameStep = 2;
 			return;
 		}
+		const gameIndex = this._gameWindow?.index ?? 2;
+		if (gameIndex === 0) {
+			this._startDanceGame();
+			return;
+		}
+		if (gameIndex === 1) {
+			this._startThrowBallGame();
+			return;
+		}
 		this._returnToMap();
+	}
+
+	private _startDanceGame(): void {
+		const registry = this._registry;
+		if (!registry) {
+			return;
+		}
+		void import("./Scene_Dance").then((module) => {
+			if (registry.$scene === this) {
+				registry.$scene = new module.Scene_Dance(
+					registry.graphics,
+					this._input ?? $input,
+					registry,
+					this._actor ?? $game_actor,
+					this.phaserScene,
+				);
+			}
+		});
+	}
+
+	private _startThrowBallGame(): void {
+		const registry = this._registry;
+		if (!registry) {
+			return;
+		}
+		void import("./Scene_ThrowBall").then((module) => {
+			if (registry.$scene === this) {
+				registry.$scene = new module.Scene_ThrowBall(
+					registry.graphics,
+					this._input ?? $input,
+					registry,
+					this._actor ?? $game_actor,
+					this.phaserScene,
+				);
+			}
+		});
 	}
 
 	private _updateMakeSword(input: Input): void {

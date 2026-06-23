@@ -250,6 +250,8 @@ async function appState(cdp) {
 					event.characterName === badMan?.pages?.[0]?.graphic?.character_name
 				),
 				pot: actor?.pot ?? null,
+				actorDance: actor?.dance ?? null,
+				actorBall: actor?.ball ?? null,
 				teacherId: actor?.teacherId ?? null,
 				classId: actor?.classId ?? null,
 				kungfu11Level: actor?.getKungfuLevel?.(11) ?? null,
@@ -271,6 +273,10 @@ async function appState(cdp) {
 					?.map?.((op) => op.text)
 					?.join?.("\\n") ?? null,
 				battlePhase: scene?.phase ?? null,
+				miniGameScore: scene?.score ?? null,
+				miniGameDirection: scene?.currentDirection ?? null,
+				throwBallStep: scene?.step ?? null,
+				throwBallX: scene?.ballX ?? null,
 				battleEnemyIds: scene?.troop?.enemies?.map?.((enemy) => enemy.id) ?? [],
 				battleEnemyNames: scene?.troop?.enemies?.map?.((enemy) => enemy.name) ?? [],
 				marryStep: scene?.marryStep ?? null,
@@ -552,6 +558,16 @@ async function run() {
 		await press(cdp, "Enter");
 		await waitForScene(cdp, "Scene_Map", "Non-NPC drink water did not return to the map");
 
+		await evaluate(
+			cdp,
+			`(() => {
+				const actor = globalThis.__game_party?.actors?.[0] ?? globalThis.__game_actor;
+				if (!actor) throw new Error("game actor is not initialized");
+				actor.dance = 0;
+				actor.ball = 0;
+				return true;
+			})()`,
+		);
 		await callGameEvent(cdp, 6, 0, 1);
 		state = await waitFor(async () => {
 			const next = await appState(cdp);
@@ -574,6 +590,86 @@ async function run() {
 				: null;
 		}, "Non-NPC game hall event did not show the game choices");
 		await screenshot(cdp, "04e3-non-npc-game-hall-choice");
+		await injectKeyWithTicks(cdp, "Enter", 1, 3);
+		state = await waitForSceneWithTicks(
+			cdp,
+			"Scene_Dance",
+			"Non-NPC game hall did not open Scene_Dance",
+		);
+		await screenshot(cdp, "04e4-non-npc-dance-start");
+		const danceKey = {
+			1: "ArrowUp",
+			2: "ArrowLeft",
+			3: "ArrowDown",
+			4: "ArrowRight",
+		}[state.miniGameDirection] ?? "ArrowUp";
+		await injectKeyWithTicks(cdp, danceKey, 1, 3);
+		state = await waitFor(async () => {
+			const next = await appState(cdp);
+			return next.sceneName === "Scene_Dance" &&
+				next.miniGameScore === 3 &&
+				next.actorDance === 3
+				? next
+				: null;
+		}, "Scene_Dance did not score a correct direction input");
+		await screenshot(cdp, "04e5-non-npc-dance-score");
+		await injectKeyWithTicks(cdp, "Escape", 1, 3);
+		await waitForScene(cdp, "Scene_Map", "Scene_Dance did not return to the map on cancel");
+
+		await callGameEvent(cdp, 6, 0, 1);
+		await injectKeyWithTicks(cdp, "Enter", 1, 3);
+		await waitFor(async () => {
+			const next = await appState(cdp);
+			return next.sceneName === "Scene_Event" &&
+				next.talkStep === 10 &&
+				next.gameWindowVisible === true
+				? next
+				: null;
+		}, "Non-NPC game hall did not show choices for throw-ball");
+		await injectKeyWithTicks(cdp, "ArrowRight", 1, 2);
+		await injectKeyWithTicks(cdp, "Enter", 1, 3);
+		state = await waitForSceneWithTicks(
+			cdp,
+			"Scene_ThrowBall",
+			"Non-NPC game hall did not open Scene_ThrowBall",
+		);
+		await screenshot(cdp, "04e6-non-npc-throw-ball-start");
+		await injectKeyWithTicks(cdp, "Enter", 1, 3);
+		await evaluate(
+			cdp,
+			`(() => {
+				const scene = globalThis.__scene_registry?.$scene;
+				if (scene?.sceneName !== "Scene_ThrowBall") {
+					throw new Error("throw-ball scene is not active");
+				}
+				scene._step = 2;
+				scene._ball1X = 119;
+				return true;
+			})()`,
+		);
+		await injectKeyWithTicks(cdp, "Enter", 1, 3);
+		state = await waitFor(async () => {
+			const next = await appState(cdp);
+			return next.sceneName === "Scene_ThrowBall" &&
+				next.miniGameScore === 10 &&
+				next.actorBall === 10
+				? next
+				: null;
+		}, "Scene_ThrowBall did not score a successful throw");
+		await screenshot(cdp, "04e7-non-npc-throw-ball-score");
+		await injectKeyWithTicks(cdp, "Escape", 1, 3);
+		await waitForScene(cdp, "Scene_Map", "Scene_ThrowBall did not return to the map on cancel");
+
+		await callGameEvent(cdp, 6, 0, 1);
+		await injectKeyWithTicks(cdp, "Enter", 1, 3);
+		await waitFor(async () => {
+			const next = await appState(cdp);
+			return next.sceneName === "Scene_Event" &&
+				next.talkStep === 10 &&
+				next.gameWindowVisible === true
+				? next
+				: null;
+		}, "Non-NPC game hall did not show choices for abandon");
 		await injectKeyWithTicks(cdp, "ArrowRight", 1, 2);
 		await injectKeyWithTicks(cdp, "ArrowRight", 1, 2);
 		await injectKeyWithTicks(cdp, "Enter", 1, 3);
