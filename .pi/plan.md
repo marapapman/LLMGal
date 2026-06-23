@@ -1811,3 +1811,5 @@ project-scaffold (无依赖，最先)
 - [x] Scene_Item 覆盖率补强
 - [x] Game_Event 覆盖率补强
 - [ ] 覆盖率继续补强（后续按 c8 报告继续收敛）
+
+  - [x] `Game_System.sePlay` 空 SE/清理分支补测试；全量 c8 通过（91.76% statements / 77.11% branches）

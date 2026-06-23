@@ -30,6 +30,20 @@ describe('Game_System', () => {
     expect(restored.lastSe).toEqual(se);
   });
 
+  it('clears the last sound effect for empty sound data', () => {
+    const system = new Game_System();
+
+    system.sePlay({ name: 'Buzzer', volume: 80, pitch: 90 });
+    system.sePlay({ name: '', volume: 100, pitch: 100 });
+
+    expect(system.lastSe).toBeNull();
+
+    system.sePlay({ name: 'Cancel', volume: 100, pitch: 100 });
+    system.sePlay(null);
+
+    expect(system.lastSe).toBeNull();
+  });
+
   it('reports timer as working immediately after start and false after it reaches zero', () => {
     const system = new Game_System();
 
