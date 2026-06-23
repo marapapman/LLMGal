@@ -68,7 +68,8 @@
 | P57 | Game_Character 移动路线覆盖率补强 | ✅ 完成 | eb9b08a |
 | P58 | Scene_Skill 覆盖率补强 | ✅ 完成 | 35dfd27 |
 | P59 | Scene_Item 覆盖率补强 | ✅ 完成 | ed39834 |
-| P60 | Game_Event 覆盖率补强 | ✅ 完成 | 本轮提交 |
+| P60 | Game_Event 覆盖率补强 | ✅ 完成 | c8a961a |
+| P61 | Scene_Item 秘籍错误对话窗口 | ✅ 第一阶段完成 | 本轮提交 |
 
 验收现状：`npm test` 539/539 通过；`npm run build` 干净；`npm run export` 产出 96 data + 69 地图 + manifest；`npm run verify:browser-smoke -- <url>` 已在 dev server 与 production preview 各跑通（新游戏/创建/地图/非 NPC 拾取物品/拾取武器/拾取防具/喝水/游戏厅确认与放弃/游戏厅跳舞毯得分/游戏厅投铅球得分/钓鱼/义工/告示牌/喝酒/坛地图跳转/BOSS 对话与 196 号战斗/上吊二次确认取消/桃花源小屋传送/桃花源已有房屋返回/桃花源首次发现与山大王/铸剑首次类别选择/铸剑重铸确认/铸剑命名输入/商店购买/Scene_Event 交易/交谈/隐藏任务交换/中年妇人找物确认/顾炎武领奖/过期找物任务奖励清零/0 奖励文本/捕快发布通缉犯/通缉犯真实地图事件/198 号恶人战斗/通缉奖励 UI/击杀清理/坛主单敌战斗/坛奖励 UI/干匠铸剑挑战入口/四段墨邪挑战/通关传送铸剑谷/平一指发击杀任务/目标 NPC 战斗/战斗结果回写/拜师/夫妻传授取消/夫妻接受 kf_list 成功/武功分类装备/装备拳脚攻击加成/装备兵刃类型与刀法攻击状态/轻功与基础招架命中率/菜单/装备/状态页任务摘要/任务状态/武功潜能与铸剑挑战状态存档/继续）；当前 `package.json` 未配置覆盖率脚本，本轮未重跑 c8，最近一次记录为约 90.63% statements / 76.74% branches。
 
@@ -511,7 +512,7 @@ project-scaffold (无依赖，最先)
 **后续范围**：
 
 - [x] `菜花宝典` 男性二次确认、自宫后 `gender=2` 与女性拒绝分支
-- [ ] `Scene_Item` 的秘籍错误提示切换到 Ruby 对话窗口形态
+- [x] `Scene_Item` 的秘籍错误提示切换到 Ruby 对话窗口形态
 - [x] 夫妻传授 `studyType=2` 与 actor couple skill list 接入
 
 ---
@@ -569,7 +570,7 @@ project-scaffold (无依赖，最先)
 
 **后续范围**：
 
-- [ ] `Scene_Item` 的秘籍错误提示切换到 Ruby 对话窗口形态
+- [x] `Scene_Item` 的秘籍错误提示切换到 Ruby 对话窗口形态
 - [ ] `菜花宝典` 分支补音效与更完整的 UI 层次
 
 ---
@@ -1711,6 +1712,28 @@ project-scaffold (无依赖，最先)
 **验收**：
 
 - [x] `npm test -- Game_Event` 通过（11/11）
+- [x] `npm run build` 通过
+- [x] `npm test` 通过（539/539）
+- [x] `git diff --check` 通过
+- [x] `npm run verify:browser-smoke -- http://127.0.0.1:5173` 通过，输出 `/tmp/llmgal-browser-smoke`
+- [x] `npm run verify:browser-smoke -- http://127.0.0.1:4173` 通过，输出 `/tmp/llmgal-browser-smoke`
+
+---
+
+# P61：Scene_Item 秘籍错误对话窗口 ✅
+
+参考：`RMXP-Hero/Script/088 - Scene_Item.rb#draw_error/#read_book/#return_item`。
+
+**已实现**：
+
+- [x] `Scene_Item` 新增 480x160 的 `talkWindow`，位置和 Ruby `@talk_window = Window_Help.new(480,160); x=80; y=304` 对齐
+- [x] 读书识字不足、非逍遥/无门派限制、`菜花宝典` 两段确认提示改走 `talkWindow`，不再覆盖顶部物品描述 helpWindow
+- [x] 对话窗口显示时冻结 itemWindow，按 B/C 关闭后恢复物品窗口；确认窗口关闭时同步隐藏 talkWindow
+- [x] 测试覆盖文盲提示、门派限制提示、菜花确认两段文案、B 键关闭对话窗口与窗口 active/visible 状态
+
+**验收**：
+
+- [x] `npm test -- Scene_Item` 通过（16/16）
 - [x] `npm run build` 通过
 - [x] `npm test` 通过（539/539）
 - [x] `git diff --check` 通过

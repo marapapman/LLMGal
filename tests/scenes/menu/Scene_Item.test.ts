@@ -136,8 +136,18 @@ describe("Scene_Item", () => {
 		registry.tick();
 
 		expect(registry.$scene).toBe(scene);
-		expect(scene.helpWindow.text).toContain("文盲");
+		expect(scene.talkWindow.visible).toBe(true);
+		expect(scene.talkWindow.text).toContain("文盲");
+		expect(scene.itemWindow.active).toBe(false);
 		expect($game_party.itemNumber(11)).toBe(1);
+
+		$input.injectKeyUp("Enter");
+		$input.update();
+		$input.injectKeyDown("Escape");
+		registry.tick();
+
+		expect(scene.talkWindow.visible).toBe(false);
+		expect(scene.itemWindow.active).toBe(true);
 	});
 
 	it("does not open book study for a non-Xiaoyao school actor", () => {
@@ -157,7 +167,8 @@ describe("Scene_Item", () => {
 		registry.tick();
 
 		expect(registry.$scene).toBe(scene);
-		expect(scene.helpWindow.text).toContain("本门武功");
+		expect(scene.talkWindow.visible).toBe(true);
+		expect(scene.talkWindow.text).toContain("本门武功");
 		expect(actor.classId).toBe(1);
 		expect($game_party.itemNumber(11)).toBe(1);
 	});
@@ -181,9 +192,11 @@ describe("Scene_Item", () => {
 		registry.tick();
 
 		expect(registry.$scene).toBe(scene);
-		expect(scene.helpWindow.text).toBe("真的要修炼吗？");
+		expect(scene.talkWindow.visible).toBe(true);
+		expect(scene.talkWindow.text).toBe("真的要修炼吗？");
 		expect(scene.confirmWindow.visible).toBe(true);
 		expect(scene.confirmWindow.active).toBe(true);
+		expect(scene.itemWindow.active).toBe(false);
 		expect(actor.gender).toBe(0);
 
 		$input.injectKeyUp("Enter");
@@ -191,7 +204,7 @@ describe("Scene_Item", () => {
 		$input.injectKeyDown("Enter");
 		registry.tick();
 
-		expect(scene.helpWindow.text).toBe("不后悔吗？");
+		expect(scene.talkWindow.text).toBe("不后悔吗？");
 		expect(actor.gender).toBe(0);
 
 		$input.injectKeyUp("Enter");
@@ -202,6 +215,7 @@ describe("Scene_Item", () => {
 		expect(registry.$scene).toBe(scene);
 		expect(scene.confirmWindow.visible).toBe(false);
 		expect(scene.confirmWindow.active).toBe(false);
+		expect(scene.talkWindow.visible).toBe(false);
 		expect(actor.gender).toBe(2);
 		expect(actor.classId).toBe(0);
 		expect($game_party.itemNumber(20)).toBe(1);
@@ -241,6 +255,7 @@ describe("Scene_Item", () => {
 
 		expect(registry.$scene).toBe(scene);
 		expect(scene.confirmWindow.visible).toBe(false);
+		expect(scene.talkWindow.visible).toBe(false);
 		expect(actor.gender).toBe(0);
 		expect(actor.classId).toBe(0);
 	});
@@ -412,6 +427,7 @@ describe("Scene_Item", () => {
 
 		expect(registry.$scene).toBe(scene);
 		expect(scene.confirmWindow.visible).toBe(false);
+		expect(scene.talkWindow.visible).toBe(false);
 		expect(scene.itemWindow.active).toBe(true);
 		expect(actor.gender).toBe(0);
 	});

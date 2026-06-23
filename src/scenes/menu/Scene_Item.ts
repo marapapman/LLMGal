@@ -44,6 +44,7 @@ export class Scene_Item extends Scene {
 	private readonly _actors: Game_Actors;
 	private _itemWindow?: Window_Item;
 	private _helpWindow?: WindowHelp;
+	private _talkWindow?: WindowHelp;
 	private _confirmWindow?: WindowCommand;
 	private _caihuaAskStep = 0;
 
@@ -75,6 +76,13 @@ export class Scene_Item extends Scene {
 		return this._helpWindow;
 	}
 
+	get talkWindow(): WindowHelp {
+		if (!this._talkWindow) {
+			throw new Error("talk window has not been created");
+		}
+		return this._talkWindow;
+	}
+
 	get confirmWindow(): WindowCommand {
 		if (!this._confirmWindow) {
 			throw new Error("confirm window has not been created");
@@ -95,6 +103,9 @@ export class Scene_Item extends Scene {
 			},
 		);
 		this._itemWindow.setActor(this._party.actors[0]);
+		this._talkWindow = new WindowHelp(80, 304, 480, 160);
+		this._talkWindow.visible = false;
+		this._talkWindow.z = this._helpWindow.z + 100;
 		this._confirmWindow = new WindowCommand(200, 416, 240, 64, [
 			"确定",
 			"放弃",
@@ -106,6 +117,7 @@ export class Scene_Item extends Scene {
 		if (this.phaserScene) {
 			this._helpWindow.bindScene(this.phaserScene);
 			this._itemWindow.bindScene(this.phaserScene);
+			this._talkWindow.bindScene(this.phaserScene);
 			this._confirmWindow.bindScene(this.phaserScene);
 		}
 	}
@@ -113,9 +125,16 @@ export class Scene_Item extends Scene {
 	update(): void {
 		this._input.update();
 		this._helpWindow?.update();
+		this._talkWindow?.update();
 		if (this._confirmWindow?.visible) {
 			this._confirmWindow.update();
 			this._handleCaihuaConfirm();
+			return;
+		}
+		if (this._talkWindow?.visible) {
+			if (this._input.trigger("B") || this._input.trigger("C")) {
+				this._closeTalkWindow();
+			}
 			return;
 		}
 		this._itemWindow?.update();
@@ -141,6 +160,8 @@ export class Scene_Item extends Scene {
 		this._helpWindow = undefined;
 		this._itemWindow?.dispose();
 		this._itemWindow = undefined;
+		this._talkWindow?.dispose();
+		this._talkWindow = undefined;
 		this._confirmWindow?.dispose();
 		this._confirmWindow = undefined;
 	}
@@ -232,11 +253,11 @@ export class Scene_Item extends Scene {
 			}
 		}
 		if (actor.getKungfuLevel(11) === 0) {
-			this._helpWindow?.set_text("你还是文盲！", "先学会读书识字后才能研读秘籍");
+			this._showTalkWindow("你还是文盲！", "先学会读书识字后才能研读秘籍");
 			return;
 		}
 		if (actor.classId !== 0 && actor.classId !== XIAOYAO_CLASS_ID) {
-			this._helpWindow?.set_text("还是先练好本门武功吧。");
+			this._showTalkWindow("还是先练好本门武功吧。");
 			return;
 		}
 		actor.classId = XIAOYAO_CLASS_ID;
@@ -258,7 +279,7 @@ export class Scene_Item extends Scene {
 			this._itemWindow.active = false;
 		}
 		this._caihuaAskStep = 1;
-		this._helpWindow?.set_text("真的要修炼吗？");
+		this._showTalkWindow("真的要修炼吗？");
 		this._confirmWindow.index = 0;
 		this._confirmWindow.visible = true;
 		this._confirmWindow.active = true;
@@ -279,7 +300,7 @@ export class Scene_Item extends Scene {
 		}
 		if (this._caihuaAskStep === 1) {
 			this._caihuaAskStep = 2;
-			this._helpWindow?.set_text("不后悔吗？");
+			this._showTalkWindow("不后悔吗？");
 			return;
 		}
 		const actor = this._party.actors[0];
@@ -294,6 +315,28 @@ export class Scene_Item extends Scene {
 		if (this._confirmWindow) {
 			this._confirmWindow.visible = false;
 			this._confirmWindow.active = false;
+		}
+		if (this._talkWindow) {
+			this._talkWindow.visible = false;
+		}
+		if (this._itemWindow) {
+			this._itemWindow.active = true;
+		}
+	}
+
+	private _showTalkWindow(text1: string, text2?: string): void {
+		if (this._itemWindow) {
+			this._itemWindow.active = false;
+		}
+		this._talkWindow?.set_text(text1, text2);
+		if (this._talkWindow) {
+			this._talkWindow.visible = true;
+		}
+	}
+
+	private _closeTalkWindow(): void {
+		if (this._talkWindow) {
+			this._talkWindow.visible = false;
 		}
 		if (this._itemWindow) {
 			this._itemWindow.active = true;
