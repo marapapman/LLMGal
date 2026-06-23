@@ -137,6 +137,8 @@ interface GmudTextData {
 	net_info?: unknown;
 	net_error?: unknown;
 	couple_no_match?: string;
+	baishi_suc?: string;
+	baishi_text?: unknown;
 }
 
 interface GmudSystemData {
@@ -236,17 +238,6 @@ const GMUD_SYSTEM = gmudSystemJson as GmudSystemData;
 const GMUD_ARMORS = gmudArmorJson as readonly (GmudEquipData | null)[];
 const GMUD_KUNGFU = gmudKungfuJson as readonly (GmudKungfuData | null)[];
 const GMUD_WEAPONS = gmudWeaponJson as readonly (GmudEquipData | null)[];
-const TEACHER_TEXT: Record<number, readonly string[]> = {
-	39: [
-		"我八卦门功夫一向传男不传女，你还是另择名师吧。",
-		"好吧，我暂且收下你，不过我爹的功夫我只学会三成，有机会你再向他老人家请教吧。",
-	],
-	57: [
-		"我花间派向来只收女弟子，你还是另择名师吧。",
-		"我花间派文武双修，多加努力吧。",
-	],
-};
-
 export class Scene_Event extends Scene {
 	private readonly _eventType: number;
 	private readonly _eventNumber: number;
@@ -2519,15 +2510,16 @@ export class Scene_Event extends Scene {
 		}
 		actor.teacherId = this._npcId;
 		actor.classId = schoolType;
+		const successText = GMUD_TEXT.baishi_suc ?? BAISHI_SUCCESS_TEXT;
 		this._helpWindow?.set_text(
 			result.text,
-			BAISHI_SUCCESS_TEXT.replace("name", enemy.name ?? ""),
+			successText.replace("name", enemy.name ?? ""),
 		);
 	}
 
 	private _teacherResult(actor: Game_Actor): { success: boolean; text: string } {
 		const need = this._teacherNeed(this._npcId);
-		const texts = TEACHER_TEXT[this._npcId] ?? [];
+		const texts = this._teacherTexts(this._npcId);
 		let talkId = 0;
 		let success = true;
 		for (let index = 0; index < need.length; index += 1) {
@@ -2550,6 +2542,20 @@ export class Scene_Event extends Scene {
 			success,
 			text: texts[talkId] ?? (success ? "好吧，我就收下你了。" : "你暂时还不符合拜师条件。"),
 		};
+	}
+
+	private _teacherTexts(npcId: number): string[] {
+		const source = GMUD_TEXT.baishi_text;
+		if (source == null || typeof source !== "object" || Array.isArray(source)) {
+			return [];
+		}
+		const value = (source as Record<string, unknown>)[String(npcId)];
+		if (!Array.isArray(value)) {
+			return [];
+		}
+		return value
+			.map((entry) => typeof entry === "string" ? entry : null)
+			.filter((entry): entry is string => entry != null);
 	}
 
 	private _teacherNeed(npcId: number): number[][] {

@@ -757,7 +757,7 @@ project-scaffold (无依赖，最先)
 
 **后续范围**：
 
-- [ ] 完整导出 Ruby `$data_text.baishi_text`，覆盖所有师父文案
+- [x] 完整导出 Ruby `$data_text.baishi_text`，覆盖所有师父文案
 - [ ] 补齐外貌、先天/后天属性、法力等条件的运行态数据源
 - [ ] 拜师成功后的多段文本队列与真实地图交互 smoke
 

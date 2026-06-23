@@ -1290,6 +1290,39 @@ describe("Scene_Event", () => {
 		expect(scene.helpWindow.text2).toContain("磕了四个响头");
 	});
 
+	it("uses exported Ruby apprentice text for higher-rank teachers", () => {
+		const actor = $game_actors.get(1);
+		if (!actor) throw new Error("actor 1 not found");
+		actor.gender = 0;
+		actor.classId = 0;
+		actor.gainMaxSp(500);
+		actor.learnKungfu(16, 50);
+		actor.learnKungfu(14, 50);
+		$game_party.addActor(1);
+
+		const registry = new SceneRegistry(new Graphics(), $input);
+		const scene = new Scene_Event({
+			npcId: 44,
+			input: $input,
+			registry,
+			actor,
+			party: $game_party,
+		});
+		registry.$scene = scene;
+		registry.tick();
+
+		expect(scene.npcMenu.get_command_name(3)).toBe("拜师");
+		scene.npcMenu.index = 3;
+
+		$input.injectKeyDown("Enter");
+		registry.tick();
+
+		expect(actor.teacherId).toBe(44);
+		expect(actor.classId).toBe(1);
+		expect(scene.helpWindow.text).toContain("你和宝震就是师兄弟");
+		expect(scene.helpWindow.text2).toContain("向商剑鸣");
+	});
+
 	it("rejects apprentice command when actor already has another school", () => {
 		const actor = $game_actors.get(1);
 		if (!actor) throw new Error("actor 1 not found");

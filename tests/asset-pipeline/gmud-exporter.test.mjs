@@ -40,5 +40,6 @@ describe('gmud-exporter', () => {
     expect(data.text.normal_talk.length).toBeGreaterThan(0);
     expect(data.text.sp_talk_text['1'][0]).toContain('吃豆腐');
     expect(data.text.quest_talk['2'][0]).toContain('换了吧');
+    expect(data.text.baishi_text['44'].at(-1)).toContain('你和宝震就是师兄弟');
   });
 });
