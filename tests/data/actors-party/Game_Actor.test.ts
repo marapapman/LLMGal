@@ -104,6 +104,8 @@ describe("Game_Actor", () => {
 		actor.morals = 80;
 		actor.tanId = 3;
 		actor.swordBattle = true;
+		actor.haveNewHome = true;
+		actor.roomLevel = 2;
 		actor.gainMaxSp(150);
 
 		const restored = new Game_Actor(actorOne);
@@ -118,6 +120,8 @@ describe("Game_Actor", () => {
 		expect(restored.morals).toBe(80);
 		expect(restored.tanId).toBe(3);
 		expect(restored.swordBattle).toBe(true);
+		expect(restored.haveNewHome).toBe(true);
+		expect(restored.roomLevel).toBe(2);
 		expect(restored.maxsp).toBe(actor.maxsp);
 	});
 

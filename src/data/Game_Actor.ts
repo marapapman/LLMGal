@@ -94,6 +94,8 @@ export class Game_Actor extends Game_Battler {
 	taskKill = 0;
 	tanId = 0;
 	swordBattle = false;
+	haveNewHome = false;
+	roomLevel = 0;
 
 	private readonly _parameters: number[][];
 	private readonly _finalLevel: number;
@@ -435,6 +437,8 @@ export class Game_Actor extends Game_Battler {
 			taskKill: this.taskKill,
 			tanId: this.tanId,
 			swordBattle: this.swordBattle,
+			haveNewHome: this.haveNewHome,
+			roomLevel: this.roomLevel,
 			killList: [...this._killList],
 			level: this._level,
 			exp: this._exp,
@@ -481,6 +485,12 @@ export class Game_Actor extends Game_Battler {
 		this.swordBattle =
 			parseBoolean(record.swordBattle ?? record.sword_battle) ??
 			this.swordBattle;
+		this.haveNewHome =
+			parseBoolean(record.haveNewHome ?? record.have_new_home) ??
+			this.haveNewHome;
+		this.roomLevel =
+			parseNonNegativeInteger(record.roomLevel ?? record.room_level) ??
+			this.roomLevel;
 		this._killList.splice(
 			0,
 			this._killList.length,

@@ -22,6 +22,7 @@ import enemiesJson from "../../public/data/Enemies.json";
 import itemsJson from "../../public/data/Items.json";
 import weaponsJson from "../../public/data/Weapons.json";
 import armorsJson from "../../public/data/Armors.json";
+import gmudSystemJson from "../../public/data/GmudSystem.json";
 import gmudTaskJson from "../../public/data/GmudTask.json";
 import gmudTextJson from "../../public/data/GmudText.json";
 import mapInfosJson from "../../public/data/MapInfos.json";
@@ -107,6 +108,10 @@ interface GmudTextData {
 	enter_sword?: string;
 }
 
+interface GmudSystemData {
+	home_position?: unknown;
+}
+
 class WindowNpcStatus extends WindowBase {
 	private _lines: string[] = [];
 
@@ -158,6 +163,7 @@ const COUPLE_NET_WAIT_TEXT = "等待对方操作……";
 const DEFAULT_NORMAL_TALK = "name打了个哈哈：今天的天气真是，哈哈。";
 const TASK_DATA = new RPG_Task(gmudTaskJson as RPG_TaskData);
 const GMUD_TEXT = gmudTextJson as GmudTextData;
+const GMUD_SYSTEM = gmudSystemJson as GmudSystemData;
 const TEACHER_TEXT: Record<number, readonly string[]> = {
 	39: [
 		"我八卦门功夫一向传男不传女，你还是另择名师吧。",
@@ -402,6 +408,9 @@ export class Scene_Event extends Scene {
 			case 13:
 				this._startTanTransferEvent();
 				return;
+			case 16:
+				this._startHomeTransferEvent();
+				return;
 			default:
 				this._talkStep = 3;
 				this._setHelpText("这个事件还没有接入");
@@ -510,6 +519,21 @@ export class Scene_Event extends Scene {
 			mapId: this._npcId,
 			x: coordinate[0],
 			y: coordinate[1],
+		};
+	}
+
+	private _startHomeTransferEvent(): void {
+		const actor = this._actor ?? $game_actor;
+		const position = this._homePosition(actor?.roomLevel ?? 1);
+		if (position == null) {
+			this._talkStep = 3;
+			this._setHelpText("这个入口暂时无法通行。");
+			return;
+		}
+		this._mapTransferOnUpdate = {
+			mapId: position[0],
+			x: position[1],
+			y: position[2],
 		};
 	}
 
@@ -980,6 +1004,28 @@ export class Scene_Event extends Scene {
 			return null;
 		}
 		return [Math.floor(x), Math.floor(y)];
+	}
+
+	private _homePosition(roomLevel: number): readonly [number, number, number] | null {
+		const positions = GMUD_SYSTEM.home_position;
+		if (!Array.isArray(positions) || positions.length === 0) {
+			return null;
+		}
+		const index = Math.min(
+			positions.length - 1,
+			Math.max(0, Math.floor(roomLevel) - 1),
+		);
+		const entry = positions[index];
+		if (!Array.isArray(entry) || entry.length < 3) {
+			return null;
+		}
+		const mapId = Number(entry[0]);
+		const x = Number(entry[1]);
+		const y = Number(entry[2]);
+		if (!Number.isFinite(mapId) || !Number.isFinite(x) || !Number.isFinite(y)) {
+			return null;
+		}
+		return [Math.floor(mapId), Math.floor(x), Math.floor(y)];
 	}
 
 	private _commonTalk(): string {

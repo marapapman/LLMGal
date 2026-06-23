@@ -229,6 +229,8 @@ async function appState(cdp) {
 				actorBadmanKill: actor?.badmanKill ?? null,
 				tanId: actor?.tanId ?? null,
 				swordBattle: actor?.swordBattle ?? null,
+				haveNewHome: actor?.haveNewHome ?? null,
+				roomLevel: actor?.roomLevel ?? null,
 				badmanPlace: globalThis.__game_temp?.badmanPlace ?? null,
 				badmanName: badMan?.name ?? null,
 				badmanX: badMan?.x ?? null,
@@ -766,7 +768,44 @@ async function run() {
 			cdp,
 			`(() => {
 				const actor = globalThis.__game_party?.actors?.[0] ?? globalThis.__game_actor;
+				if (!actor) throw new Error("game actor is not initialized");
+				actor.haveNewHome = true;
+				actor.roomLevel = 2;
+				return true;
+			})()`,
+		);
+		await evaluate(
+			cdp,
+			`(() => {
+				globalThis.__game_temp.eventCalling = true;
+				globalThis.__game_temp.eventType = 16;
+				globalThis.__game_temp.eventId = 0;
+				globalThis.__game_temp.eventNumber = 1;
+				return true;
+			})()`,
+		);
+		state = await waitForStateWithTicks(cdp, async () => {
+			const next = await appState(cdp);
+			return next.sceneName === "Scene_Map" &&
+				next.mapId === 68 &&
+				next.player?.x === 10 &&
+				next.player?.y === 12 &&
+				next.haveNewHome === true &&
+				next.roomLevel === 2
+				? next
+				: null;
+		}, "Non-NPC home transfer event did not enter the level 2 house");
+		await screenshot(cdp, "04q-non-npc-home-transfer");
+
+		await evaluate(
+			cdp,
+			`(() => {
+				const actor = globalThis.__game_party?.actors?.[0] ?? globalThis.__game_actor;
 				actor?.equipByType?.("armor", null);
+				if (actor) {
+					actor.haveNewHome = false;
+					actor.roomLevel = 0;
+				}
 				globalThis.__game_party.loseGold(18000);
 				globalThis.__game_party.loseGold(50);
 				globalThis.__game_party.loseItem(17, 99);

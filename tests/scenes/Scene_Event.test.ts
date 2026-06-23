@@ -1237,4 +1237,28 @@ describe("Scene_Event", () => {
 		expect($game_player.x).toBe(9);
 		expect($game_player.y).toBe(11);
 	});
+
+	it("transfers into the Peach Blossom house by room level", () => {
+		const actor = $game_actors.get(1);
+		if (!actor) throw new Error("actor 1 not found");
+		actor.haveNewHome = true;
+		actor.roomLevel = 2;
+		$game_party.addActor(1);
+
+		const registry = new SceneRegistry(new Graphics(), $input);
+		const scene = new Scene_Event({
+			eventType: 16,
+			input: $input,
+			registry,
+			actor,
+			party: $game_party,
+		});
+		registry.$scene = scene;
+		registry.tick();
+
+		expect(registry.$scene).toBeInstanceOf(Scene_Map);
+		expect($game_map.mapId).toBe(68);
+		expect($game_player.x).toBe(10);
+		expect($game_player.y).toBe(12);
+	});
 });
