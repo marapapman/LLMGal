@@ -1589,7 +1589,7 @@ async function run() {
 				return true;
 			})()`,
 		);
-		await callSceneEvent(cdp, 2);
+		await openRealMapScriptedNpcEvent(cdp, { mapId: 6, npcId: 2 });
 		await screenshot(cdp, "09-scene-event-talk");
 		await press(cdp, "Enter");
 		state = await waitFor(async () => {
@@ -1631,7 +1631,7 @@ async function run() {
 				return true;
 			})()`,
 		);
-		await callSceneEvent(cdp, 10);
+		await openRealMapScriptedNpcEvent(cdp, { mapId: 11, npcId: 10 });
 		await screenshot(cdp, "13-scene-event-find-task");
 		await press(cdp, "Enter");
 		state = await waitFor(async () => {
@@ -1658,7 +1658,7 @@ async function run() {
 		await press(cdp, "Enter");
 		await waitForScene(cdp, "Scene_Map", "Scene_Event old woman find task did not return to the map");
 
-		await callSceneEvent(cdp, 31);
+		await openRealMapScriptedNpcEvent(cdp, { mapId: 9, npcId: 31 });
 		await screenshot(cdp, "16-scene-event-gu-yanwu");
 		await press(cdp, "Enter");
 		state = await waitFor(async () => {
@@ -1687,7 +1687,7 @@ async function run() {
 				return true;
 			})()`,
 		);
-		await callSceneEvent(cdp, 10);
+		await openRealMapScriptedNpcEvent(cdp, { mapId: 11, npcId: 10 });
 		await screenshot(cdp, "17b-scene-event-expired-find-task");
 		await press(cdp, "Enter");
 		state = await waitFor(async () => {
@@ -1710,7 +1710,7 @@ async function run() {
 		await screenshot(cdp, "17c-scene-event-expired-find-task-complete");
 		await press(cdp, "Enter");
 		await waitForScene(cdp, "Scene_Map", "Scene_Event expired find task did not return to the map");
-		await callSceneEvent(cdp, 31);
+		await openRealMapScriptedNpcEvent(cdp, { mapId: 9, npcId: 31 });
 		await press(cdp, "Enter");
 		state = await waitFor(async () => {
 			const next = await appState(cdp);
@@ -1725,7 +1725,7 @@ async function run() {
 		await press(cdp, "Enter");
 		await waitForScene(cdp, "Scene_Map", "Scene_Event expired Gu Yanwu reward did not return to the map");
 
-		await callSceneEvent(cdp, 3);
+		await openRealMapScriptedNpcEvent(cdp, { mapId: 10, npcId: 3 });
 		await screenshot(cdp, "17e-scene-event-catcher");
 		await press(cdp, "Enter");
 		state = await waitFor(async () => {
@@ -1869,7 +1869,7 @@ async function run() {
 			})()`,
 		);
 		const tanBeforeBattle = await appState(cdp);
-		await callSceneEvent(cdp, 163);
+		await openRealMapScriptedNpcEvent(cdp, { mapId: 59, npcId: 163 });
 		await screenshot(cdp, "17l-tan-leader-scene-event");
 		await evaluate(
 			cdp,
@@ -1928,7 +1928,7 @@ async function run() {
 				return true;
 			})()`,
 		);
-		await callSceneEvent(cdp, 148);
+		await openRealMapScriptedNpcEvent(cdp, { mapId: 52, npcId: 148 });
 		await screenshot(cdp, "17o-sword-smith-scene-event");
 		await press(cdp, "Enter");
 		state = await waitFor(async () => {
@@ -2133,7 +2133,7 @@ async function run() {
 		await injectKeyWithTicks(cdp, "Enter", 1, 3);
 		await waitForScene(cdp, "Scene_Map", "Scene_Event apprentice did not return to the map");
 
-		await callSceneEvent(cdp, 100000);
+		await openRealMapScriptedNpcEvent(cdp, { mapId: 58, npcId: 100000 });
 		await screenshot(cdp, "20-scene-event-couple");
 		await confirmMenuIndex(cdp, 1);
 		state = await waitFor(async () => {
@@ -2163,7 +2163,7 @@ async function run() {
 				return true;
 			})()`,
 		);
-		await callSceneEvent(cdp, 100000);
+		await openRealMapScriptedNpcEvent(cdp, { mapId: 58, npcId: 100000 });
 		await confirmMenuIndex(cdp, 2);
 		state = await waitFor(async () => {
 			const next = await appState(cdp);
