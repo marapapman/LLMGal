@@ -2246,10 +2246,11 @@ async function run() {
 			const next = await appState(cdp);
 			return next.sceneName === "Scene_Skill" &&
 				next.skillCategoryActive === false &&
-				next.skillWindowActive === true
+				next.skillWindowActive === true &&
+				next.helpText?.includes("3/4")
 				? next
 				: null;
-		}, "Skill scene did not enter kungfu list");
+		}, "Skill scene did not show kungfu level/progress help");
 		await screenshot(cdp, "23b-skill-list");
 		await press(cdp, "Enter");
 		state = await waitFor(async () => {
