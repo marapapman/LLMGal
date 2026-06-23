@@ -11,11 +11,15 @@ import { Game_Party } from "../../src/data/Game_Party";
 import { Game_System } from "../../src/data/Game_System";
 import { Game_Temp } from "../../src/data/Game_Temp";
 import { Game_Task } from "../../src/data/Game_Task";
+import { Game_Switches } from "../../src/data/Game_Switches";
+import { Game_Variables } from "../../src/data/Game_Variables";
+import { Game_SelfSwitches } from "../../src/data/Game_SelfSwitches";
 import { Game_Map } from "../../src/data/map/Game_Map";
 import { Game_Player } from "../../src/data/map/Game_Player";
 import { RPG_Task, type RPG_TaskData } from "../../src/data/rpg/RPG_Task";
 import { Input } from "../../src/rgss/Input";
 import { Graphics } from "../../src/rgss/Graphics";
+import { clearAllSaves, hasSave, saveGame } from "../../src/shell/save";
 import actorsJson from "../../public/data/Actors.json";
 import taskJson from "../../public/data/GmudTask.json";
 import {
@@ -31,20 +35,39 @@ import {
 	setGameMap,
 	setGameParty,
 	setGamePlayer,
+	setGameSelfSwitches,
 	setGameSystem,
+	setGameSwitches,
 	setGameTask,
 	setGameTemp,
+	setGameVariables,
 	setInput,
 } from "../../src/shell/globals";
 
 function resetGlobals(): void {
+	clearAllSaves();
+	const globalState = globalThis as Record<string, unknown>;
 	const input = new Input();
 	setInput(input);
-	setGameSystem(new Game_System());
+	const system = new Game_System();
+	setGameSystem(system);
+	globalState.__game_system = system;
 	setGameTemp(new Game_Temp());
+	const switches = new Game_Switches();
+	setGameSwitches(switches);
+	globalState.__game_switches = switches;
+	const variables = new Game_Variables();
+	setGameVariables(variables);
+	globalState.__game_variables = variables;
+	const selfSwitches = new Game_SelfSwitches();
+	setGameSelfSwitches(selfSwitches);
+	globalState.__game_self_switches = selfSwitches;
 	const actors = new Game_Actors(actorsJson as (typeof actorsJson)[number][]);
 	setGameActors(actors);
-	setGameParty(new Game_Party(actors));
+	globalState.__game_actors = actors;
+	const party = new Game_Party(actors);
+	setGameParty(party);
+	globalState.__game_party = party;
 	const actor = actors.get(1);
 	if (!actor) {
 		throw new Error("actor 1 not found");
@@ -52,7 +75,7 @@ function resetGlobals(): void {
 	setGameActor(actor);
 	setGameTask(new Game_Task(
 		actor,
-		$game_party,
+		party,
 		new RPG_Task(taskJson as RPG_TaskData),
 		{ rng: () => 0, now: () => 1000 },
 	));
@@ -400,6 +423,56 @@ describe("Scene_Event", () => {
 		expect(registry.$scene).toBeInstanceOf(Scene_Battle);
 		const battle = registry.$scene as Scene_Battle;
 		expect(battle.troop.enemies[0]?.id).toBe(196);
+	});
+
+	it("handles non-NPC suicide events without rope", () => {
+		const registry = new SceneRegistry(new Graphics(), $input);
+		const scene = new Scene_Event({
+			eventType: 10,
+			input: $input,
+			registry,
+			party: $game_party,
+		});
+		registry.$scene = scene;
+		registry.tick();
+
+		expect(scene.talkStep).toBe(3);
+		expect(helpText(scene)).toContain("上吊自杀");
+
+		tap(registry);
+		expect(registry.$scene?.sceneName).toBe("Scene_Map");
+	});
+
+	it("clears saves and returns to title when suicide is confirmed", async () => {
+		$game_party.gainWeapon(5, 1);
+		expect(saveGame(1)).toBe(true);
+		expect(hasSave(1)).toBe(true);
+		const registry = new SceneRegistry(new Graphics(), $input);
+		const scene = new Scene_Event({
+			eventType: 10,
+			input: $input,
+			registry,
+			party: $game_party,
+		});
+		registry.$scene = scene;
+		registry.tick();
+
+		expect(scene.talkStep).toBe(9);
+		tap(registry);
+		expect(helpText(scene)).toContain("永远删除");
+		expect(scene.confirmWindow.visible).toBe(true);
+
+		tap(registry);
+		for (let i = 0; i < 20; i += 1) {
+			await new Promise((resolve) => setTimeout(resolve, 0));
+			registry.tick();
+			if (registry.$scene?.sceneName === "Scene_Title") {
+				break;
+			}
+		}
+
+		expect(hasSave(1)).toBe(false);
+		expect(registry.$scene?.sceneName).toBe("Scene_Title");
 	});
 
 	it("opens Scene_Study from a teacher's study command", () => {

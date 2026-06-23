@@ -192,6 +192,7 @@ async function appState(cdp) {
 			const badMan = globalThis.__game_temp?.badMan ?? null;
 			const mapEvents = map?.events?.values ? [...map.events.values()] : [];
 			const helpWindow = scene?.helpWindow ?? null;
+			const confirmWindow = scene?._confirmWindow ?? null;
 			const helpText = helpWindow == null
 				? null
 				: [helpWindow.text ?? "", helpWindow.text2 ?? ""]
@@ -245,6 +246,7 @@ async function appState(cdp) {
 				sceneEventType: scene?.eventType ?? null,
 				sceneEventNumber: scene?.eventNumber ?? null,
 				helpText,
+				confirmWindowVisible: confirmWindow?.visible ?? false,
 				statusText: scene?.statusWindow?.contents?.textOps
 					?.map?.((op) => op.text)
 					?.join?.("\\n") ?? null,
@@ -262,6 +264,7 @@ async function appState(cdp) {
 				item21Count: party?.itemNumber?.(21) ?? 0,
 				weaponCount: party?.weaponNumber?.(1) ?? 0,
 				weapon2Count: party?.weaponNumber?.(2) ?? 0,
+				weapon5Count: party?.weaponNumber?.(5) ?? 0,
 				weapon8Count: party?.weaponNumber?.(8) ?? 0,
 				weapon15Count: party?.weaponNumber?.(15) ?? 0,
 				weapon21Count: party?.weaponNumber?.(21) ?? 0,
@@ -730,12 +733,45 @@ async function run() {
 		await evaluate(
 			cdp,
 			`(() => {
+				globalThis.__game_party.gainWeapon(5, 1);
+				return true;
+			})()`,
+		);
+		await callGameEvent(cdp, 10, 0, 1);
+		state = await waitFor(async () => {
+			const next = await appState(cdp);
+			return next.sceneName === "Scene_Event" &&
+				next.talkStep === 9 &&
+				next.weapon5Count === 1 &&
+				String(next.helpText ?? "").includes("上吊自杀")
+				? next
+				: null;
+		}, "Non-NPC suicide event did not start with rope");
+		await screenshot(cdp, "04o-non-npc-suicide-text");
+		await injectKeyWithTicks(cdp, "Enter", 1, 3);
+		state = await waitFor(async () => {
+			const next = await appState(cdp);
+			return next.sceneName === "Scene_Event" &&
+				next.talkStep === 9 &&
+				next.confirmWindowVisible === true &&
+				String(next.helpText ?? "").includes("永远删除")
+				? next
+				: null;
+		}, "Non-NPC suicide event did not show the destructive confirmation");
+		await screenshot(cdp, "04p-non-npc-suicide-confirm");
+		await injectKeyWithTicks(cdp, "Escape", 1, 3);
+		await waitForScene(cdp, "Scene_Map", "Non-NPC suicide cancel did not return to the map");
+
+		await evaluate(
+			cdp,
+			`(() => {
 				const actor = globalThis.__game_party?.actors?.[0] ?? globalThis.__game_actor;
 				actor?.equipByType?.("armor", null);
 				globalThis.__game_party.loseGold(18000);
 				globalThis.__game_party.loseGold(50);
 				globalThis.__game_party.loseItem(17, 99);
 				globalThis.__game_party.loseItem(18, 99);
+				globalThis.__game_party.loseWeapon(5, 99);
 				globalThis.__game_party.loseArmor(31, 99);
 				globalThis.__game_task.clearWanted?.(globalThis.__game_temp);
 				globalThis.__game_task.wantedTime = -1000;

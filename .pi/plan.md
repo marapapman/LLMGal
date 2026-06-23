@@ -46,9 +46,10 @@
 | P35 | Scene_Event 非 NPC 拾取/喝水事件 | ✅ 第一阶段完成 | 1b15002 |
 | P36 | Scene_Event 非 NPC 钓鱼/义工/告示牌 | ✅ 第一阶段完成 | 773ecd8 |
 | P37 | Scene_Event 非 NPC 喝酒/坛地图跳转 | ✅ 第一阶段完成 | 49a0087 |
-| P38 | Scene_Event 非 NPC BOSS 对话与战斗 | ✅ 第一阶段完成 | 本轮提交 |
+| P38 | Scene_Event 非 NPC BOSS 对话与战斗 | ✅ 第一阶段完成 | 37a90e3 |
+| P39 | Scene_Event 非 NPC 上吊确认 | ✅ 第一阶段完成 | 本轮提交 |
 
-验收现状：`npm test` 479/479 通过；`npm run build` 干净；`npm run export` 产出 96 data + 69 地图 + manifest；`npm run verify:browser-smoke -- <url>` 已在 dev server 与 production preview 各跑通（新游戏/创建/地图/非 NPC 拾取物品/拾取武器/拾取防具/喝水/钓鱼/义工/告示牌/喝酒/坛地图跳转/BOSS 对话与 196 号战斗/商店购买/Scene_Event 交易/交谈/隐藏任务交换/中年妇人找物确认/顾炎武领奖/过期找物任务奖励清零/0 奖励文本/捕快发布通缉犯/通缉犯真实地图事件/198 号恶人战斗/通缉奖励 UI/击杀清理/坛主单敌战斗/坛奖励 UI/干匠铸剑挑战入口/四段墨邪挑战/通关传送铸剑谷/平一指发击杀任务/目标 NPC 战斗/战斗结果回写/拜师/夫妻传授取消/菜单/装备/状态页任务摘要/任务状态/武功潜能与铸剑挑战状态存档/继续）；当前 `package.json` 未配置覆盖率脚本，本轮未重跑 c8，最近一次记录为约 90.63% statements / 76.74% branches。
+验收现状：`npm test` 481/481 通过；`npm run build` 干净；`npm run export` 产出 96 data + 69 地图 + manifest；`npm run verify:browser-smoke -- <url>` 已在 dev server 与 production preview 各跑通（新游戏/创建/地图/非 NPC 拾取物品/拾取武器/拾取防具/喝水/钓鱼/义工/告示牌/喝酒/坛地图跳转/BOSS 对话与 196 号战斗/上吊二次确认取消/商店购买/Scene_Event 交易/交谈/隐藏任务交换/中年妇人找物确认/顾炎武领奖/过期找物任务奖励清零/0 奖励文本/捕快发布通缉犯/通缉犯真实地图事件/198 号恶人战斗/通缉奖励 UI/击杀清理/坛主单敌战斗/坛奖励 UI/干匠铸剑挑战入口/四段墨邪挑战/通关传送铸剑谷/平一指发击杀任务/目标 NPC 战斗/战斗结果回写/拜师/夫妻传授取消/菜单/装备/状态页任务摘要/任务状态/武功潜能与铸剑挑战状态存档/继续）；当前 `package.json` 未配置覆盖率脚本，本轮未重跑 c8，最近一次记录为约 90.63% statements / 76.74% branches。
 
 ---
 
@@ -613,7 +614,8 @@ project-scaffold (无依赖，最先)
 - [x] `Scene_Event` 非 NPC type 分支第二阶段（钓鱼、义工、告示牌）接入
 - [x] `Scene_Event` 非 NPC type 分支第三阶段（喝酒、坛地图跳转）接入
 - [x] `Scene_Event` 非 NPC type 分支第四阶段（BOSS 对话与战斗）接入
-- [ ] `Scene_Event` 非 NPC type 剩余分支（游戏厅、上吊、铸剑/桃花源等）接入
+- [x] `Scene_Event` 非 NPC type 分支第五阶段（上吊确认）接入
+- [ ] `Scene_Event` 非 NPC type 剩余分支（游戏厅、铸剑/桃花源等）接入
 - [x] 拜师链路接入
 - [x] 交易链路接入
 - [x] 战斗链路接入
@@ -1189,6 +1191,28 @@ project-scaffold (无依赖，最先)
 
 ---
 
+# P39：Scene_Event 非 NPC 上吊确认 ✅
+
+参考：`RMXP-Hero/Script/081 - Scene_Event 1.rb#suicide`、`083 - Scene_Event 3.rb#update_kill_self`。
+
+**已实现**：
+
+- [x] type 10 上吊事件接入：无 5 号武器麻绳时只显示 Ruby 文本并返回地图；有麻绳时进入二次确认状态
+- [x] 确认窗口复用 `WindowCommand(["确定", "放弃"])`，显示 `suicide_ask` 文本；取消/B 返回地图
+- [x] 选择确定时调用 `clearAllSaves()` 删除本地存档，并动态切换回 `Scene_Title`，避免在 `Scene_Event` 静态 import 标题场景引入新循环
+- [x] 浏览器 smoke 覆盖有麻绳进入上吊二次确认、确认框显示与取消回图；单测覆盖确认后清档并回标题
+
+**验收**：
+
+- [x] `npm test -- Scene_Event` 通过（41/41）
+- [x] `npm run build` 通过
+- [x] `npm test` 通过（481/481）
+- [x] `npm run verify:browser-smoke -- http://127.0.0.1:5173/` 通过，输出 `/tmp/llmgal-browser-smoke-dev-p39-suicide`
+- [x] `npm run verify:browser-smoke -- http://127.0.0.1:4173/` 通过，输出 `/tmp/llmgal-browser-smoke-preview-p39-suicide`
+- [x] 人工查看 `/tmp/llmgal-browser-smoke-dev-p39-suicide/04o-non-npc-suicide-text.png`、`04p-non-npc-suicide-confirm.png`，确认上吊文本与二次确认窗口显示正常
+
+---
+
 # 待办与遗留
 
 - [x] 同步 P5 提交
@@ -1231,6 +1255,7 @@ project-scaffold (无依赖，最先)
 - [x] Scene_Event 非 NPC 钓鱼/义工/告示牌第一阶段
 - [x] Scene_Event 非 NPC 喝酒/坛地图跳转第一阶段
 - [x] Scene_Event 非 NPC BOSS 对话与战斗第一阶段
-- [ ] Scene_Event 非 NPC 其他分支（游戏厅、上吊、铸剑/桃花源等）
+- [x] Scene_Event 非 NPC 上吊确认第一阶段
+- [ ] Scene_Event 非 NPC 其他分支（游戏厅、铸剑/桃花源等）
 - [ ] 武功/学艺后续（Scene_Event 夫妻联机完整协议、技能装备/战斗联动、学艺地图背景/帧率对齐）
 - [ ] 覆盖率继续补强（优先：Game_Character 剩余移动路线分支、Game_Event、Scene_Skill、Scene_Item）

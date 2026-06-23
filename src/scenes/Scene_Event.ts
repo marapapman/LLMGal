@@ -14,6 +14,7 @@ import type { ShopGoodTuple } from "../rgss/window/shop-data";
 import { Scene_Map } from "./Scene_Map";
 import { Scene_Study, type StudySkillSource } from "./Scene_Study";
 import { splitHelpText } from "./help-text";
+import { clearAllSaves } from "../shell/save";
 import { WindowBase } from "../rgss/window/WindowBase";
 import { WindowCommand } from "../rgss/window/WindowCommand";
 import { WindowHelp } from "../rgss/window/WindowHelp";
@@ -26,9 +27,11 @@ import gmudTextJson from "../../public/data/GmudText.json";
 import mapInfosJson from "../../public/data/MapInfos.json";
 import {
 	$game_actor,
+	$game_actors,
 	$game_map,
 	$game_party,
 	$game_player,
+	$game_system,
 	$game_task,
 	$game_temp,
 	$input,
@@ -81,6 +84,8 @@ interface GmudTextData {
 	no_wanted_text?: string;
 	drink_wine_text?: string;
 	boss_text?: unknown;
+	suicide_text?: string;
+	suicide_ask?: string;
 	i_know_text?: string;
 	give_task_text?: unknown;
 	task_undo_text?: unknown;
@@ -182,6 +187,7 @@ export class Scene_Event extends Scene {
 	private _marryStep = 1;
 	private _talkStep = 0;
 	private _fishStep = 0;
+	private _suicideStep = 0;
 	private _textQueue: string[] = [];
 	private _textQueueDone: (() => void) | null = null;
 	private _returnToMapOnUpdate = false;
@@ -387,6 +393,9 @@ export class Scene_Event extends Scene {
 			case 9:
 				this._startArrestBoardEvent();
 				return;
+			case 10:
+				this._startSuicideEvent();
+				return;
 			case 11:
 				this._startDrinkWineEvent();
 				return;
@@ -513,6 +522,17 @@ export class Scene_Event extends Scene {
 		});
 	}
 
+	private _startSuicideEvent(): void {
+		this._setHelpText(GMUD_TEXT.suicide_text ?? "活得太没意思了，真想找根绳子上吊自杀。");
+		const party = this._party ?? $game_party;
+		if (party.weaponNumber(5) <= 0) {
+			this._talkStep = 3;
+			return;
+		}
+		this._suicideStep = 1;
+		this._talkStep = 9;
+	}
+
 	private _confirmMenu(): void {
 		if (!this._npcMenu) {
 			return;
@@ -613,6 +633,10 @@ export class Scene_Event extends Scene {
 			this._updateTextQueue(input);
 			return;
 		}
+		if (this._talkStep === 9) {
+			this._updateSuicide(input);
+			return;
+		}
 		if (!input.trigger("B") && !input.trigger("C")) {
 			return;
 		}
@@ -684,6 +708,29 @@ export class Scene_Event extends Scene {
 			return;
 		}
 		this._setHelpText(nextText);
+	}
+
+	private _updateSuicide(input: Input): void {
+		if (input.trigger("B")) {
+			this._returnToMap();
+			return;
+		}
+		if (!input.trigger("C")) {
+			return;
+		}
+		if (this._suicideStep === 1) {
+			this._setHelpText(GMUD_TEXT.suicide_ask ?? "如果您选择上吊自杀，您的资料就永远删除了！请务必考虑清楚！！");
+			this._ensureConfirmWindow();
+			this._showConfirmWindow();
+			this._suicideStep = 2;
+			return;
+		}
+		if (this._confirmWindow?.index === 0) {
+			clearAllSaves();
+			this._switchToTitle();
+			return;
+		}
+		this._returnToMap();
 	}
 
 	private _showQuestChoice(): void {
@@ -1033,11 +1080,29 @@ export class Scene_Event extends Scene {
 	}
 
 	private _showConfirmWindow(): void {
+		this._ensureConfirmWindow();
 		if (this._confirmWindow) {
 			this._confirmWindow.index = 0;
 			this._confirmWindow.visible = true;
 			this._confirmWindow.active = true;
 		}
+	}
+
+	private _ensureConfirmWindow(): WindowCommand {
+		if (!this._confirmWindow) {
+			this._confirmWindow = new WindowCommand(200, 416, 240, 64, [
+				"确定",
+				"放弃",
+			]);
+			this._confirmWindow.column_max = 2;
+			this._confirmWindow.active = false;
+			this._confirmWindow.visible = false;
+			this._confirmWindow.z = 800;
+			if (this.phaserScene) {
+				this._confirmWindow.bindScene(this.phaserScene);
+			}
+		}
+		return this._confirmWindow;
 	}
 
 	private _setHelpText(text: string): void {
@@ -1469,6 +1534,25 @@ export class Scene_Event extends Scene {
 			this.phaserScene,
 			registry,
 		);
+	}
+
+	private _switchToTitle(): void {
+		const registry = this._registry;
+		if (!registry) {
+			return;
+		}
+		void import("./Scene_Title").then((module) => {
+			if (registry.$scene === this) {
+				registry.$scene = new module.Scene_Title(
+					this._input ?? $input,
+					$game_system,
+					registry,
+					this._party ?? $game_party,
+					$game_actors,
+					this.phaserScene,
+				);
+			}
+		});
 	}
 
 	private _moveToMap(mapId: number, x: number, y: number): void {
