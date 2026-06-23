@@ -1287,6 +1287,51 @@ describe("Scene_Event", () => {
 		expect($game_player.y).toBe(12);
 	});
 
+	it("returns to Peach Blossom Valley when the actor already has a home", () => {
+		const actor = $game_actors.get(1);
+		if (!actor) throw new Error("actor 1 not found");
+		actor.haveNewHome = true;
+		actor.roomLevel = 1;
+		$game_party.addActor(1);
+
+		const registry = new SceneRegistry(new Graphics(), $input);
+		const scene = new Scene_Event({
+			eventType: 15,
+			input: $input,
+			registry,
+			actor,
+			party: $game_party,
+			rng: () => 0,
+		});
+		registry.$scene = scene;
+		registry.tick();
+
+		expect(scene.talkStep).toBe(12);
+		expect(helpText(scene)).toContain("桃花源山");
+		expect(scene.confirmWindow.visible).toBe(true);
+
+		tap(registry);
+		expect(helpText(scene)).toContain("爬上了山顶");
+
+		tap(registry);
+		expect(helpText(scene)).toContain("脚印");
+
+		tap(registry);
+		expect(helpText(scene)).toContain("山谷");
+
+		tap(registry);
+		expect(helpText(scene)).toContain("老管家");
+
+		tap(registry);
+		expect(helpText(scene)).toContain("预备茶");
+
+		tap(registry);
+		expect(registry.$scene).toBeInstanceOf(Scene_Map);
+		expect($game_map.mapId).toBe(57);
+		expect($game_player.x).toBe(9);
+		expect($game_player.y).toBe(13);
+	});
+
 	it("handles the first non-NPC make sword type selection", () => {
 		const actor = $game_actors.get(1);
 		if (!actor) throw new Error("actor 1 not found");

@@ -842,6 +842,90 @@ async function run() {
 				].filter((entry, index, list) => entry && list.indexOf(entry) === index);
 				if (actors.length === 0) throw new Error("game actor is not initialized");
 				for (const actor of actors) {
+					actor.haveNewHome = true;
+					actor.roomLevel = 1;
+				}
+				return true;
+			})()`,
+		);
+		await callGameEvent(cdp, 15, 0, 1);
+		state = await waitFor(async () => {
+			const next = await appState(cdp);
+			return next.sceneName === "Scene_Event" &&
+				next.talkStep === 12 &&
+				next.confirmWindowVisible === true &&
+				String(next.helpText ?? "").includes("桃花源山")
+				? next
+				: null;
+		}, "Non-NPC Peach Blossom Valley event did not show the climb prompt");
+		await screenshot(cdp, "04q2-non-npc-new-home-entry");
+		await injectKeyWithTicks(cdp, "Enter", 1, 3);
+		state = await waitFor(async () => {
+			const next = await appState(cdp);
+			return next.sceneName === "Scene_Event" &&
+				next.talkStep === 8 &&
+				String(next.helpText ?? "").includes("山顶")
+				? next
+				: null;
+		}, "Non-NPC Peach Blossom Valley event did not reach the mountain top text");
+		await screenshot(cdp, "04q3-non-npc-new-home-top");
+		await injectKeyWithTicks(cdp, "Enter", 1, 3);
+		state = await waitFor(async () => {
+			const next = await appState(cdp);
+			return next.sceneName === "Scene_Event" &&
+				String(next.helpText ?? "").includes("脚印")
+				? next
+				: null;
+		}, "Non-NPC Peach Blossom Valley event did not show the walking text");
+		await screenshot(cdp, "04q4-non-npc-new-home-walk");
+		await injectKeyWithTicks(cdp, "Enter", 1, 3);
+		state = await waitFor(async () => {
+			const next = await appState(cdp);
+			return next.sceneName === "Scene_Event" &&
+				String(next.helpText ?? "").includes("山谷")
+				? next
+				: null;
+		}, "Non-NPC Peach Blossom Valley event did not show the valley text");
+		await injectKeyWithTicks(cdp, "Enter", 1, 3);
+		state = await waitFor(async () => {
+			const next = await appState(cdp);
+			return next.sceneName === "Scene_Event" &&
+				String(next.helpText ?? "").includes("老管家")
+				? next
+				: null;
+		}, "Non-NPC Peach Blossom Valley event did not show the butler text");
+		await screenshot(cdp, "04q5-non-npc-new-home-welcome");
+		await injectKeyWithTicks(cdp, "Enter", 1, 3);
+		state = await waitFor(async () => {
+			const next = await appState(cdp);
+			return next.sceneName === "Scene_Event" &&
+				String(next.helpText ?? "").includes("预备茶")
+				? next
+				: null;
+		}, "Non-NPC Peach Blossom Valley event did not finish the butler text");
+		await screenshot(cdp, "04q5b-non-npc-new-home-welcome-finish");
+		await injectKeyWithTicks(cdp, "Enter", 1, 3);
+		state = await waitForStateWithTicks(cdp, async () => {
+			const next = await appState(cdp);
+			return next.sceneName === "Scene_Map" &&
+				next.mapId === 57 &&
+				next.player?.x === 9 &&
+				next.player?.y === 13
+				? next
+				: null;
+		}, "Non-NPC Peach Blossom Valley event did not return to the home valley");
+		await screenshot(cdp, "04q6-non-npc-new-home-map");
+
+		await evaluate(
+			cdp,
+			`(() => {
+				const actors = [
+					globalThis.__game_actor,
+					globalThis.__game_party?.actors?.[0],
+					globalThis.__game_actors?.get?.(1),
+				].filter((entry, index, list) => entry && list.indexOf(entry) === index);
+				if (actors.length === 0) throw new Error("game actor is not initialized");
+				for (const actor of actors) {
 					actor.swordType = -1;
 					actor.inputName = false;
 				}

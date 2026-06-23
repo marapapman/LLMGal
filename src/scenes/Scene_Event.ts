@@ -89,6 +89,13 @@ interface GmudTextData {
 	boss_text?: unknown;
 	suicide_text?: string;
 	suicide_ask?: string;
+	new_home_ask?: string;
+	new_home_fail?: unknown;
+	new_home_top?: string;
+	step_ask?: string;
+	step_success?: string;
+	see_new_home?: string;
+	welcome_home?: unknown;
 	i_know_text?: string;
 	give_task_text?: unknown;
 	task_undo_text?: unknown;
@@ -210,6 +217,7 @@ export class Scene_Event extends Scene {
 	private _fishStep = 0;
 	private _gameStep = 0;
 	private _makeSwordStep = 0;
+	private _homeStep = 0;
 	private _suicideStep = 0;
 	private _textQueue: string[] = [];
 	private _textQueueDone: (() => void) | null = null;
@@ -451,6 +459,9 @@ export class Scene_Event extends Scene {
 			case 14:
 				this._startMakeSwordEvent();
 				return;
+			case 15:
+				this._startNewHomeEvent();
+				return;
 			case 16:
 				this._startHomeTransferEvent();
 				return;
@@ -585,6 +596,16 @@ export class Scene_Event extends Scene {
 			x: position[1],
 			y: position[2],
 		};
+	}
+
+	private _startNewHomeEvent(): void {
+		this._homeStep = 1;
+		this._talkStep = 12;
+		this._setHelpText(
+			GMUD_TEXT.new_home_ask ??
+			"这座山巍峨灵秀，似乎就是传说中的桃花源山，要冒险一探究竟吗？",
+		);
+		this._showConfirmWindow();
 	}
 
 	private _startMakeSwordEvent(): void {
@@ -740,6 +761,10 @@ export class Scene_Event extends Scene {
 		}
 		if (this._talkStep === 11) {
 			this._updateMakeSword(input);
+			return;
+		}
+		if (this._talkStep === 12) {
+			this._updateNewHome(input);
 			return;
 		}
 		if (!input.trigger("B") && !input.trigger("C")) {
@@ -903,6 +928,62 @@ export class Scene_Event extends Scene {
 		this._setHelpText(GMUD_TEXT.rename_sword ?? "铸造成功！要给你的新武器重新起名吗？");
 		this._showConfirmWindow();
 		this._makeSwordStep = 2;
+	}
+
+	private _updateNewHome(input: Input): void {
+		if (input.trigger("B")) {
+			this._returnToMap();
+			return;
+		}
+		if (!input.trigger("C")) {
+			return;
+		}
+		if (this._homeStep !== 1 || this._confirmWindow?.index !== 0) {
+			this._returnToMap();
+			return;
+		}
+		this._hideConfirmWindow();
+		const actor = this._actor ?? $game_actor;
+		if (!actor) {
+			this._returnToMap();
+			return;
+		}
+		const homeResult = this._randomInt(30 + actor.luck) + (actor.haveNewHome ? 30 : 0);
+		if (homeResult < 30) {
+			this._homeStep = 2;
+			this._startTextQueue([
+				this._textArrayEntry(
+					GMUD_TEXT.new_home_fail,
+					0,
+					"你奋不顾身的向上爬去，结果手一滑，从山上摔了下来。",
+				),
+				this._textArrayEntry(
+					GMUD_TEXT.new_home_fail,
+					1,
+					"你的眼前一黑，接着什么也不知道了……",
+				),
+			]);
+			return;
+		}
+		this._homeStep = actor.haveNewHome ? 7 : 4;
+		if (!actor.haveNewHome) {
+			this._startTextQueue([
+				GMUD_TEXT.new_home_top ?? "你奋力向上爬去，总算爬上了山顶。",
+				GMUD_TEXT.step_ask ?? "山顶银妆素裹，放眼望去，映入眼帘的都是一片白色。",
+			]);
+			return;
+		}
+		const welcomeHomeText = this._textArrayEntry(
+			GMUD_TEXT.welcome_home,
+			0,
+			"远远看见老管家跑了过来，总算把您盼回来了。",
+		);
+		this._startTextQueue([
+			GMUD_TEXT.new_home_top ?? "你奋力向上爬去，总算爬上了山顶。",
+			GMUD_TEXT.step_success ?? "你小心翼翼地向前走着，背后留下一连串的脚印……",
+			GMUD_TEXT.see_new_home ?? "你的眼前忽然一亮，只见前面有一个山谷。",
+			...this._helpWindowPages(welcomeHomeText),
+		], () => this._moveToMap(57, 9, 13));
 	}
 
 	private _updateSuicide(input: Input): void {
@@ -1258,6 +1339,39 @@ export class Scene_Event extends Scene {
 		}
 		this._talkStep = 8;
 		this._setHelpText(firstText);
+	}
+
+	private _helpWindowPages(text: string): string[] {
+		const lineLimit = 19;
+		const chars = [...text];
+		const pages: string[] = [];
+		let start = 0;
+		while (start < chars.length) {
+			let splitAt = Math.min(start + lineLimit, chars.length);
+			splitAt = this._adjustHelpWindowSplit(chars, splitAt);
+			let end = Math.min(splitAt + lineLimit, chars.length);
+			end = this._adjustHelpWindowSplit(chars, end);
+			const firstLine = chars.slice(start, splitAt).join("");
+			const secondLine = chars.slice(splitAt, end).join("");
+			pages.push(secondLine.length > 0 ? `${firstLine}\n${secondLine}` : firstLine);
+			start = end;
+		}
+		return pages.length > 0 ? pages : [text];
+	}
+
+	private _adjustHelpWindowSplit(chars: string[], index: number): number {
+		if (index <= 0 || index >= chars.length) {
+			return index;
+		}
+		const previous = chars[index - 1];
+		const next = chars[index];
+		if (
+			(previous === "老" && next === "管") ||
+			(previous === "总" && next === "算")
+		) {
+			return index - 1;
+		}
+		return index;
 	}
 
 	private _bossId(): number {
