@@ -30,6 +30,8 @@ interface KungfuCapableBattler extends Game_Battler {
 }
 
 const BASIC_HAND_KUNGFU_ID = 2;
+const BASIC_DODGE_KUNGFU_ID = 9;
+const BASIC_PARRY_KUNGFU_ID = 10;
 const SPECIAL_KUNGFU_ID_MIN = 12;
 const WEAPON_KUNGFU_TYPE_OFFSET = 3;
 
@@ -96,6 +98,7 @@ function executeAttack(
     { atk: physicalAttackValue(battler), intF: 0 },
     { pdef: target.pdef, mdef: target.mdef },
     actionType,
+    { hitRate: physicalAttackHitRate(battler, target) },
   );
 
   if (result.hit) {
@@ -116,6 +119,16 @@ function executeAttack(
 
 export function physicalAttackValue(battler: Game_Battler): number {
   return battler.atk + Math.floor(equippedAttackKungfuLevel(battler) / 2);
+}
+
+export function physicalAttackHitRate(
+  battler: Game_Battler,
+  target: Game_Battler,
+): number {
+  const attackPower = kungfuPower(battler, 'attack');
+  const dodgePower = kungfuPower(target, 'dodge');
+  const parryPower = kungfuPower(target, 'parry');
+  return contestHitRate(attackPower, dodgePower) * contestHitRate(attackPower, parryPower) * 100;
 }
 
 export function equippedAttackKungfuLevel(battler: Game_Battler): number {
@@ -140,10 +153,26 @@ export function equippedHandKungfuLevel(battler: Game_Battler): number {
   return effectiveHandKungfuLevel(list);
 }
 
+export function equippedDodgeKungfuLevel(battler: Game_Battler): number {
+  const kungfuBattler = battler as KungfuCapableBattler;
+  const list = kungfuBattler.kungfuList;
+  if (!Array.isArray(list)) {
+    return 0;
+  }
+  return effectiveKungfuLevelByType(list, BASIC_DODGE_KUNGFU_ID);
+}
+
+export function equippedParryKungfuLevel(battler: Game_Battler): number {
+  const kungfuBattler = battler as KungfuCapableBattler;
+  const list = kungfuBattler.kungfuList;
+  if (!Array.isArray(list)) {
+    return 0;
+  }
+  return Math.floor(levelForKungfu(list, BASIC_PARRY_KUNGFU_ID) / 2);
+}
+
 function effectiveHandKungfuLevel(list: readonly KungfuProgress[]): number {
-  const basicLevel = Math.floor(levelForKungfu(list, BASIC_HAND_KUNGFU_ID) / 2);
-  const equipped = equippedSpecialKungfuOfType(list, BASIC_HAND_KUNGFU_ID);
-  return basicLevel + (equipped?.level ?? 0);
+  return effectiveKungfuLevelByType(list, BASIC_HAND_KUNGFU_ID);
 }
 
 function effectiveWeaponKungfuLevel(
@@ -155,6 +184,15 @@ function effectiveWeaponKungfuLevel(
     return 0;
   }
   const kungfuType = weaponType + WEAPON_KUNGFU_TYPE_OFFSET;
+  const basicLevel = Math.floor(levelForKungfu(list, kungfuType) / 2);
+  const equipped = equippedSpecialKungfuOfType(list, kungfuType);
+  return basicLevel + (equipped?.level ?? 0);
+}
+
+function effectiveKungfuLevelByType(
+  list: readonly KungfuProgress[],
+  kungfuType: number,
+): number {
   const basicLevel = Math.floor(levelForKungfu(list, kungfuType) / 2);
   const equipped = equippedSpecialKungfuOfType(list, kungfuType);
   return basicLevel + (equipped?.level ?? 0);
@@ -182,6 +220,85 @@ function numericType(value: unknown): number | null {
     return null;
   }
   return Math.floor(number);
+}
+
+function kungfuPower(
+  battler: Game_Battler,
+  type: 'attack' | 'dodge' | 'parry',
+): number {
+  const attr1 = Math.max(0, kungfuPowerPrimaryAttribute(battler, type));
+  const attr2 = kungfuPowerSecondaryFactor(battler, type);
+  let expPower = battlerExperience(battler) / 100;
+  if (attr1 === 0) {
+    expPower /= 2;
+  }
+  const total = (attr1 ** 3 / 300 + expPower) * attr2 / 100;
+  return Math.max(1, total);
+}
+
+function kungfuPowerPrimaryAttribute(
+  battler: Game_Battler,
+  type: 'attack' | 'dodge' | 'parry',
+): number {
+  switch (type) {
+    case 'attack':
+      return battlerHit(battler) + equippedAttackKungfuLevel(battler);
+    case 'dodge':
+      return battlerEva(battler) + equippedDodgeKungfuLevel(battler);
+    case 'parry':
+      return battlerEva(battler) + equippedParryKungfuLevel(battler);
+  }
+}
+
+function kungfuPowerSecondaryFactor(
+  battler: Game_Battler,
+  type: 'attack' | 'dodge' | 'parry',
+): number {
+  switch (type) {
+    case 'attack':
+      return 100 + (battler.agi - 30) / 2;
+    case 'dodge':
+      return 100 + (battlerInt(battler) - 30) / 2;
+    case 'parry':
+      return 100 + (battlerStr(battler) - 30) / 2;
+  }
+}
+
+function contestHitRate(attackPower: number, defensePower: number): number {
+  const total = attackPower + defensePower;
+  if (total <= 0) {
+    return 1;
+  }
+  return Math.max(0, Math.min(1, attackPower / total));
+}
+
+function battlerExperience(battler: Game_Battler): number {
+  return Math.max(0, numberProperty(battler, 'exp') ?? 0);
+}
+
+function battlerHit(battler: Game_Battler): number {
+  return Math.max(0, numberProperty(battler, 'hit') ?? battler.agi);
+}
+
+function battlerEva(battler: Game_Battler): number {
+  return Math.max(0, numberProperty(battler, 'eva') ?? battler.agi);
+}
+
+function battlerStr(battler: Game_Battler): number {
+  return Math.max(0, numberProperty(battler, 'str') ?? battler.atk);
+}
+
+function battlerInt(battler: Game_Battler): number {
+  return Math.max(0, numberProperty(battler, 'int') ?? battler.mdef);
+}
+
+function numberProperty(battler: Game_Battler, key: string): number | null {
+  const value = (battler as unknown as Record<string, unknown>)[key];
+  const number = Number(value);
+  if (!Number.isFinite(number)) {
+    return null;
+  }
+  return number;
 }
 
 function levelForKungfu(

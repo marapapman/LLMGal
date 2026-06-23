@@ -1,9 +1,12 @@
 import { describe, expect, it, vi } from 'vitest';
 import { Game_Battler } from '../../../src/data/battle/Game_Battler';
-import { Game_Actor } from '../../../src/data/Game_Actor';
+import { Game_Actor, type EquipItem, type KungfuProgress } from '../../../src/data/Game_Actor';
 import {
+  equippedDodgeKungfuLevel,
+  equippedParryKungfuLevel,
   equippedAttackKungfuLevel,
   executeAction,
+  physicalAttackHitRate,
   physicalAttackValue,
 } from '../../../src/systems/battle/actions';
 import { RPG_Item } from '../../../src/data/rpg/RPG_Item';
@@ -14,6 +17,16 @@ class TestBattler extends Game_Battler {
   get name(): string {
     return 'Test';
   }
+}
+
+class KungfuTestBattler extends TestBattler {
+  readonly kungfuList: KungfuProgress[] = [];
+  readonly equips: (EquipItem | null)[] = [null, null, null, null, null];
+  exp = 0;
+  hit = 0;
+  eva = 0;
+  str = 30;
+  int = 30;
 }
 
 describe('executeAction', () => {
@@ -86,6 +99,57 @@ describe('executeAction', () => {
     expect(physicalAttackValue(actor)).toBe(
       actor.atk + Math.floor(expectedKungfuLevel / 2),
     );
+  });
+
+  it('uses dodge and basic parry kungfu to lower physical attack hit rate', () => {
+    const attacker = new KungfuTestBattler({ atk: 30, agi: 30 });
+    attacker.hit = 30;
+    attacker.kungfuList.push(
+      { id: 2, level: 20, points: 0, equipped: false },
+      { id: 12, level: 20, points: 0, equipped: true },
+    );
+    const openTarget = new KungfuTestBattler({ atk: 30, agi: 30, mdef: 30 });
+    const evasiveTarget = new KungfuTestBattler({ atk: 30, agi: 30, mdef: 30 });
+    evasiveTarget.eva = 30;
+    evasiveTarget.kungfuList.push(
+      { id: 9, level: 100, points: 0, equipped: false },
+      { id: 15, level: 80, points: 0, equipped: true },
+      { id: 10, level: 40, points: 0, equipped: false },
+    );
+
+    expect(equippedDodgeKungfuLevel(evasiveTarget)).toBe(130);
+    expect(equippedParryKungfuLevel(evasiveTarget)).toBe(20);
+    expect(physicalAttackHitRate(attacker, evasiveTarget)).toBeLessThan(
+      physicalAttackHitRate(attacker, openTarget),
+    );
+  });
+
+  it('misses physical attacks when dodge and parry beat attack power', () => {
+    const attacker = new KungfuTestBattler({ hp: 100, maxhp: 100, atk: 30, agi: 30 });
+    const defender = new KungfuTestBattler({
+      hp: 100,
+      maxhp: 100,
+      atk: 30,
+      pdef: 0,
+      agi: 30,
+      mdef: 30,
+    });
+    defender.eva = 500;
+    defender.kungfuList.push(
+      { id: 9, level: 200, points: 0, equipped: false },
+      { id: 15, level: 200, points: 0, equipped: true },
+      { id: 10, level: 200, points: 0, equipped: false },
+    );
+
+    vi.spyOn(Math, 'random').mockReturnValue(0.99);
+    try {
+      const result = executeAction(attacker, defender, { kind: 'attack' });
+
+      expect(result.hit).toBe(false);
+      expect(defender.hp).toBe(100);
+    } finally {
+      vi.restoreAllMocks();
+    }
   });
 
   it('executes guard action and adds guard state', () => {

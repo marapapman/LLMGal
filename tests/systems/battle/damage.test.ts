@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { calculateDamage } from '../../../src/systems/battle/damage';
 
 describe('calculateDamage', () => {
@@ -32,5 +32,28 @@ describe('calculateDamage', () => {
     );
 
     expect(result.damage).toBe(0);
+  });
+
+  it('honors explicit hit rates', () => {
+    vi.spyOn(Math, 'random').mockReturnValue(0.99);
+    try {
+      const forcedHit = calculateDamage(
+        { atk: 50, intF: 0 },
+        { pdef: 0, mdef: 0 },
+        'physical',
+        { hitRate: 100 },
+      );
+      const forcedMiss = calculateDamage(
+        { atk: 50, intF: 0 },
+        { pdef: 0, mdef: 0 },
+        'physical',
+        { hitRate: 0 },
+      );
+
+      expect(forcedHit.hit).toBe(true);
+      expect(forcedMiss.hit).toBe(false);
+    } finally {
+      vi.restoreAllMocks();
+    }
   });
 });

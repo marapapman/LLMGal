@@ -16,10 +16,15 @@ export interface DamageResult {
 
 export type DamageActionType = 'physical' | 'magical';
 
+export interface DamageOptions {
+  hitRate?: number;
+}
+
 export function calculateDamage(
   attacker: DamageAttacker,
   defender: DamageDefender,
   actionType: DamageActionType,
+  options: DamageOptions = {},
 ): DamageResult {
   const base =
     actionType === 'physical'
@@ -30,7 +35,8 @@ export function calculateDamage(
   const randomOffset = Math.random() * variance * 2 - variance;
   const damage = Math.max(0, Math.floor(base + randomOffset));
 
-  const hit = Math.random() * 100 < 90;
+  const hitRate = normalizedHitRate(options.hitRate ?? 90);
+  const hit = hitRate >= 100 ? true : hitRate > 0 && Math.random() * 100 < hitRate;
   const critical = Math.random() * 100 < 5;
 
   return {
@@ -38,4 +44,11 @@ export function calculateDamage(
     hit,
     critical,
   };
+}
+
+function normalizedHitRate(value: number): number {
+  if (!Number.isFinite(value)) {
+    return 90;
+  }
+  return Math.max(0, Math.min(100, value));
 }
