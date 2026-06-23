@@ -60,9 +60,10 @@
 | P49 | Scene_Skill 武功分类与装备 | ✅ 第一阶段完成 | 84e34e8 |
 | P50 | 装备拳脚武功物理攻击加成 | ✅ 第一阶段完成 | 8d46d11 |
 | P51 | 装备兵刃武功物理攻击加成 | ✅ 第一阶段完成 | f3a462a |
-| P52 | 轻功/基础招架普通攻击命中率 | ✅ 第一阶段完成 | 本轮提交 |
+| P52 | 轻功/基础招架普通攻击命中率 | ✅ 第一阶段完成 | c7f83b9 |
+| P53 | 法术武功技能伤害/命中率 | ✅ 第一阶段完成 | 本轮提交 |
 
-验收现状：`npm test` 509/509 通过；`npm run build` 干净；`npm run export` 产出 96 data + 69 地图 + manifest；`npm run verify:browser-smoke -- <url>` 已在 dev server 与 production preview 各跑通（新游戏/创建/地图/非 NPC 拾取物品/拾取武器/拾取防具/喝水/游戏厅确认与放弃/游戏厅跳舞毯得分/游戏厅投铅球得分/钓鱼/义工/告示牌/喝酒/坛地图跳转/BOSS 对话与 196 号战斗/上吊二次确认取消/桃花源小屋传送/桃花源已有房屋返回/桃花源首次发现与山大王/铸剑首次类别选择/铸剑重铸确认/铸剑命名输入/商店购买/Scene_Event 交易/交谈/隐藏任务交换/中年妇人找物确认/顾炎武领奖/过期找物任务奖励清零/0 奖励文本/捕快发布通缉犯/通缉犯真实地图事件/198 号恶人战斗/通缉奖励 UI/击杀清理/坛主单敌战斗/坛奖励 UI/干匠铸剑挑战入口/四段墨邪挑战/通关传送铸剑谷/平一指发击杀任务/目标 NPC 战斗/战斗结果回写/拜师/夫妻传授取消/夫妻接受 kf_list 成功/武功分类装备/装备拳脚攻击加成/装备兵刃类型与刀法攻击状态/轻功与基础招架命中率/菜单/装备/状态页任务摘要/任务状态/武功潜能与铸剑挑战状态存档/继续）；当前 `package.json` 未配置覆盖率脚本，本轮未重跑 c8，最近一次记录为约 90.63% statements / 76.74% branches。
+验收现状：`npm test` 512/512 通过；`npm run build` 干净；`npm run export` 产出 96 data + 69 地图 + manifest；`npm run verify:browser-smoke -- <url>` 已在 dev server 与 production preview 各跑通（新游戏/创建/地图/非 NPC 拾取物品/拾取武器/拾取防具/喝水/游戏厅确认与放弃/游戏厅跳舞毯得分/游戏厅投铅球得分/钓鱼/义工/告示牌/喝酒/坛地图跳转/BOSS 对话与 196 号战斗/上吊二次确认取消/桃花源小屋传送/桃花源已有房屋返回/桃花源首次发现与山大王/铸剑首次类别选择/铸剑重铸确认/铸剑命名输入/商店购买/Scene_Event 交易/交谈/隐藏任务交换/中年妇人找物确认/顾炎武领奖/过期找物任务奖励清零/0 奖励文本/捕快发布通缉犯/通缉犯真实地图事件/198 号恶人战斗/通缉奖励 UI/击杀清理/坛主单敌战斗/坛奖励 UI/干匠铸剑挑战入口/四段墨邪挑战/通关传送铸剑谷/平一指发击杀任务/目标 NPC 战斗/战斗结果回写/拜师/夫妻传授取消/夫妻接受 kf_list 成功/武功分类装备/装备拳脚攻击加成/装备兵刃类型与刀法攻击状态/轻功与基础招架命中率/菜单/装备/状态页任务摘要/任务状态/武功潜能与铸剑挑战状态存档/继续）；当前 `package.json` 未配置覆盖率脚本，本轮未重跑 c8，最近一次记录为约 90.63% statements / 76.74% branches。
 
 ---
 
@@ -1535,6 +1536,28 @@ project-scaffold (无依赖，最先)
 
 ---
 
+# P53：法术武功技能伤害/命中率 ✅
+
+参考：`RMXP-Hero/Script/023 - Game_Battler 4.rb#magic_hit`、`022 - Game_Battler 3.rb` 法术分支、`020 - Game_Battler 1.rb#fp_kf_lv/#mp_kf_lv`。
+
+**已实现**：
+
+- [x] 新增 `equippedInternalKungfuLevel()` / `equippedMagicKungfuLevel()`，按 `基础/2 + 已装备门派武功` 计算内功、法术有效等级
+- [x] `executeAction(kind:'skill')` 的现有技能伤害入口使用 `magicalSkillPower()`，让法术有效等级加成进入 `intF - mdef` 伤害
+- [x] 新增 `magicalSkillHitRate()`，优先读取 `magic_data[2]` 作为法术基础命中，并按 Ruby `magic_hit` 第一阶段公式用法术有效等级、使用者经验、目标经验计算命中率
+- [x] 保留现有非特殊技能路径，不在本阶段实现法术反弹、状态附加、内功资源消耗和绝招冷却
+
+**验收**：
+
+- [x] `npm test -- actions` 通过（13/13）
+- [x] `npm run build` 通过
+- [x] `npm test` 通过（512/512）
+- [x] `git diff --check` 通过
+- [x] `npm run verify:browser-smoke -- http://127.0.0.1:5173` 通过，输出 `/tmp/llmgal-browser-smoke`
+- [x] `npm run verify:browser-smoke -- http://127.0.0.1:4173` 通过，输出 `/tmp/llmgal-browser-smoke`
+
+---
+
 # 待办与遗留
 
 - [x] 同步 P5 提交
@@ -1591,5 +1614,6 @@ project-scaffold (无依赖，最先)
 - [x] Scene_Event 非 NPC 游戏厅小游戏第一阶段
 - [x] 装备兵刃武功物理攻击加成第一阶段
 - [x] 轻功/基础招架普通攻击命中率第一阶段
-- [ ] 武功/学艺后续（Scene_Event 夫妻 CRC/真实联机、内功/法术战斗公式联动、完整招架槽匹配、学艺地图背景/帧率对齐）
+- [x] 法术武功技能伤害/命中率第一阶段
+- [ ] 武功/学艺后续（Scene_Event 夫妻 CRC/真实联机、完整内功资源/法术特殊状态、完整招架槽匹配、学艺地图背景/帧率对齐）
 - [ ] 覆盖率继续补强（优先：Game_Character 剩余移动路线分支、Game_Event、Scene_Skill、Scene_Item）

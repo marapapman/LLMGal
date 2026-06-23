@@ -3,9 +3,13 @@ import { Game_Battler } from '../../../src/data/battle/Game_Battler';
 import { Game_Actor, type EquipItem, type KungfuProgress } from '../../../src/data/Game_Actor';
 import {
   equippedDodgeKungfuLevel,
+  equippedInternalKungfuLevel,
+  equippedMagicKungfuLevel,
   equippedParryKungfuLevel,
   equippedAttackKungfuLevel,
   executeAction,
+  magicalSkillHitRate,
+  magicalSkillPower,
   physicalAttackHitRate,
   physicalAttackValue,
 } from '../../../src/systems/battle/actions';
@@ -150,6 +154,61 @@ describe('executeAction', () => {
     } finally {
       vi.restoreAllMocks();
     }
+  });
+
+  it('adds equipped magic kungfu level to magical skill power', () => {
+    const actor = new Game_Actor(actorsJson[1] as NonNullable<(typeof actorsJson)[1]>);
+    actor.learnKungfu(8, 10);
+    actor.learnKungfu(52, 20);
+    actor.setKungfuEquipped(52, true);
+    const skill = new RPG_Skill({ sp_cost: 20, int_f: 80, hit: 100 });
+    const defender = new TestBattler({ hp: 200, maxhp: 200, mdef: 0 });
+    const expectedPower = 92;
+
+    expect(equippedMagicKungfuLevel(actor)).toBe(25);
+    expect(magicalSkillPower(actor, skill)).toBe(expectedPower);
+
+    vi.spyOn(Math, 'random').mockReturnValue(0.5);
+    try {
+      const result = executeAction(actor, defender, { kind: 'skill', skill });
+
+      expect(result.hit).toBe(true);
+      expect(result.damage).toBe(expectedPower);
+      expect(defender.hp).toBe(200 - expectedPower);
+    } finally {
+      vi.restoreAllMocks();
+    }
+  });
+
+  it('calculates internal and magical kungfu effective levels separately', () => {
+    const actor = new Game_Actor(actorsJson[1] as NonNullable<(typeof actorsJson)[1]>);
+    actor.learnKungfu(1, 10);
+    actor.learnKungfu(16, 20);
+    actor.setKungfuEquipped(16, true);
+    actor.learnKungfu(8, 12);
+    actor.learnKungfu(52, 18);
+    actor.setKungfuEquipped(52, true);
+
+    expect(equippedInternalKungfuLevel(actor)).toBe(25);
+    expect(equippedMagicKungfuLevel(actor)).toBe(24);
+  });
+
+  it('lowers magical skill hit rate against high experience targets', () => {
+    const caster = new KungfuTestBattler({ mdef: 30 });
+    caster.kungfuList.push(
+      { id: 8, level: 20, points: 0, equipped: false },
+      { id: 52, level: 20, points: 0, equipped: true },
+    );
+    const noviceTarget = new KungfuTestBattler({ mdef: 30 });
+    const veteranTarget = new KungfuTestBattler({ mdef: 30 });
+    veteranTarget.exp = 10_000_000;
+    const skill = new RPG_Skill({
+      hit: 100,
+      magic_data: [0, 0, 100],
+    });
+
+    expect(magicalSkillHitRate(caster, noviceTarget, skill)).toBe(100);
+    expect(magicalSkillHitRate(caster, veteranTarget, skill)).toBeLessThan(100);
   });
 
   it('executes guard action and adds guard state', () => {

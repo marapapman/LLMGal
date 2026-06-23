@@ -29,7 +29,9 @@ interface KungfuCapableBattler extends Game_Battler {
   readonly equips?: readonly (EquipItem | null)[];
 }
 
+const BASIC_INTERNAL_KUNGFU_ID = 1;
 const BASIC_HAND_KUNGFU_ID = 2;
+const BASIC_MAGIC_KUNGFU_ID = 8;
 const BASIC_DODGE_KUNGFU_ID = 9;
 const BASIC_PARRY_KUNGFU_ID = 10;
 const SPECIAL_KUNGFU_ID_MIN = 12;
@@ -63,9 +65,10 @@ export function executeAction(
       }
       battler.sp -= skill.spCost;
       const result = calculateDamage(
-        { atk: battler.atk, intF: skill.intF },
+        { atk: battler.atk, intF: magicalSkillPower(battler, skill) },
         { pdef: target.pdef, mdef: target.mdef },
         'magical',
+        { hitRate: magicalSkillHitRate(battler, target, skill) },
       );
       if (result.hit) {
         target.hp -= result.damage;
@@ -121,6 +124,30 @@ export function physicalAttackValue(battler: Game_Battler): number {
   return battler.atk + Math.floor(equippedAttackKungfuLevel(battler) / 2);
 }
 
+export function magicalSkillPower(battler: Game_Battler, skill: RPG_Skill): number {
+  return skill.intF + Math.floor(equippedMagicKungfuLevel(battler) / 2);
+}
+
+export function magicalSkillHitRate(
+  battler: Game_Battler,
+  target: Game_Battler,
+  skill: RPG_Skill,
+): number {
+  const baseHit = magicSkillBaseHit(skill);
+  const magicLevel = equippedMagicKungfuLevel(battler);
+  const userExp = battlerExperience(battler);
+  const targetExp = battlerExperience(target);
+  const userBase = (userExp / 500_000 + 1) * magicLevel ** 3 + userExp;
+  const userPower = userBase * Math.max(20, Math.min(500, baseHit)) / 100;
+  const targetPower = targetExp * 4 / 3;
+  const total = userPower + targetPower;
+  if (total <= 0) {
+    return normalizedHitRate(skill.hitRating);
+  }
+  const evasionRate = targetPower * 100 / total;
+  return normalizedHitRate(100 - evasionRate);
+}
+
 export function physicalAttackHitRate(
   battler: Game_Battler,
   target: Game_Battler,
@@ -151,6 +178,24 @@ export function equippedHandKungfuLevel(battler: Game_Battler): number {
     return 0;
   }
   return effectiveHandKungfuLevel(list);
+}
+
+export function equippedInternalKungfuLevel(battler: Game_Battler): number {
+  const kungfuBattler = battler as KungfuCapableBattler;
+  const list = kungfuBattler.kungfuList;
+  if (!Array.isArray(list)) {
+    return 0;
+  }
+  return effectiveKungfuLevelByType(list, BASIC_INTERNAL_KUNGFU_ID);
+}
+
+export function equippedMagicKungfuLevel(battler: Game_Battler): number {
+  const kungfuBattler = battler as KungfuCapableBattler;
+  const list = kungfuBattler.kungfuList;
+  if (!Array.isArray(list)) {
+    return 0;
+  }
+  return effectiveKungfuLevelByType(list, BASIC_MAGIC_KUNGFU_ID);
 }
 
 export function equippedDodgeKungfuLevel(battler: Game_Battler): number {
@@ -220,6 +265,18 @@ function numericType(value: unknown): number | null {
     return null;
   }
   return Math.floor(number);
+}
+
+function magicSkillBaseHit(skill: RPG_Skill): number {
+  const magicDataHit = Array.isArray(skill.magicData) ? Number(skill.magicData[2]) : NaN;
+  return Number.isFinite(magicDataHit) && magicDataHit > 0 ? magicDataHit : skill.hitRating;
+}
+
+function normalizedHitRate(value: number): number {
+  if (!Number.isFinite(value)) {
+    return 90;
+  }
+  return Math.max(0, Math.min(100, value));
 }
 
 function kungfuPower(
