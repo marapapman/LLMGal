@@ -2,6 +2,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { Game_Battler } from '../../../src/data/battle/Game_Battler';
 import { Game_Actor, type EquipItem, type KungfuProgress } from '../../../src/data/Game_Actor';
 import {
+  availableSpecialSkillIds,
   equippedDodgeKungfuLevel,
   equippedInternalKungfuLevel,
   equippedMagicKungfuLevel,
@@ -252,6 +253,15 @@ describe('executeAction', () => {
 
     expect(equippedInternalKungfuLevel(actor)).toBe(25);
     expect(equippedMagicKungfuLevel(actor)).toBe(24);
+  });
+
+  it('derives special battle skills from equipped kungfu', () => {
+    const actor = new Game_Actor(actorsJson[1] as NonNullable<(typeof actorsJson)[1]>);
+    actor.learnKungfu(8, 80);
+    actor.learnKungfu(52, 30);
+    actor.setKungfuEquipped(52, true);
+
+    expect(availableSpecialSkillIds(actor)).toEqual([29, 30, 31, 32]);
   });
 
   it('lowers magical skill hit rate against high experience targets', () => {

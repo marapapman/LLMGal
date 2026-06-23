@@ -43,6 +43,7 @@ const WEAPON_KUNGFU_TYPE_OFFSET = 3;
 
 interface KungfuData {
   type?: number;
+  skill?: unknown;
 }
 
 const GMUD_KUNGFU = gmudKungfuJson as readonly (KungfuData | null)[];
@@ -196,6 +197,24 @@ export function skillMpCost(battler: Game_Battler, skill: RPG_Skill): number {
   return Math.max(0, battlerMpPlus(battler) + Math.floor(baseMpCost));
 }
 
+export function availableSpecialSkillIds(battler: Game_Battler): number[] {
+  const ids = [
+    equippedAttackKungfuId(battler),
+    equippedSpecialKungfuIdByType(battler, BASIC_DODGE_KUNGFU_ID),
+    equippedSpecialKungfuIdByType(battler, BASIC_INTERNAL_KUNGFU_ID),
+    equippedSpecialKungfuIdByType(battler, BASIC_MAGIC_KUNGFU_ID),
+  ];
+  const result: number[] = [];
+  for (const kungfuId of ids) {
+    for (const skillId of specialSkillIdsForKungfu(kungfuId)) {
+      if (skillId > 0 && !result.includes(skillId)) {
+        result.push(skillId);
+      }
+    }
+  }
+  return result;
+}
+
 export function physicalAttackHitRate(
   battler: Game_Battler,
   target: Game_Battler,
@@ -217,6 +236,37 @@ export function equippedAttackKungfuLevel(battler: Game_Battler): number {
     return effectiveHandKungfuLevel(list);
   }
   return effectiveWeaponKungfuLevel(list, weapon);
+}
+
+function equippedAttackKungfuId(battler: Game_Battler): number {
+  const kungfuBattler = battler as KungfuCapableBattler;
+  const list = kungfuBattler.kungfuList;
+  if (!Array.isArray(list)) {
+    return 0;
+  }
+  const weapon = kungfuBattler.equips?.[0];
+  if (weapon == null) {
+    return equippedSpecialKungfuOfType(list, BASIC_HAND_KUNGFU_ID)?.id ??
+      BASIC_HAND_KUNGFU_ID;
+  }
+  const matched = equippedWeaponAttackKungfu(list, weapon);
+  if (matched) {
+    return matched.id;
+  }
+  const weaponType = numericType(weapon.type);
+  return weaponType == null ? 0 : weaponType + WEAPON_KUNGFU_TYPE_OFFSET;
+}
+
+function equippedSpecialKungfuIdByType(
+  battler: Game_Battler,
+  kungfuType: number,
+): number {
+  const kungfuBattler = battler as KungfuCapableBattler;
+  const list = kungfuBattler.kungfuList;
+  if (!Array.isArray(list)) {
+    return 0;
+  }
+  return equippedSpecialKungfuOfType(list, kungfuType)?.id ?? kungfuType;
 }
 
 export function equippedHandKungfuLevel(battler: Game_Battler): number {
@@ -371,6 +421,19 @@ function equippedSpecialKungfuOfType(
 
 function kungfuTypeForId(kungfuId: number): number | null {
   return numericType(GMUD_KUNGFU[kungfuId]?.type);
+}
+
+function specialSkillIdsForKungfu(kungfuId: number): number[] {
+  if (kungfuId <= 0) {
+    return [];
+  }
+  const skill = GMUD_KUNGFU[kungfuId]?.skill;
+  if (!Array.isArray(skill)) {
+    return [];
+  }
+  return skill
+    .map((entry) => normalizedKungfuId(entry))
+    .filter((entry) => entry > 0);
 }
 
 function numericType(value: unknown): number | null {

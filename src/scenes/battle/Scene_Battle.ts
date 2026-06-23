@@ -5,7 +5,12 @@ import { SceneRegistry } from '../scene-registry';
 import { Game_Enemy } from '../../data/battle/Game_Enemy';
 import { Game_Troop } from '../../data/battle/Game_Troop';
 import type { Game_Battler } from '../../data/battle/Game_Battler';
-import { executeAction, type ActionKind } from '../../systems/battle/actions';
+import {
+  availableSpecialSkillIds,
+  executeAction,
+  type Action,
+  type ActionKind,
+} from '../../systems/battle/actions';
 import { selectAction } from '../../systems/battle/ai';
 import { StateManager } from '../../systems/battle/states';
 import { WindowHelp } from '../../rgss/window/WindowHelp';
@@ -20,12 +25,14 @@ import { splitHelpText } from '../help-text';
 import type { EquipItem } from '../../data/Game_Actor';
 import type { AudioFile } from '../../data/Game_System';
 import { weaponEquipData } from '@data/weapon-data';
+import { RPG_Skill } from '../../data/rpg/RPG_Skill';
 import { $game_map, $game_party, $game_player, $game_system, $game_task, $game_temp } from '../../shell/globals';
 import { RPG_Enemy } from '../../data/rpg/RPG_Enemy';
 import { applyResult } from '../../systems/battle/result';
 import { formatRewardText } from '../reward-text';
 import troopsJson from '../../../public/data/Troops.json';
 import enemiesJson from '../../../public/data/Enemies.json';
+import gmudSkillJson from '../../../public/data/GmudSkill.json';
 import gmudTaskJson from '../../../public/data/GmudTask.json';
 import gmudTextJson from '../../../public/data/GmudText.json';
 
@@ -79,6 +86,7 @@ export class Scene_Battle extends Scene {
   private readonly _troopId: number;
   private readonly _battleType: number;
   private readonly _enemyTemplates: (RPG_Enemy | null)[];
+  private readonly _skillTemplates: (RPG_Skill | null)[];
   private _troop = new Game_Troop();
   private _phase: BattlePhase = 'start';
   private _commandWindow?: Window_BattleCommand;
@@ -91,7 +99,7 @@ export class Scene_Battle extends Scene {
   private _pendingActions: Array<{
     battler: Game_Battler;
     target: Game_Battler;
-    action: { kind: ActionKind };
+    action: Action;
   }> = [];
 
   constructor(
@@ -110,6 +118,9 @@ export class Scene_Battle extends Scene {
     this._battleType = battleType;
     this._enemyTemplates = enemiesJson.map((e) =>
       e ? new RPG_Enemy(e as Record<string, unknown>) : null,
+    );
+    this._skillTemplates = gmudSkillJson.map((skill) =>
+      skill ? new RPG_Skill(skill as Record<string, unknown>) : null,
     );
   }
 
@@ -238,6 +249,11 @@ export class Scene_Battle extends Scene {
           this._queuePlayerAction('guard');
           this._phase = 'execute';
           break;
+        case 2:
+          if (this._queuePlayerSkill()) {
+            this._phase = 'execute';
+          }
+          break;
         case 4:
           this._phase = 'escape';
           break;
@@ -260,6 +276,46 @@ export class Scene_Battle extends Scene {
         action: { kind },
       },
     ];
+  }
+
+  private _queuePlayerSkill(): boolean {
+    const actors = $game_party.actors;
+    const enemies = [...this._troop.enemies];
+    if (actors.length === 0 || enemies.length === 0) {
+      return false;
+    }
+    const actor = actors[0];
+    const skill = this._firstBattleSkill(actor);
+    if (skill == null) {
+      this._showInputMessage('没有可用技能。');
+      return false;
+    }
+    this._pendingActions = [
+      {
+        battler: actor,
+        target: skill.target === 0 ? actor : enemies[0],
+        action: { kind: 'skill', skill },
+      },
+    ];
+    return true;
+  }
+
+  private _firstBattleSkill(actor: Game_Battler): RPG_Skill | null {
+    for (const skillId of availableSpecialSkillIds(actor)) {
+      const skill = this._skillTemplates[skillId];
+      if (skill != null && skill.target !== 0) {
+        return skill;
+      }
+    }
+    return null;
+  }
+
+  private _showInputMessage(text: string): void {
+    const [line1, line2] = splitHelpText(text);
+    this._resultWindow?.set_text(line1, line2);
+    if (this._resultWindow) {
+      this._resultWindow.visible = true;
+    }
   }
 
   private _updateExecute(): void {

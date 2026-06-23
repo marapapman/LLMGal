@@ -23,6 +23,15 @@ function helpText(scene: Scene_Battle): string {
   return [helpWindow?.text ?? '', helpWindow?.text2 ?? ''].join('');
 }
 
+function press(scene: Scene_Battle, input: Input, code: string): void {
+  input.injectKeyDown(code);
+  input.update();
+  scene.update();
+  input.injectKeyUp(code);
+  input.update();
+  scene.update();
+}
+
 describe('Scene_Battle', () => {
   beforeEach(() => {
     initGlobals();
@@ -60,6 +69,48 @@ describe('Scene_Battle', () => {
     scene.update();
 
     expect(scene.phase).toBe('execute');
+  });
+
+  it('uses the first equipped attack special from the skill command', () => {
+    const graphics = new Graphics();
+    const input = new Input();
+    setInput(input);
+    const registry = new SceneRegistry(graphics, input);
+    const actor = $game_party.actors[0];
+    if (!actor) throw new Error('actor 1 not found');
+    actor.restore({ maxmp: 200, mp: 200 });
+    actor.learnKungfu(8, 80);
+    actor.learnKungfu(52, 30);
+    actor.setKungfuEquipped(52, true);
+    const scene = new Scene_Battle(graphics, input, registry, 1);
+
+    registry.$scene = scene;
+    scene.start();
+    const mpBefore = actor.mp;
+
+    press(scene, input, 'ArrowDown');
+    press(scene, input, 'ArrowDown');
+    press(scene, input, 'Enter');
+
+    expect(actor.mp).toBe(mpBefore - 30);
+  });
+
+  it('keeps input open when the actor has no attack special skill', () => {
+    const graphics = new Graphics();
+    const input = new Input();
+    setInput(input);
+    const registry = new SceneRegistry(graphics, input);
+    const scene = new Scene_Battle(graphics, input, registry, 1);
+
+    registry.$scene = scene;
+    scene.start();
+
+    press(scene, input, 'ArrowDown');
+    press(scene, input, 'ArrowDown');
+    press(scene, input, 'Enter');
+
+    expect(scene.phase).toBe('input');
+    expect(helpText(scene)).toContain('没有可用技能');
   });
 
   it('returns to Scene_Map after victory', () => {
