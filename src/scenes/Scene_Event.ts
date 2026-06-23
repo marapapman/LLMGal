@@ -132,6 +132,9 @@ interface GmudSystemData {
 	home_position?: unknown;
 	sword_menu?: unknown;
 	direction_menu?: unknown;
+	set_weapon_name?: unknown;
+	weapon_title?: string;
+	name_error?: string;
 }
 
 class WindowNpcStatus extends WindowBase {
@@ -174,6 +177,8 @@ const SWORD_CHALLENGE_EXP_REQUIREMENT = 150000;
 const FISH_POLE_ARMOR_ID = 31;
 const FISH_BASKET_ITEM_ID = 18;
 const FISH_ITEM_ID = 17;
+const CUSTOM_SWORD_WEAPON_ID = 31;
+const MAX_SWORD_NAME_LENGTH = 8;
 const HAVE_SCHOOL_TEXT = [
 	"你已自创门派，无需拜师吧？",
 	"你已另有名师，还想到我这儿来偷学师艺吗？",
@@ -211,6 +216,7 @@ export class Scene_Event extends Scene {
 	private _gameWindow?: WindowCommand;
 	private _swordWindow?: WindowCommand;
 	private _stepWindow?: WindowCommand;
+	private _nameWindow?: WindowCommand;
 	private _helpWindow?: WindowHelp;
 	private _statusWindow?: WindowNpcStatus;
 	private _statusLines: string[] = [];
@@ -222,6 +228,7 @@ export class Scene_Event extends Scene {
 	private _makeSwordStep = 0;
 	private _homeStep = 0;
 	private _stepNum = 0;
+	private _swordNameInput = "";
 	private _suicideStep = 0;
 	private _textQueue: string[] = [];
 	private _textQueueDone: (() => void) | null = null;
@@ -278,6 +285,13 @@ export class Scene_Event extends Scene {
 			throw new Error("sword window has not been created");
 		}
 		return this._swordWindow;
+	}
+
+	get nameWindow(): WindowCommand {
+		if (!this._nameWindow) {
+			throw new Error("name window has not been created");
+		}
+		return this._nameWindow;
 	}
 
 	get helpWindow(): WindowHelp {
@@ -351,6 +365,7 @@ export class Scene_Event extends Scene {
 		this._gameWindow?.update();
 		this._swordWindow?.update();
 		this._stepWindow?.update();
+		this._nameWindow?.update();
 		if (this._mapTransferOnUpdate) {
 			const transfer = this._mapTransferOnUpdate;
 			this._mapTransferOnUpdate = null;
@@ -406,6 +421,8 @@ export class Scene_Event extends Scene {
 		this._swordWindow = undefined;
 		this._stepWindow?.dispose();
 		this._stepWindow = undefined;
+		this._nameWindow?.dispose();
+		this._nameWindow = undefined;
 	}
 
 	private _menuCommands(): string[] {
@@ -877,6 +894,15 @@ export class Scene_Event extends Scene {
 	}
 
 	private _updateMakeSword(input: Input): void {
+		const actor = this._actor ?? $game_actor;
+		if (!actor) {
+			this._returnToMap();
+			return;
+		}
+		if (this._makeSwordStep === 3) {
+			this._updateSwordNameInput(input, actor);
+			return;
+		}
 		if (input.trigger("B")) {
 			this._returnToMap();
 			return;
@@ -884,18 +910,13 @@ export class Scene_Event extends Scene {
 		if (!input.trigger("C")) {
 			return;
 		}
-		const actor = this._actor ?? $game_actor;
-		if (!actor) {
-			this._returnToMap();
-			return;
-		}
 		if (this._makeSwordStep === 2) {
 			if (this._confirmWindow?.index === 0) {
-				actor.inputName = true;
+				this._showSwordNameWindow();
 			} else {
-				actor.swordTimes += 1;
+				this._finishCustomSword(actor);
+				this._returnToMap();
 			}
-			this._returnToMap();
 			return;
 		}
 		if (actor.swordType === -1) {
@@ -939,6 +960,24 @@ export class Scene_Event extends Scene {
 		this._setHelpText(GMUD_TEXT.rename_sword ?? "铸造成功！要给你的新武器重新起名吗？");
 		this._showConfirmWindow();
 		this._makeSwordStep = 2;
+	}
+
+	private _updateSwordNameInput(input: Input, actor: Game_Actor): void {
+		this._captureSwordNameInput(input);
+		this._syncSwordNameWindow();
+		if (!input.trigger("C")) {
+			return;
+		}
+		if (this._nameWindow?.index !== 1) {
+			return;
+		}
+		if (!this._isValidSwordName(this._swordNameInput)) {
+			this._setHelpText(GMUD_SYSTEM.name_error ?? "输入错误，请重新输入。");
+			return;
+		}
+		actor.swordName = this._swordNameInput;
+		this._finishCustomSword(actor);
+		this._returnToMap();
 	}
 
 	private _updateNewHome(input: Input): void {
@@ -1618,6 +1657,87 @@ export class Scene_Event extends Scene {
 			}
 		}
 		return this._swordWindow;
+	}
+
+	private _showSwordNameWindow(): void {
+		this._hideConfirmWindow();
+		this._makeSwordStep = 3;
+		this._swordNameInput = "";
+		const window = this._ensureNameWindow();
+		window.index = 0;
+		window.visible = true;
+		window.active = true;
+		this._syncSwordNameWindow();
+		this._setHelpText(GMUD_SYSTEM.weapon_title ?? "请输入自制武器名称：");
+	}
+
+	private _ensureNameWindow(): WindowCommand {
+		if (!this._nameWindow) {
+			this._nameWindow = new WindowCommand(
+				160,
+				192,
+				320,
+				96,
+				this._systemTextList(GMUD_SYSTEM.set_weapon_name, ["名称：------", "确认"]),
+			);
+			this._nameWindow.active = false;
+			this._nameWindow.visible = false;
+			this._nameWindow.z = 800;
+			if (this.phaserScene) {
+				this._nameWindow.bindScene(this.phaserScene);
+			}
+		}
+		return this._nameWindow;
+	}
+
+	private _syncSwordNameWindow(): void {
+		const window = this._nameWindow;
+		if (!window) {
+			return;
+		}
+		const commands = this._systemTextList(GMUD_SYSTEM.set_weapon_name, ["名称：------", "确认"]);
+		const label = commands[0] ?? "名称：------";
+		const displayName = this._swordNameInput.length > 0 ? this._swordNameInput : "------";
+		window.change_item(
+			0,
+			label.includes("------") ? label.replace("------", displayName) : `${label}${displayName}`,
+		);
+		window.change_item(1, commands[1] ?? "确认");
+	}
+
+	private _captureSwordNameInput(input: Input): void {
+		for (let index = 0; index < 26; index += 1) {
+			const code = `Key${String.fromCharCode(65 + index)}`;
+			if (
+				input.triggerRaw(code) &&
+				[...this._swordNameInput].length < MAX_SWORD_NAME_LENGTH
+			) {
+				this._swordNameInput += String.fromCharCode(65 + index);
+			}
+		}
+		if (input.trigger("BACKSPACE")) {
+			this._swordNameInput = [...this._swordNameInput].slice(0, -1).join("");
+		}
+	}
+
+	private _isValidSwordName(name: string): boolean {
+		const length = [...name].length;
+		if (length === 0 || length > MAX_SWORD_NAME_LENGTH) {
+			return false;
+		}
+		return !weaponsJson.slice(1, CUSTOM_SWORD_WEAPON_ID).some((entry) => {
+			const weapon = entry as NamedData | null;
+			return weapon?.name === name;
+		});
+	}
+
+	private _finishCustomSword(actor: Game_Actor): void {
+		actor.inputName = false;
+		actor.swordTimes += 1;
+		const party = this._party ?? $game_party;
+		if (party.weaponNumber(CUSTOM_SWORD_WEAPON_ID) === 0) {
+			party.gainWeapon(CUSTOM_SWORD_WEAPON_ID, 1);
+		}
 	}
 
 	private _showStepWindow(): void {

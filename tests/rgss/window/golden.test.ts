@@ -84,6 +84,15 @@ describe('RGSS Window System - Golden Tests', () => {
       expect(calledWith).toBe(1);
     });
 
+    it('change_item updates a command label and redraws it', () => {
+      const cmd = new WindowCommand(0, 0, 160, 96, ['名称：------', '确认']);
+
+      cmd.change_item(0, '名称：HERO');
+
+      expect(cmd.get_command_name(0)).toBe('名称：HERO');
+      expect(cmd.contents.textOps.map((op) => op.text)).toContain('名称：HERO');
+    });
+
     it('cursor rect y aligns with text ops for each row', () => {
       const cmd = new WindowCommand(0, 0, 192, 128, ['新游戏', '继续', '退出']);
       cmd.refresh();

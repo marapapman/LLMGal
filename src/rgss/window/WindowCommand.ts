@@ -23,6 +23,14 @@ export class WindowCommand extends WindowSelectable {
     return this._commands[index] ?? '';
   }
 
+  change_item(index: number, name: string): void {
+    if (index < 0 || index >= this._commands.length) {
+      return;
+    }
+    this._commands[index] = name;
+    this.refresh();
+  }
+
   disable_item(index: number): void {
     this._disabled.add(index);
   }

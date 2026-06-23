@@ -53,9 +53,10 @@
 | P42 | Scene_Event 非 NPC 铸剑首次类别选择 | ✅ 第一阶段完成 | 6af8f49 |
 | P43 | Scene_Event 非 NPC 铸剑重铸确认 | ✅ 第一阶段完成 | a7e0d13 |
 | P44 | Scene_Event 非 NPC 桃花源已有房屋返回 | ✅ 第一阶段完成 | 9f452e2 |
-| P45 | Scene_Event 非 NPC 桃花源首次发现与山大王 | ✅ 第一阶段完成 | 本轮提交 |
+| P45 | Scene_Event 非 NPC 桃花源首次发现与山大王 | ✅ 第一阶段完成 | 9e6438c |
+| P46 | Scene_Event 非 NPC 铸剑命名输入 | ✅ 第一阶段完成 | 本轮提交 |
 
-验收现状：`npm test` 491/491 通过；`npm run build` 干净；`npm run export` 产出 96 data + 69 地图 + manifest；`npm run verify:browser-smoke -- <url>` 已在 dev server 与 production preview 各跑通（新游戏/创建/地图/非 NPC 拾取物品/拾取武器/拾取防具/喝水/游戏厅确认与放弃/钓鱼/义工/告示牌/喝酒/坛地图跳转/BOSS 对话与 196 号战斗/上吊二次确认取消/桃花源小屋传送/桃花源已有房屋返回/桃花源首次发现与山大王/铸剑首次类别选择/铸剑重铸确认与不改名完成/商店购买/Scene_Event 交易/交谈/隐藏任务交换/中年妇人找物确认/顾炎武领奖/过期找物任务奖励清零/0 奖励文本/捕快发布通缉犯/通缉犯真实地图事件/198 号恶人战斗/通缉奖励 UI/击杀清理/坛主单敌战斗/坛奖励 UI/干匠铸剑挑战入口/四段墨邪挑战/通关传送铸剑谷/平一指发击杀任务/目标 NPC 战斗/战斗结果回写/拜师/夫妻传授取消/菜单/装备/状态页任务摘要/任务状态/武功潜能与铸剑挑战状态存档/继续）；当前 `package.json` 未配置覆盖率脚本，本轮未重跑 c8，最近一次记录为约 90.63% statements / 76.74% branches。
+验收现状：`npm test` 494/494 通过；`npm run build` 干净；`npm run export` 产出 96 data + 69 地图 + manifest；`npm run verify:browser-smoke -- <url>` 已在 dev server 与 production preview 各跑通（新游戏/创建/地图/非 NPC 拾取物品/拾取武器/拾取防具/喝水/游戏厅确认与放弃/钓鱼/义工/告示牌/喝酒/坛地图跳转/BOSS 对话与 196 号战斗/上吊二次确认取消/桃花源小屋传送/桃花源已有房屋返回/桃花源首次发现与山大王/铸剑首次类别选择/铸剑重铸确认/铸剑命名输入/商店购买/Scene_Event 交易/交谈/隐藏任务交换/中年妇人找物确认/顾炎武领奖/过期找物任务奖励清零/0 奖励文本/捕快发布通缉犯/通缉犯真实地图事件/198 号恶人战斗/通缉奖励 UI/击杀清理/坛主单敌战斗/坛奖励 UI/干匠铸剑挑战入口/四段墨邪挑战/通关传送铸剑谷/平一指发击杀任务/目标 NPC 战斗/战斗结果回写/拜师/夫妻传授取消/菜单/装备/状态页任务摘要/任务状态/武功潜能与铸剑挑战状态存档/继续）；当前 `package.json` 未配置覆盖率脚本，本轮未重跑 c8，最近一次记录为约 90.63% statements / 76.74% branches。
 
 ---
 
@@ -627,7 +628,8 @@ project-scaffold (无依赖，最先)
 - [x] `Scene_Event` 非 NPC type 分支第九阶段（铸剑重铸确认/不改名完成）接入
 - [x] `Scene_Event` 非 NPC type 分支第十阶段（桃花源已有房屋返回）接入
 - [x] `Scene_Event` 非 NPC type 分支第十一阶段（桃花源首次发现/山大王）接入
-- [ ] `Scene_Event` 非 NPC type 剩余分支（游戏厅小游戏、铸剑命名输入等）接入
+- [x] `Scene_Event` 非 NPC type 分支第十二阶段（铸剑命名输入）接入
+- [ ] `Scene_Event` 非 NPC type 剩余分支（游戏厅小游戏）接入
 - [x] 拜师链路接入
 - [x] 交易链路接入
 - [x] 战斗链路接入
@@ -1359,6 +1361,30 @@ project-scaffold (无依赖，最先)
 
 ---
 
+# P46：Scene_Event 非 NPC 铸剑命名输入 ✅
+
+参考：`RMXP-Hero/Script/082 - Scene_Event 2.rb#update_make_sword`、`084 - Scene_Event 4.rb#input_sword_name/#check_sword_name`。
+
+**已实现**：
+
+- [x] `WindowCommand.change_item()` 接入 Ruby 风格命令改名 API，用于动态更新命名窗口第一项
+- [x] 重铸成功后选择“确定”不再直接回地图，而是显示 `weapon_title` 和 `set_weapon_name` 两项命名窗口
+- [x] 命名窗口支持 A-Z 原始键输入、Backspace 删除、8 字符上限；空名或与 1–30 号武器重名时显示 `name_error` 并停留在命名窗口
+- [x] 确认合法名称后写入 `actor.swordName`、清理 `inputName`、推进 `swordTimes`、确保背包拥有 31 号自制武器并返回地图
+- [x] 浏览器 smoke 覆盖改名窗口打开、输入 `HERO`、确认后保存名称/清理输入标志/获得 31 号武器，并在后续流程前清理临时铸剑状态
+
+**验收**：
+
+- [x] `npm test -- Scene_Event rgss/window` 通过（93/93）
+- [x] `npm run build` 通过
+- [x] `npm test` 通过（494/494）
+- [x] `git diff --check` 通过
+- [x] `npm run verify:browser-smoke -- http://127.0.0.1:5173/` 通过，输出 `/tmp/llmgal-browser-smoke-dev-p46-sword-name`
+- [x] `npm run verify:browser-smoke -- http://127.0.0.1:4173/` 通过，输出 `/tmp/llmgal-browser-smoke-preview-p46-sword-name`
+- [x] 人工查看 `/tmp/llmgal-browser-smoke-dev-p46-sword-name/04u2-non-npc-reforge-name-input.png`、`04u3-non-npc-reforge-name-typed.png`，确认命名窗口和输入内容显示正常
+
+---
+
 # 待办与遗留
 
 - [x] 同步 P5 提交
@@ -1408,6 +1434,7 @@ project-scaffold (无依赖，最先)
 - [x] Scene_Event 非 NPC 铸剑重铸确认第一阶段
 - [x] Scene_Event 非 NPC 桃花源已有房屋返回第一阶段
 - [x] Scene_Event 非 NPC 桃花源首次发现/山大王第一阶段
-- [ ] Scene_Event 非 NPC 其他分支（游戏厅小游戏、铸剑命名输入等）
+- [x] Scene_Event 非 NPC 铸剑命名输入第一阶段
+- [ ] Scene_Event 非 NPC 其他分支（游戏厅小游戏）
 - [ ] 武功/学艺后续（Scene_Event 夫妻联机完整协议、技能装备/战斗联动、学艺地图背景/帧率对齐）
 - [ ] 覆盖率继续补强（优先：Game_Character 剩余移动路线分支、Game_Event、Scene_Skill、Scene_Item）

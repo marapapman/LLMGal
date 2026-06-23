@@ -1488,6 +1488,84 @@ describe("Scene_Event", () => {
 
 		expect(actor.swordTimes).toBe(2);
 		expect(actor.inputName).toBe(false);
+		expect($game_party.weaponNumber(31)).toBe(1);
+		expect(registry.$scene?.sceneName).toBe("Scene_Map");
+	});
+
+	it("keeps the sword naming window open for an empty custom sword name", () => {
+		const actor = $game_actors.get(1);
+		if (!actor) throw new Error("actor 1 not found");
+		actor.swordType = 0;
+		actor.swordName = "青锋";
+		actor.swordTimes = 1;
+		actor.inputName = false;
+		actor.gainExp(300000);
+		$game_party.gainGold(150000);
+
+		const registry = new SceneRegistry(new Graphics(), $input);
+		const scene = new Scene_Event({
+			eventType: 14,
+			input: $input,
+			registry,
+			actor,
+			party: $game_party,
+			rng: () => 0.5,
+		});
+		registry.$scene = scene;
+		registry.tick();
+
+		tap(registry);
+		tap(registry);
+
+		expect(scene.nameWindow.visible).toBe(true);
+		expect(helpText(scene)).toContain("自制武器名称");
+
+		scene.nameWindow.index = 1;
+		tap(registry);
+
+		expect(helpText(scene)).toContain("输入错误");
+		expect(scene.nameWindow.visible).toBe(true);
+		expect(actor.swordName).toBe("青锋");
+		expect($game_party.weaponNumber(31)).toBe(0);
+	});
+
+	it("renames a reforged custom sword and adds the custom weapon", () => {
+		const actor = $game_actors.get(1);
+		if (!actor) throw new Error("actor 1 not found");
+		actor.swordType = 0;
+		actor.swordName = "青锋";
+		actor.swordTimes = 1;
+		actor.inputName = false;
+		actor.gainExp(300000);
+		$game_party.gainGold(150000);
+
+		const registry = new SceneRegistry(new Graphics(), $input);
+		const scene = new Scene_Event({
+			eventType: 14,
+			input: $input,
+			registry,
+			actor,
+			party: $game_party,
+			rng: () => 0.5,
+		});
+		registry.$scene = scene;
+		registry.tick();
+
+		tap(registry);
+		tap(registry);
+		for (const code of ["KeyH", "KeyE", "KeyR", "KeyO"]) {
+			tap(registry, code);
+		}
+
+		expect(scene.nameWindow.get_command_name(0)).toBe("名称：HERO");
+
+		scene.nameWindow.index = 1;
+		tap(registry);
+
+		expect(actor.swordName).toBe("HERO");
+		expect(actor.inputName).toBe(false);
+		expect(actor.swordTimes).toBe(2);
+		expect($game_party.weaponNumber(31)).toBe(1);
 		expect(registry.$scene?.sceneName).toBe("Scene_Map");
 	});
 });

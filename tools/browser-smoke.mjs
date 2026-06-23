@@ -196,6 +196,7 @@ async function appState(cdp) {
 			const gameWindow = scene?._gameWindow ?? null;
 			const swordWindow = scene?._swordWindow ?? null;
 			const stepWindow = scene?._stepWindow ?? null;
+			const nameWindow = scene?._nameWindow ?? null;
 			const helpText = helpWindow == null
 				? null
 				: [helpWindow.text ?? "", helpWindow.text2 ?? ""]
@@ -234,6 +235,7 @@ async function appState(cdp) {
 				swordBattle: actor?.swordBattle ?? null,
 				swordType: actor?.swordType ?? null,
 				inputName: actor?.inputName ?? null,
+				swordName: actor?.swordName ?? null,
 				swordTimes: actor?.swordTimes ?? null,
 				sword1: actor?.sword1 ?? null,
 				haveNewHome: actor?.haveNewHome ?? null,
@@ -259,6 +261,12 @@ async function appState(cdp) {
 				gameWindowVisible: gameWindow?.visible ?? false,
 				swordWindowVisible: swordWindow?.visible ?? false,
 				stepWindowVisible: stepWindow?.visible ?? false,
+				nameWindowVisible: nameWindow?.visible ?? false,
+				nameWindowCommands: nameWindow == null
+					? []
+					: Array.from({ length: nameWindow.item_max ?? 0 }, (_entry, index) =>
+						nameWindow.get_command_name?.(index) ?? ""
+					),
 				statusText: scene?.statusWindow?.contents?.textOps
 					?.map?.((op) => op.text)
 					?.join?.("\\n") ?? null,
@@ -281,6 +289,7 @@ async function appState(cdp) {
 				weapon15Count: party?.weaponNumber?.(15) ?? 0,
 				weapon21Count: party?.weaponNumber?.(21) ?? 0,
 				weapon25Count: party?.weaponNumber?.(25) ?? 0,
+				weapon31Count: party?.weaponNumber?.(31) ?? 0,
 				armorCount: party?.armorNumber?.(1) ?? 0,
 				armor2Count: party?.armorNumber?.(2) ?? 0,
 				armor3Count: party?.armorNumber?.(3) ?? 0,
@@ -1151,6 +1160,80 @@ async function run() {
 		await injectKeyWithTicks(cdp, "Enter", 1, 3);
 		state = await waitForScene(cdp, "Scene_Map", "Non-NPC reforge no-rename did not return to the map");
 		assert(state.swordTimes === 2, "Non-NPC reforge no-rename did not increase swordTimes");
+		assert(state.weapon31Count === 1, "Non-NPC reforge no-rename did not keep the custom weapon");
+
+		await evaluate(
+			cdp,
+			`(() => {
+				const actors = [
+					globalThis.__game_actor,
+					globalThis.__game_party?.actors?.[0],
+					globalThis.__game_actors?.get?.(1),
+				].filter((entry, index, list) => entry && list.indexOf(entry) === index);
+				if (actors.length === 0) throw new Error("game actor is not initialized");
+				for (const actor of actors) {
+					actor._exp = 300000;
+					actor.swordType = 0;
+					actor.inputName = false;
+					actor.swordName = "青锋";
+					actor.swordTimes = 1;
+					actor.sword1 = 0;
+					actor.sword2 = 0;
+					actor.sword3 = 0;
+				}
+				globalThis.__game_party.loseWeapon(31, 99);
+				globalThis.__game_party.loseGold(9999999);
+				globalThis.__game_party.gainGold(150000);
+				return true;
+			})()`,
+		);
+		await callGameEvent(cdp, 14, 0, 1);
+		await waitFor(async () => {
+			const next = await appState(cdp);
+			return next.sceneName === "Scene_Event" &&
+				next.talkStep === 11 &&
+				next.confirmWindowVisible === true &&
+				String(next.helpText ?? "").includes("青锋")
+				? next
+				: null;
+		}, "Non-NPC reforge rename event did not show the custom sword status");
+		await injectKeyWithTicks(cdp, "Enter", 1, 3);
+		state = await waitFor(async () => {
+			const next = await appState(cdp);
+			return next.sceneName === "Scene_Event" &&
+				next.confirmWindowVisible === true &&
+				String(next.helpText ?? "").includes("铸造成功")
+				? next
+				: null;
+		}, "Non-NPC reforge rename event did not ask about renaming");
+		await injectKeyWithTicks(cdp, "Enter", 1, 3);
+		state = await waitFor(async () => {
+			const next = await appState(cdp);
+			return next.sceneName === "Scene_Event" &&
+				next.nameWindowVisible === true &&
+				String(next.helpText ?? "").includes("自制武器名称")
+				? next
+				: null;
+		}, "Non-NPC reforge rename event did not open the name input window");
+		await screenshot(cdp, "04u2-non-npc-reforge-name-input");
+		for (const key of ["KeyH", "KeyE", "KeyR", "KeyO"]) {
+			await injectKeyWithTicks(cdp, key, 1, 2);
+		}
+		state = await waitFor(async () => {
+			const next = await appState(cdp);
+			return next.sceneName === "Scene_Event" &&
+				next.nameWindowCommands?.[0] === "名称：HERO"
+				? next
+				: null;
+		}, "Non-NPC reforge rename event did not capture the custom sword name");
+		await screenshot(cdp, "04u3-non-npc-reforge-name-typed");
+		await injectKeyWithTicks(cdp, "ArrowDown", 1, 2);
+		await injectKeyWithTicks(cdp, "Enter", 1, 3);
+		state = await waitForScene(cdp, "Scene_Map", "Non-NPC reforge rename did not return to the map");
+		assert(state.swordTimes === 2, "Non-NPC reforge rename did not increase swordTimes");
+		assert(state.inputName === false, "Non-NPC reforge rename did not clear inputName");
+		assert(state.weapon31Count === 1, "Non-NPC reforge rename did not add the custom weapon");
+		assert(state.swordName === "HERO", "Non-NPC reforge rename did not save the custom sword name");
 
 		await evaluate(
 			cdp,
@@ -1178,6 +1261,7 @@ async function run() {
 				globalThis.__game_party.loseItem(17, 99);
 				globalThis.__game_party.loseItem(18, 99);
 				globalThis.__game_party.loseWeapon(5, 99);
+				globalThis.__game_party.loseWeapon(31, 99);
 				globalThis.__game_party.loseArmor(31, 99);
 				globalThis.__game_task.clearWanted?.(globalThis.__game_temp);
 				globalThis.__game_task.wantedTime = -1000;
