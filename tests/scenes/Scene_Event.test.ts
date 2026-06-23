@@ -714,6 +714,81 @@ describe("Scene_Event", () => {
 		expect(scene.helpWindow.text).toContain("等待对方操作");
 	});
 
+	it("accepts a couple kungfu list from the network protocol", () => {
+		const actor = $game_actors.get(1);
+		if (!actor) throw new Error("actor 1 not found");
+		$game_party.addActor(1);
+
+		const registry = new SceneRegistry(new Graphics(), $input);
+		const scene = new Scene_Event({
+			npcId: 100000,
+			input: $input,
+			registry,
+			actor,
+			party: $game_party,
+		});
+		registry.$scene = scene;
+		registry.tick();
+		scene.npcMenu.index = 2;
+
+		tap(registry);
+		expect(scene.marryStep).toBe(5);
+
+		scene.receiveCoupleNetworkMessage("kf_list|12080|22060");
+		registry.tick();
+
+		expect(actor.coupleKungfuList).toEqual([
+			[12, 80],
+			[22, 60],
+		]);
+		expect(scene.coupleSentMessages).toEqual(["kf_list", "success"]);
+		expect(helpText(scene)).toContain("接受成功");
+		expect(scene.marryStep).toBe(3);
+
+		tap(registry);
+		expect(registry.$scene).toBeInstanceOf(Scene_Map);
+	});
+
+	it("sends learned kungfu through the couple teach protocol", () => {
+		const actor = $game_actors.get(1);
+		if (!actor) throw new Error("actor 1 not found");
+		$game_party.addActor(1);
+		actor.learnKungfu(12, 80);
+		actor.learnKungfu(22, 60);
+
+		const sent: string[] = [];
+		const registry = new SceneRegistry(new Graphics(), $input);
+		const scene = new Scene_Event({
+			npcId: 100000,
+			input: $input,
+			registry,
+			actor,
+			party: $game_party,
+			coupleNetwork: {
+				receive: () => null,
+				send: (message) => sent.push(message),
+			},
+		});
+		registry.$scene = scene;
+		registry.tick();
+		scene.npcMenu.index = 1;
+
+		tap(registry);
+		expect(scene.marryStep).toBe(2);
+
+		scene.receiveCoupleNetworkMessage("kf_list");
+		registry.tick();
+
+		expect(scene.coupleSentMessages).toEqual(["kf_list|12080|22060"]);
+		expect(sent).toEqual(["kf_list|12080|22060"]);
+
+		scene.receiveCoupleNetworkMessage("success");
+		registry.tick();
+
+		expect(helpText(scene)).toContain("传授成功");
+		expect(scene.marryStep).toBe(3);
+	});
+
 	it("shows NPC-specific talk from the talk command and returns to the map", () => {
 		const actor = $game_actors.get(1);
 		if (!actor) throw new Error("actor 1 not found");

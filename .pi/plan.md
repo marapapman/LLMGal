@@ -55,9 +55,10 @@
 | P44 | Scene_Event 非 NPC 桃花源已有房屋返回 | ✅ 第一阶段完成 | 9f452e2 |
 | P45 | Scene_Event 非 NPC 桃花源首次发现与山大王 | ✅ 第一阶段完成 | 9e6438c |
 | P46 | Scene_Event 非 NPC 铸剑命名输入 | ✅ 第一阶段完成 | f219282 |
-| P47 | Scene_Event 非 NPC 游戏厅小游戏 | ✅ 第一阶段完成 | 本轮提交 |
+| P47 | Scene_Event 非 NPC 游戏厅小游戏 | ✅ 第一阶段完成 | 1fdf8ea |
+| P48 | Scene_Event 夫妻 kf_list 接受协议 | ✅ 第一阶段完成 | 本轮提交 |
 
-验收现状：`npm test` 498/498 通过；`npm run build` 干净；`npm run export` 产出 96 data + 69 地图 + manifest；`npm run verify:browser-smoke -- <url>` 已在 dev server 与 production preview 各跑通（新游戏/创建/地图/非 NPC 拾取物品/拾取武器/拾取防具/喝水/游戏厅确认与放弃/游戏厅跳舞毯得分/游戏厅投铅球得分/钓鱼/义工/告示牌/喝酒/坛地图跳转/BOSS 对话与 196 号战斗/上吊二次确认取消/桃花源小屋传送/桃花源已有房屋返回/桃花源首次发现与山大王/铸剑首次类别选择/铸剑重铸确认/铸剑命名输入/商店购买/Scene_Event 交易/交谈/隐藏任务交换/中年妇人找物确认/顾炎武领奖/过期找物任务奖励清零/0 奖励文本/捕快发布通缉犯/通缉犯真实地图事件/198 号恶人战斗/通缉奖励 UI/击杀清理/坛主单敌战斗/坛奖励 UI/干匠铸剑挑战入口/四段墨邪挑战/通关传送铸剑谷/平一指发击杀任务/目标 NPC 战斗/战斗结果回写/拜师/夫妻传授取消/菜单/装备/状态页任务摘要/任务状态/武功潜能与铸剑挑战状态存档/继续）；当前 `package.json` 未配置覆盖率脚本，本轮未重跑 c8，最近一次记录为约 90.63% statements / 76.74% branches。
+验收现状：`npm test` 500/500 通过；`npm run build` 干净；`npm run export` 产出 96 data + 69 地图 + manifest；`npm run verify:browser-smoke -- <url>` 已在 dev server 与 production preview 各跑通（新游戏/创建/地图/非 NPC 拾取物品/拾取武器/拾取防具/喝水/游戏厅确认与放弃/游戏厅跳舞毯得分/游戏厅投铅球得分/钓鱼/义工/告示牌/喝酒/坛地图跳转/BOSS 对话与 196 号战斗/上吊二次确认取消/桃花源小屋传送/桃花源已有房屋返回/桃花源首次发现与山大王/铸剑首次类别选择/铸剑重铸确认/铸剑命名输入/商店购买/Scene_Event 交易/交谈/隐藏任务交换/中年妇人找物确认/顾炎武领奖/过期找物任务奖励清零/0 奖励文本/捕快发布通缉犯/通缉犯真实地图事件/198 号恶人战斗/通缉奖励 UI/击杀清理/坛主单敌战斗/坛奖励 UI/干匠铸剑挑战入口/四段墨邪挑战/通关传送铸剑谷/平一指发击杀任务/目标 NPC 战斗/战斗结果回写/拜师/夫妻传授取消/夫妻接受 kf_list 成功/菜单/装备/状态页任务摘要/任务状态/武功潜能与铸剑挑战状态存档/继续）；当前 `package.json` 未配置覆盖率脚本，本轮未重跑 c8，最近一次记录为约 90.63% statements / 76.74% branches。
 
 ---
 
@@ -771,9 +772,10 @@ project-scaffold (无依赖，最先)
 
 **后续范围**：
 
-- [ ] 实现 `request_player_crc` / `kf_list` / `success` 的联机消息收发
-- [ ] 收到 `kf_list` 后写入 `actor.coupleKungfuList` 并显示“接受成功！”
-- [ ] 夫妻传授/接受真实浏览器交互 smoke
+- [x] 实现 `kf_list` / `success` 的武功列表收发与本地协议钩子
+- [x] 收到 `kf_list` 后写入 `actor.coupleKungfuList` 并显示“接受成功！”
+- [x] 夫妻接受成功路径 browser smoke
+- [ ] 实现 `request_player_crc` 与真实 socket/CRC 校验路径
 
 ---
 
@@ -802,7 +804,7 @@ project-scaffold (无依赖，最先)
 **后续范围**：
 
 - [ ] 浏览器 smoke 从地图角色碰撞/确认键触发真实 NPC 事件，而不是直接注入 `eventCalling`
-- [ ] 夫妻联机协议完成后补传授/接受成功路径的浏览器 smoke
+- [x] 夫妻联机协议完成后补传授/接受成功路径的浏览器 smoke
 
 ---
 
@@ -1411,6 +1413,30 @@ project-scaffold (无依赖，最先)
 
 ---
 
+# P48：Scene_Event 夫妻 kf_list 接受协议 ✅
+
+参考：`RMXP-Hero/Script/086 - Scene_Event 6.rb#update_check_result/#update_wait_msg/#request_player_kf`、`106 - New_Data.rb` 的 `net_info`。
+
+**已实现**：
+
+- [x] `Scene_Event` 增加轻量 `CoupleNetworkAdapter`、`receiveCoupleNetworkMessage()` 和 `coupleSentMessages`，用于承接 Ruby 的夫妻联机消息协议
+- [x] 夫妻“接受”进入等待后会一次性发送 `kf_list` 请求；收到 `kf_list|id*1000+lv...` 后解析为 `[武功ID, 等级]` 并写入 `actor.coupleKungfuList`
+- [x] 接受成功后发送 `success` 并显示 Ruby 文本“接受成功！”
+- [x] 夫妻“传授”收到 `kf_list` 请求时会按 Ruby 编码发送当前 `actor.kungfuList`，无可传授武功时发送 `kf_list0`
+- [x] 浏览器 smoke 暴露 `coupleKungfuList` / `coupleSentMessages`，覆盖真实 `Scene_Event` 中选择“接受”、注入 `kf_list|12080|22060`、保存夫妻武功列表并返回地图
+
+**验收**：
+
+- [x] `npm test -- Scene_Event` 通过（54/54）
+- [x] `npm run build` 通过
+- [x] `npm test` 通过（500/500）
+- [x] `git diff --check` 通过
+- [x] `npm run verify:browser-smoke -- http://127.0.0.1:5173/` 通过，输出 `/tmp/llmgal-browser-smoke-dev-p48-couple-kf-list`
+- [x] `npm run verify:browser-smoke -- http://127.0.0.1:4173/` 通过，输出 `/tmp/llmgal-browser-smoke-preview-p48-couple-kf-list`
+- [x] 人工查看 `/tmp/llmgal-browser-smoke-dev-p48-couple-kf-list/22a-scene-event-couple-accept-wait.png`、`22b-scene-event-couple-accept-success.png`，确认等待与接受成功文本显示正常
+
+---
+
 # 待办与遗留
 
 - [x] 同步 P5 提交
@@ -1437,6 +1463,7 @@ project-scaffold (无依赖，最先)
 - [x] Scene_Event 查看入口（NPC 菜单 → 状态窗口）
 - [x] Scene_Event 拜师入口（NPC 菜单 → teacher/class）
 - [x] Scene_Event 夫妻传授/接受第一阶段状态机
+- [x] Scene_Event 夫妻 kf_list 接受/传授协议第一阶段
 - [x] Scene_Event 浏览器 smoke 覆盖交易/拜师/夫妻传授取消与生产态稳定场景名
 - [x] Scene_Event 交谈/隐藏任务交换第一阶段
 - [x] Scene_Event 中年妇人找物任务确认
@@ -1462,5 +1489,5 @@ project-scaffold (无依赖，最先)
 - [x] Scene_Event 非 NPC 桃花源首次发现/山大王第一阶段
 - [x] Scene_Event 非 NPC 铸剑命名输入第一阶段
 - [x] Scene_Event 非 NPC 游戏厅小游戏第一阶段
-- [ ] 武功/学艺后续（Scene_Event 夫妻联机完整协议、技能装备/战斗联动、学艺地图背景/帧率对齐）
+- [ ] 武功/学艺后续（Scene_Event 夫妻 CRC/真实联机、技能装备/战斗联动、学艺地图背景/帧率对齐）
 - [ ] 覆盖率继续补强（优先：Game_Character 剩余移动路线分支、Game_Event、Scene_Skill、Scene_Item）

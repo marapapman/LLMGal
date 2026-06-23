@@ -252,6 +252,7 @@ async function appState(cdp) {
 				pot: actor?.pot ?? null,
 				actorDance: actor?.dance ?? null,
 				actorBall: actor?.ball ?? null,
+				coupleKungfuList: actor?.coupleKungfuList?.map?.((entry) => [...entry]) ?? [],
 				teacherId: actor?.teacherId ?? null,
 				classId: actor?.classId ?? null,
 				kungfu11Level: actor?.getKungfuLevel?.(11) ?? null,
@@ -280,6 +281,7 @@ async function appState(cdp) {
 				battleEnemyIds: scene?.troop?.enemies?.map?.((enemy) => enemy.id) ?? [],
 				battleEnemyNames: scene?.troop?.enemies?.map?.((enemy) => enemy.name) ?? [],
 				marryStep: scene?.marryStep ?? null,
+				coupleSentMessages: scene?.coupleSentMessages ?? [],
 				talkStep: scene?.talkStep ?? null,
 				item1Count: party?.itemNumber?.(1) ?? 0,
 				item2Count: party?.itemNumber?.(2) ?? 0,
@@ -1937,6 +1939,51 @@ async function run() {
 		await screenshot(cdp, "22-scene-event-couple-cancel");
 		await press(cdp, "Enter");
 		await waitForScene(cdp, "Scene_Map", "Scene_Event couple flow did not return to the map");
+
+		await evaluate(
+			cdp,
+			`(() => {
+				const actor = globalThis.__game_party?.actors?.[0] ?? globalThis.__game_actor;
+				if (!actor?.setCoupleKungfuList) throw new Error("game actor cannot accept couple kungfu list");
+				actor.setCoupleKungfuList([]);
+				return true;
+			})()`,
+		);
+		await callSceneEvent(cdp, 100000);
+		await confirmMenuIndex(cdp, 2);
+		state = await waitFor(async () => {
+			const next = await appState(cdp);
+			return next.sceneName === "Scene_Event" && next.marryStep === 5
+				? next
+				: null;
+		}, "Scene_Event couple accept command did not enter wait mode");
+		await screenshot(cdp, "22a-scene-event-couple-accept-wait");
+		await evaluate(
+			cdp,
+			`(() => {
+				const scene = globalThis.__scene_registry?.$scene;
+				if (scene?.sceneName !== "Scene_Event" || !scene.receiveCoupleNetworkMessage) {
+					throw new Error("couple Scene_Event is not active");
+				}
+				scene.receiveCoupleNetworkMessage("kf_list|12080|22060");
+				return true;
+			})()`,
+		);
+		await tickFrames(cdp, 2);
+		state = await waitFor(async () => {
+			const next = await appState(cdp);
+			return next.sceneName === "Scene_Event" &&
+				next.marryStep === 3 &&
+				next.helpText?.includes("接受成功") &&
+				next.coupleSentMessages.includes("success") &&
+				next.coupleKungfuList.some((entry) => entry[0] === 12 && entry[1] === 80) &&
+				next.coupleKungfuList.some((entry) => entry[0] === 22 && entry[1] === 60)
+				? next
+				: null;
+		}, "Scene_Event couple accept flow did not store remote kungfu list");
+		await screenshot(cdp, "22b-scene-event-couple-accept-success");
+		await press(cdp, "Enter");
+		await waitForScene(cdp, "Scene_Map", "Scene_Event couple accept flow did not return to the map");
 
 		await evaluate(
 			cdp,

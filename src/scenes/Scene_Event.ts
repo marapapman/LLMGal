@@ -1,6 +1,6 @@
 import { Scene } from "./Scene";
 import type { Input } from "../rgss/Input";
-import type { Game_Actor } from "../data/Game_Actor";
+import type { Game_Actor, KungfuTeachingTuple } from "../data/Game_Actor";
 import type { Game_Party } from "../data/Game_Party";
 import {
 	RPG_Task,
@@ -125,6 +125,9 @@ interface GmudTextData {
 	rename_sword?: string;
 	sword_ask?: string;
 	enter_sword?: string;
+	net_info?: unknown;
+	net_error?: unknown;
+	couple_no_match?: string;
 }
 
 interface GmudSystemData {
@@ -164,6 +167,12 @@ export interface SceneEventOptions {
 	party?: Game_Party;
 	phaserScene?: unknown;
 	rng?: () => number;
+	coupleNetwork?: CoupleNetworkAdapter;
+}
+
+export interface CoupleNetworkAdapter {
+	receive(): string | null | undefined;
+	send(message: string): void;
 }
 
 const COUPLE_EVENT_ID = 100000;
@@ -211,6 +220,7 @@ export class Scene_Event extends Scene {
 	private readonly _actor?: Game_Actor;
 	private readonly _party?: Game_Party;
 	private readonly _rng: () => number;
+	private readonly _coupleNetwork?: CoupleNetworkAdapter;
 	private _npcMenu?: WindowCommand;
 	private _confirmWindow?: WindowCommand;
 	private _gameWindow?: WindowCommand;
@@ -234,6 +244,9 @@ export class Scene_Event extends Scene {
 	private _textQueueDone: (() => void) | null = null;
 	private _returnToMapOnUpdate = false;
 	private _mapTransferOnUpdate: { mapId: number; x: number; y: number } | null = null;
+	private _coupleInbox: string[] = [];
+	private _coupleOutbox: string[] = [];
+	private _coupleRequestedKungfuList = false;
 
 	constructor(options: SceneEventOptions = {}) {
 		super(options.phaserScene);
@@ -245,6 +258,7 @@ export class Scene_Event extends Scene {
 		this._actor = options.actor;
 		this._party = options.party;
 		this._rng = options.rng ?? (() => Math.random());
+		this._coupleNetwork = options.coupleNetwork;
 	}
 
 	get eventType(): number {
@@ -316,12 +330,23 @@ export class Scene_Event extends Scene {
 		return this._marryStep;
 	}
 
+	get coupleSentMessages(): readonly string[] {
+		return this._coupleOutbox;
+	}
+
 	get talkStep(): number {
 		return this._talkStep;
 	}
 
 	override get sceneName(): string {
 		return "Scene_Event";
+	}
+
+	receiveCoupleNetworkMessage(message: string): void {
+		const normalized = message.trim();
+		if (normalized.length > 0) {
+			this._coupleInbox.push(normalized);
+		}
 	}
 
 	start(): void {
@@ -1910,6 +1935,7 @@ export class Scene_Event extends Scene {
 
 	private _startCoupleAccept(): void {
 		this._marryStep = 5;
+		this._coupleRequestedKungfuList = false;
 		this._hideCoupleMenu();
 		this._helpWindow?.set_text(COUPLE_NET_WAIT_TEXT);
 	}
@@ -1929,7 +1955,137 @@ export class Scene_Event extends Scene {
 		}
 		if (this._marryStep === 3 && input.trigger("C")) {
 			this._returnToMap();
+			return;
 		}
+		if (this._marryStep === 2) {
+			this._updateCoupleTeach();
+			return;
+		}
+		if (this._marryStep === 5 || this._marryStep === 6) {
+			this._updateCoupleAccept();
+		}
+	}
+
+	private _updateCoupleTeach(): void {
+		const message = this._receiveCoupleMessage();
+		if (message == null) {
+			return;
+		}
+		if (message === "kf_list") {
+			const actor = this._actor ?? $game_actor;
+			const encoded = this._encodeCoupleKungfuList(actor);
+			this._sendCoupleMessage(encoded);
+			if (encoded === "kf_list0") {
+				this._helpWindow?.set_text(this._noCoupleKungfuText("你"));
+				this._marryStep = 3;
+			}
+			return;
+		}
+		if (message === "success") {
+			this._helpWindow?.set_text(this._netInfoText(4, "传授成功！"));
+			this._marryStep = 3;
+			return;
+		}
+		if (message === "error_player") {
+			this._helpWindow?.set_text(GMUD_TEXT.couple_no_match ?? "双方不是夫妻，无法传授。");
+			this._marryStep = 3;
+		}
+	}
+
+	private _updateCoupleAccept(): void {
+		const message = this._receiveCoupleMessage();
+		if (message == null) {
+			if (!this._coupleRequestedKungfuList) {
+				this._sendCoupleMessage("kf_list");
+				this._coupleRequestedKungfuList = true;
+			}
+			return;
+		}
+		if (message === "error_player") {
+			this._helpWindow?.set_text(GMUD_TEXT.couple_no_match ?? "双方不是夫妻，无法接受。");
+			this._marryStep = 3;
+			return;
+		}
+		if (message === "kf_list0") {
+			this._helpWindow?.set_text(this._noCoupleKungfuText("对方"));
+			this._marryStep = 3;
+			return;
+		}
+		if (!message.startsWith("kf_list")) {
+			this._sendCoupleMessage("kf_list");
+			this._coupleRequestedKungfuList = true;
+			return;
+		}
+		const actor = this._actor ?? $game_actor;
+		if (!actor) {
+			return;
+		}
+		const list = this._decodeCoupleKungfuList(message);
+		if (list.length === 0) {
+			this._helpWindow?.set_text(this._noCoupleKungfuText("对方"));
+			this._marryStep = 3;
+			return;
+		}
+		actor.setCoupleKungfuList(list);
+		this._sendCoupleMessage("success");
+		this._helpWindow?.set_text(this._netInfoText(5, "接受成功！"));
+		this._marryStep = 3;
+	}
+
+	private _receiveCoupleMessage(): string | null {
+		const localMessage = this._coupleInbox.shift();
+		if (localMessage != null) {
+			return localMessage;
+		}
+		const networkMessage = this._coupleNetwork?.receive();
+		if (typeof networkMessage === "string" && networkMessage.trim().length > 0) {
+			return networkMessage.trim();
+		}
+		return null;
+	}
+
+	private _sendCoupleMessage(message: string): void {
+		this._coupleOutbox.push(message);
+		this._coupleNetwork?.send(message);
+	}
+
+	private _encodeCoupleKungfuList(actor: Game_Actor | undefined): string {
+		const list = actor?.kungfuList ?? [];
+		if (list.length === 0) {
+			return "kf_list0";
+		}
+		return [
+			"kf_list",
+			...list.map((entry) => String(entry.id * 1000 + entry.level)),
+		].join("|");
+	}
+
+	private _decodeCoupleKungfuList(message: string): KungfuTeachingTuple[] {
+		const [, ...entries] = message.split("|");
+		return entries
+			.map((entry) => {
+				const value = Number(entry);
+				if (!Number.isFinite(value) || value <= 0) {
+					return null;
+				}
+				const numeric = Math.floor(value);
+				const kungfuId = Math.floor(numeric / 1000);
+				const level = numeric % 1000;
+				if (kungfuId <= 0 || level < 0) {
+					return null;
+				}
+				return [kungfuId, level] as const;
+			})
+			.filter((entry): entry is KungfuTeachingTuple => entry != null);
+	}
+
+	private _netInfoText(index: number, fallback: string): string {
+		const value = GMUD_TEXT.net_info;
+		return Array.isArray(value) ? String(value[index] ?? fallback) : fallback;
+	}
+
+	private _noCoupleKungfuText(name: string): string {
+		return this._netInfoText(6, "name什么都不会，无法传授！").replace("name", name);
 	}
 
 	private _startNpcStudy(): void {
